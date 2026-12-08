@@ -1,0 +1,13 @@
+{
+  "name": "real-estate-agent",
+  "private": true,
+  "scripts": {
+    "dev:api": "cd apps/api && uv run uvicorn real_estate_agent.main:app --reload --port 8000",
+    "dev:web": "npm --prefix apps/web run dev",
+    "export:api": "uv run --directory apps/api python ../../tools/export_openapi.py",
+    "sync:api": "npm --prefix apps/web run sync:api",
+    "build:web": "npm --prefix apps/web run build",
+    "check:web": "npm --prefix apps/web run check",
+    "test:api": "cd apps/api && uv run pytest -v"
+  }
+}

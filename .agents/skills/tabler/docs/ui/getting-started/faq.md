@@ -1,0 +1,33 @@
+# FAQ
+
+> Answers to the most frequently asked questions.
+
+Find answers to the most common questions about using Tabler, including licensing, framework support, and reporting issues.
+
+Source: https://docs.tabler.io/ui/getting-started/faq
+
+---
+
+## I found an issue, what can I do?
+
+If you think you have found an issue that can only be fixed by the maintainers, feel free to open an issue on [GitHub](https://github.com/tabler/tabler).
+
+## Will there be a version for Vue or React?
+
+We are evaluating adding support for Vue 3 and React to all of our components, but it is not a top priority at the moment.
+
+## Can I use Tabler in open source projects?
+
+Yes, absolutely.
+
+## Can I use Tabler in commercial projects?
+
+Yes. Tabler is MIT licensed, so commercial use is fine. Keep the license and copyright notices in your copy. The full terms are on the [License](https://tabler.io/license) page.
+
+## Can Tabler be used with WordPress?
+
+Tabler is an HTML template, so it can be used anywhere, but it isn't a WordPress theme. Turning it into one takes some work and a working knowledge of WordPress theme development.
+
+## How do I get notified of new Tabler versions?
+
+You may watch [the releases on GitHub](https://github.com/tabler/tabler/releases), follow us on [X](https://x.com/tabler_io) or stay up to date with our [changelog](https://tabler.io/changelog).

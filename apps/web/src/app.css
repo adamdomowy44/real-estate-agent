@@ -1,0 +1,21 @@
+@import '@tabler/core/dist/css/tabler.min.css';
+
+/* Safe-area spacing for installed standalone PWA on iOS/Android edge-to-edge screens */
+:root {
+  --app-safe-top: env(safe-area-inset-top, 0px);
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --app-safe-left: env(safe-area-inset-left, 0px);
+  --app-safe-right: env(safe-area-inset-right, 0px);
+}
+
+.page > header.navbar {
+  padding-top: var(--app-safe-top);
+}
+
+.page-wrapper {
+  padding-bottom: var(--app-safe-bottom);
+}
+
+.pwa-safe-bottom {
+  padding-bottom: calc(1rem + var(--app-safe-bottom)) !important;
+}

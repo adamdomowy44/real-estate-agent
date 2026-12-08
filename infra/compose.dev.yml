@@ -1,0 +1,102 @@
+# Local DEV stack for real-estate-agent (Podman Compose / Docker Compose)
+# Connects to external network `app-net` created by hermes-bundle/compose.yaml.
+# Usage: podman compose -f infra/compose.dev.yml up -d --build
+name: real-estate-agent-dev
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    container_name: rea-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-real_estate_agent}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_dev_only}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-real_estate_agent}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: rea-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Containerfile.api
+    container_name: rea-api
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-staging}
+      DB_BACKEND: ${DB_BACKEND:-tinydb}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+      - app-net
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Containerfile.web
+    container_name: rea-web
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: /api
+    depends_on:
+      - api
+    networks:
+      - internal
+
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    container_name: rea-caddy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api
+      - web
+    networks:
+      - internal
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  internal:
+  app-net:
+    external: true
+    name: app-net

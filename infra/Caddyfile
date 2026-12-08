@@ -1,0 +1,23 @@
+:8080 {
+    # Hard block internal Hermes ingestion endpoints from public ingress
+    respond /api/internal/* 403
+
+    # Unbuffered SSE streams (matches /api/items/events and /api/workspaces/{wsId}/events)
+    @sse path_regexp ^/api/.+/events$
+    handle @sse {
+        uri strip_prefix /api
+        reverse_proxy api:8000 {
+            flush_interval -1
+        }
+    }
+
+    # REST API proxy
+    handle_path /api/* {
+        reverse_proxy api:8000
+    }
+
+    # SvelteKit PWA frontend
+    handle {
+        reverse_proxy web:3000
+    }
+}

@@ -1,0 +1,59 @@
+version: "3"
+
+tasks:
+  contract:export:
+    desc: Export canonical openapi.json from FastAPI Pydantic schemas
+    cmds:
+      - uv run --directory apps/api python ../../tools/export_openapi.py
+
+  contract:sync:
+    desc: Generate typed TypeScript SDK from local openapi.json into apps/web/src/client
+    cmds:
+      - npm --prefix apps/web run sync:api
+
+  contract:check:
+    desc: Verify openapi.json and generated TS SDK have zero uncommitted drift
+    cmds:
+      - task: contract:export
+      - task: contract:sync
+      - git diff --exit-code openapi.json apps/web/src/client
+
+  test:api:
+    desc: Lint and run FastAPI unit + Schemathesis contract tests
+    dir: apps/api
+    cmds:
+      - uv run ruff check .
+      - uv run pytest -v
+
+  test:web:
+    desc: Type-check and SSR-build SvelteKit PWA
+    dir: apps/web
+    cmds:
+      - npm run check
+      - npm run build
+
+  hermes:check:
+    desc: Validate Hermes agent-factory-wizard project.json (optional if profile initialized)
+    vars:
+      AGENT: '{{.AGENT | default "real-estate-agent"}}'
+      AFW: '{{.AFW | default "../../_space_Hermes/hermes-bundle/workspace/agent-factory-wizard/scripts"}}'
+    cmds:
+      - python "{{.AFW}}/validate.py" "{{.AGENT}}"
+      - python "{{.AFW}}/render.py" "{{.AGENT}}" --draft
+
+  ci:
+    desc: Run local/CI verification gates (contract, API, Web)
+    cmds:
+      - task: contract:check
+      - task: test:api
+      - task: test:web
+
+  dev:up:
+    desc: Build OCI images and start full local DEV stack attached to app-net
+    cmds:
+      - podman compose -f infra/compose.dev.yml up -d --build
+
+  dev:down:
+    desc: Stop local DEV stack
+    cmds:
+      - podman compose -f infra/compose.dev.yml down

@@ -1,0 +1,39 @@
+{
+  "app": {
+    "name": "Aplikacja Biznesowa",
+    "domain": "serwis terenowy",
+    "platform_style": "ios",
+    "theme": "both",
+    "primary_object": "Zlecenie",
+    "primary_object_plural": "Zlecenia",
+    "primary_action": "Nowe zlecenie",
+    "user_name": "Jan Kowalski",
+    "user_email": "jan.kowalski@firma.pl",
+    "user_role": "Technik serwisu",
+    "hide_tabbar_on_edit": true
+  },
+  "brand": {
+    "font_family": "Inter",
+    "primary_light": "#0F62FE",
+    "primary_dark": "#4589FF"
+  },
+  "modules": [
+    { "id": "dashboard", "label": "Pulpit", "icon": "home", "route": "/" },
+    { "id": "tasks", "label": "Zadania", "icon": "list-checks", "route": "/zadania", "badge": "12" },
+    { "id": "reports", "label": "Raporty", "icon": "bar-chart-2", "route": "/raporty" },
+    { "id": "settings", "label": "Ustawienia", "icon": "settings", "route": "/ustawienia" }
+  ],
+  "settings_groups": [
+    { "label": "Konto i profil", "subtitle": "Dane osobowe, rola, podpis", "icon": "user" },
+    { "label": "Powiadomienia", "subtitle": "Push, alerty terminów, dźwięki", "icon": "bell" },
+    { "label": "Synchronizacja i dane offline", "subtitle": "Co 15 min · Wi-Fi i LTE", "icon": "refresh-cw" },
+    { "label": "Bezpieczeństwo", "subtitle": "Face ID, PIN, sesje aktywne", "icon": "shield" },
+    { "label": "Ustawienia modułów", "subtitle": "Domyślne filtry i widoki", "icon": "sliders-horizontal" },
+    { "label": "O aplikacji", "subtitle": "Wersja 2.4.0 · Licencje", "icon": "info" }
+  ],
+  "kpi": [
+    { "label": "Otwarte zlecenia", "value": "12", "tone": "primary" },
+    { "label": "Na dziś", "value": "5", "tone": "success" },
+    { "label": "Po terminie", "value": "2", "tone": "danger" }
+  ]
+}

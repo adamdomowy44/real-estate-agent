@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Prototype local TinyDB files
+apps/api/db.json
+apps/api/db_*.json
+
+# Environment secrets
+.env
+apps/api/.env
+apps/web/.env
+
+# Node / SvelteKit
+node_modules/
+apps/web/.svelte-kit/
+apps/web/build/
+apps/web/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

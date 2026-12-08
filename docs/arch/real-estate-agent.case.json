@@ -1,0 +1,4035 @@
+{
+  "schemaVersion": "1.0",
+  "projectName": "real-estate-agent",
+  "diagramProfile": "c4",
+  "coordinateSpace": "relative",
+  "nodes": [
+    {
+      "id": "c4-caddy",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "Caddy Reverse Proxy",
+      "position": {
+        "x": 12,
+        "y": 341
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "edge",
+        "slice_id": "day-0",
+        "description": "Edge reverse proxy (Caddy): HTTPS, SSR/PWA, blokada /api/internal/* (403), SSE flush_interval -1."
+      }
+    },
+    {
+      "id": "c4-web",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "MyFramework Web PWA",
+      "position": {
+        "x": 294,
+        "y": 300
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "client",
+        "stack": "SvelteKit 2 + Svelte 5 + Tabler 1.7.5",
+        "description": "PWA SvelteKit 2 + Svelte 5 + Tabler 1.7.5; typowany SDK @hey-api + SSE ResourceStream.",
+        "slice_id": "SL-01",
+        "implementation_status": "in_progress"
+      }
+    },
+    {
+      "id": "c4-api",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "MyFramework API (domain_api_facade)",
+      "position": {
+        "x": 576,
+        "y": 300
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "api",
+        "stack": "FastAPI + Pydantic v2 + CRUDRouter",
+        "description": "FastAPI + Pydantic v2 + CRUDRouter (domain_api_facade); /auth/*, WorkspaceGuard, RLS workspace_id.",
+        "slice_id": "SL-01",
+        "implementation_status": "in_progress"
+      }
+    },
+    {
+      "id": "c4-pg",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "PostgreSQL 16",
+      "position": {
+        "x": 858,
+        "y": 179
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "data",
+        "stack": "PostgreSQL 16 + pg_trgm + RLS + Alembic",
+        "description": "PostgreSQL 16: pg_trgm, RLS po workspace_id, migracje Alembic.",
+        "slice_id": "SL-01",
+        "implementation_status": "in_progress"
+      }
+    },
+    {
+      "id": "c4-redis",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "Redis 7 Streams & Locks",
+      "position": {
+        "x": 858,
+        "y": 323
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "data",
+        "stack": "Redis 7",
+        "description": "Redis 7: Streams SSE (Last-Event-ID) + coalescing locks."
+      }
+    },
+    {
+      "id": "c4-hermes",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "Hermes Agent v0.23.x",
+      "position": {
+        "x": 294,
+        "y": 156
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "agent",
+        "stack": "Hermes Agent v0.23.x + Tailscale sidecar",
+        "description": "Hermes Agent v0.23.x: City-Level ingest <=15 RPM, weryfikacja LLM, Read-Only Filter Assistant."
+      }
+    },
+    {
+      "id": "c4-portals",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "7 Portali Ogloszeniowych",
+      "position": {
+        "x": 576,
+        "y": 12
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "external",
+        "description": "7 portali ogloszeniowych - zrodla ofert (City-Level)."
+      }
+    },
+    {
+      "id": "c4-llm",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "LLM Provider + Fallback",
+      "position": {
+        "x": 576,
+        "y": 156
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "external",
+        "description": "LLM provider + fallback (distinct provider, MOD-02)."
+      }
+    },
+    {
+      "id": "c4-notify",
+      "type": "rectangle",
+      "parentId": null,
+      "label": "Web Push VAPID & SMTP",
+      "position": {
+        "x": 858,
+        "y": 35
+      },
+      "size": {
+        "width": 196,
+        "height": 92
+      },
+      "showAttributes": false,
+      "attributes": {
+        "layer": "external",
+        "description": "Web Push VAPID (pywebpush) + SMTP: raporty, invite, reset hasla."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "c4-caddy",
+      "target": "c4-web",
+      "relationType": "sync_arrow",
+      "label": "SSR / PWA / static assets",
+      "attributes": {}
+    },
+    {
+      "id": "edge-2",
+      "source": "c4-caddy",
+      "target": "c4-api",
+      "relationType": "sync_arrow",
+      "label": "REST JSON + SSE (/api/*, blokada /api/internal/*)",
+      "attributes": {}
+    },
+    {
+      "id": "edge-3",
+      "source": "c4-web",
+      "target": "c4-api",
+      "relationType": "sync_arrow",
+      "label": "Typed SDK (src/client) + SSE ResourceStream",
+      "attributes": {}
+    },
+    {
+      "id": "edge-4",
+      "source": "c4-api",
+      "target": "c4-pg",
+      "relationType": "sync_arrow",
+      "label": "AsyncSQLAlchemyRepository + RLS + pg_trgm",
+      "attributes": {}
+    },
+    {
+      "id": "edge-5",
+      "source": "c4-api",
+      "target": "c4-redis",
+      "relationType": "async_arrow",
+      "label": "RedisStreamsEventBroker + Coalescing Locks",
+      "attributes": {}
+    },
+    {
+      "id": "edge-6",
+      "source": "c4-api",
+      "target": "c4-notify",
+      "relationType": "async_arrow",
+      "label": "VAPID pywebpush + SMTP digests/invites",
+      "attributes": {}
+    },
+    {
+      "id": "edge-7",
+      "source": "c4-hermes",
+      "target": "c4-api",
+      "relationType": "sync_arrow",
+      "label": "app-net /internal/ingestion/active-scope & listings/batch (HERMES_INGEST_TOKEN)",
+      "attributes": {}
+    },
+    {
+      "id": "edge-8",
+      "source": "c4-hermes",
+      "target": "c4-portals",
+      "relationType": "sync_arrow",
+      "label": "City-Level Collect (Token Bucket <=15 RPM)",
+      "attributes": {}
+    },
+    {
+      "id": "edge-9",
+      "source": "c4-hermes",
+      "target": "c4-llm",
+      "relationType": "sync_arrow",
+      "label": "1x/offer verification + Read-Only Filter Assistant",
+      "attributes": {}
+    }
+  ],
+  "activePageId": "page-2",
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "P2: Use Cases & Modules (FRD)",
+      "diagramProfile": "component",
+      "direction": "LR",
+      "nodes": [
+        {
+          "id": "group-31",
+          "type": "group",
+          "parentId": null,
+          "label": "Aktorzy",
+          "stereotype": "subsystem",
+          "position": {
+            "x": 12,
+            "y": 176
+          },
+          "size": {
+            "width": 458,
+            "height": 1617
+          },
+          "zIndex": 0,
+          "showAttributes": false,
+          "attributes": {
+            "role": "subsystem",
+            "phase": "MVP",
+            "description": "Warstwa aktorów: 5 person ludzkich (ROL-01..05) i 4 systemy (SYS-01..04)."
+          }
+        },
+        {
+          "id": "group-32",
+          "type": "group",
+          "parentId": null,
+          "label": "Przypadki Użycia",
+          "stereotype": "subsystem",
+          "position": {
+            "x": 1160,
+            "y": 176
+          },
+          "size": {
+            "width": 290,
+            "height": 1416
+          },
+          "zIndex": 0,
+          "showAttributes": false,
+          "attributes": {
+            "role": "subsystem",
+            "phase": "MVP",
+            "description": "Przypadki użycia UC-01..UC-09 (MVP + Faza 2)."
+          }
+        },
+        {
+          "id": "group-33",
+          "type": "group",
+          "parentId": null,
+          "label": "Moduły",
+          "stereotype": "subsystem",
+          "position": {
+            "x": 1620,
+            "y": 214
+          },
+          "size": {
+            "width": 252,
+            "height": 1408
+          },
+          "zIndex": 0,
+          "showAttributes": false,
+          "attributes": {
+            "role": "subsystem",
+            "phase": "MVP",
+            "description": "Moduły funkcjonalne FN-01..FN-12 z priorytetem MoSCoW."
+          }
+        },
+        {
+          "id": "row-1",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "ROL-01 Operator PlatformAdmin",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 212
+          },
+          "size": {
+            "width": 132,
+            "height": 114
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Zarządza /admin: zaproszenia Owner; kondycja 7 portali; budżet ~20 RPM; kwoty; diagnostyka preview/pre_sweep/cron_expr; kopie ZIP restore; audyt. Brak wglądu w notatki i komentarze (P2)",
+            "role": "actor",
+            "phase": "MVP",
+            "actor_type": "human",
+            "code": "ROL-01",
+            "persona": "P2",
+            "workspace_scope": "platform",
+            "ui_app": "admin",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-2",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "ROL-02 Kupujący Owner Personal",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 684
+          },
+          "size": {
+            "width": 132,
+            "height": 240
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Obsługuje własny Personal Workspace w 4-zakładkowym PWA: profile TERYT; harmonogramy; skany w puli żetonów; katalog 0 RPM; triage; Porównywarka; Asystent Read-Only; raporty; Push/SMTP; reset historii (P1)",
+            "role": "actor",
+            "phase": "MVP",
+            "actor_type": "human",
+            "code": "ROL-02",
+            "persona": "P1",
+            "workspace_scope": "personal",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-3",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "ROL-03 Współkupujący Member Shared",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 346
+          },
+          "size": {
+            "width": 132,
+            "height": 162
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Przegląda bazę 0 RPM; triage i głosowanie; komentarze @mention; porównywarka; własny Push. Asystent tylko dla filtrów 0 RPM. Bez edycji profili i harmonogramów; bez żetonów skanu; bez zarządzania Workspace (P3 / D10)",
+            "role": "actor",
+            "phase": "Faza 2",
+            "actor_type": "human",
+            "code": "ROL-03",
+            "persona": "P3",
+            "workspace_scope": "shared",
+            "ui_app": "mobile",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-4",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "ROL-04 Doradca Owner Multi-Workspace",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 944
+          },
+          "size": {
+            "width": 132,
+            "height": 240
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Pełne uprawnienia Owner w wielu izolowanych Workspace (Workspace Switcher); zaprasza Viewer; wysyła zestawienia HTML klientom (P4)",
+            "role": "actor",
+            "phase": "Faza 2",
+            "actor_type": "human",
+            "code": "ROL-04",
+            "persona": "P4",
+            "workspace_scope": "multi",
+            "ui_app": "mobile",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-5",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "ROL-05 Klient doradcy Viewer Shared",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 56
+          },
+          "size": {
+            "width": 132,
+            "height": 136
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Odczyt przypisanych ofert; historia cen; porównywarka; raporty; głosy i komentarze; własny Push. Bez kryteriów; skanowania; Asystenta i ustawień Workspace (P5)",
+            "role": "actor",
+            "phase": "Faza 2",
+            "actor_type": "human",
+            "code": "ROL-05",
+            "persona": "P5",
+            "workspace_scope": "shared",
+            "ui_app": "mobile",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-6",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "SYS-01 Skraper 7 Portali + Weryfikator LLM + Redis",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 1338
+          },
+          "size": {
+            "width": 132,
+            "height": 114
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Asynchronicznie pobiera oferty per miasto (<=20 RPM + coalescing); deduplikuje ({key} + sources[]); normalizuje ulice TERYT; weryfikuje szczegóły LLM; streamuje statusy SSE (Last-Event-ID)",
+            "role": "actor",
+            "phase": "MVP",
+            "actor_type": "system",
+            "code": "SYS-01",
+            "ui_app": "system",
+            "implementation_status": "n/a"
+          }
+        },
+        {
+          "id": "row-7",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "SYS-02 Serwer Powiadomień Web Push VAPID / SMTP",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 528
+          },
+          "size": {
+            "width": 132,
+            "height": 136
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Dostarcza Push (VAPID; deep-link; cisza nocna; Instant/Digest); raporty HTML (render_report.py); linki double opt-in i reset hasła; wiadomości testowe SMTP",
+            "role": "actor",
+            "phase": "MVP",
+            "actor_type": "system",
+            "code": "SYS-02",
+            "ui_app": "system",
+            "implementation_status": "n/a"
+          }
+        },
+        {
+          "id": "row-8",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "SYS-03 Asystent Kryteriów Hermes Agent Read-Only",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 1472
+          },
+          "size": {
+            "width": 132,
+            "height": 114
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Zamienia Prompt Chips lub tekst naturalny na propozycję zmian zwalidowaną Pydantic StrictModel; liczy trafienia 0 RPM bez zapisu i bez wywołania SYS-01",
+            "role": "actor",
+            "phase": "MVP",
+            "actor_type": "system",
+            "code": "SYS-03",
+            "ui_app": "system",
+            "implementation_status": "n/a"
+          }
+        },
+        {
+          "id": "row-10",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-01 Aktywacja konta i Web Push",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 56
+          },
+          "size": {
+            "width": 164,
+            "height": 188
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Rejestracja z /invite/{token} (TTL 72h); sesja SSR PyJWT; reset hasła (TTL 30 min); instalacja PWA; Soft-Prompt Web Push VAPID; wniosek RODO. Funkcje F-01..F-03. BR-01; BR-02",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-01",
+            "functions": "F-01..F-03",
+            "business_rules": "BR-01; BR-02",
+            "endpoints": "/auth/invite/{token}; /auth/accept-invite; /auth/login; /auth/logout; /auth/me; /auth/password-reset/request; /push/subscriptions; /push/preferences; /push/test",
+            "rpm": "mixed",
+            "ui_screens": "SCR-01, SCR-13",
+            "ui_tasks": "T1.1, T1.2, T5.6",
+            "ui_app": "mobile",
+            "implementation_status": "in_progress",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "row-11",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-02 Profil wyszukiwania i harmonogram",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 888
+          },
+          "size": {
+            "width": 164,
+            "height": 84
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "3-krokowy kreator profilu z Location & Street Picker TERYT; licznik 0 RPM; harmonogram dni/godzina; wstrzymanie i soft-delete (archived_at). Funkcje F-04..F-06. BR-03; BR-04",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-02",
+            "functions": "F-04..F-06",
+            "business_rules": "BR-03; BR-04",
+            "endpoints": "/dictionaries/locations; /searches; /searches/{id}/criteria; /searches/{id}/schedule; /searches/preview-count",
+            "rpm": "0 RPM",
+            "ui_screens": "SCR-04, SCR-10",
+            "ui_tasks": "T4.1, T4.2, T4.3",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-12",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-03 Asystent Read-Only",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 1096
+          },
+          "size": {
+            "width": 164,
+            "height": 136
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Propozycja zmian filtrów lokalnych lub kryteriów/harmonogramu przez Hermes Agent (POST /assistant/propose); zastosowanie wyłącznie po 1-tap Zastosuj. Funkcja F-07. BR-05",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-03",
+            "functions": "F-07",
+            "business_rules": "BR-05",
+            "endpoints": "/assistant/propose",
+            "rpm": "0 RPM",
+            "ui_screens": "SCR-07",
+            "ui_tasks": "T2.3",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-13",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-04 Skan 7 portali i SSE",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 1252
+          },
+          "size": {
+            "width": 164,
+            "height": 136
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Ręczny start skanu mode=full_scan z modalem kosztu (pula żetonów; okno R8); 4-etapowy Live Stepper SSE; praca w tle + Push z deep-linkiem. Funkcje F-08..F-09. BR-06; BR-07",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-04",
+            "functions": "F-08..F-09",
+            "business_rules": "BR-06; BR-07",
+            "endpoints": "/searches/{id}/runs; /runs/{id}; /runs/{id}/events",
+            "rpm": "~20 RPM",
+            "ui_screens": "SCR-12",
+            "ui_tasks": "T4.4, T4.5",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-14",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-05 Triage i porównanie ofert",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 264
+          },
+          "size": {
+            "width": 164,
+            "height": 136
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Inbox Nowe/Wszystkie 0 RPM; detal oferty + sources[] + oś historii cen; triage 1-5 + notatka + mute_future; Shortlista; Porównywarka 2-kolumnowa. Funkcje F-10..F-11 i F-13..F-15. BR-08; BR-12",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-05",
+            "functions": "F-10..F-11; F-13..F-15",
+            "business_rules": "BR-08; BR-12",
+            "endpoints": "/dashboard/summary; /listings; /listings/{key}; /listings/{key}/triage",
+            "rpm": "0 RPM",
+            "ui_screens": "SCR-02, SCR-03, SCR-06, SCR-08, SCR-09",
+            "ui_tasks": "T2.1, T2.2, T2.4, T2.5, T3.1, T3.2",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-15",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-06 Raporty odbiorcy i alerty",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 420
+          },
+          "size": {
+            "width": 164,
+            "height": 162
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Podgląd raportu natywnego/HTML; ponowna wysyłka 0 RPM (force_unmark); odbiorcy e-mail double opt-in z kłódką ostatniego adresu; test SMTP; macierz Instant vs Digest. Funkcje F-16..F-17. BR-09",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-06",
+            "functions": "F-16..F-17",
+            "business_rules": "BR-09",
+            "endpoints": "/reports; /reports/{id}; /reports/{id}/html; /reports/{id}/resend; /email/recipients; /email/deliveries; /email/test; /push/preferences",
+            "rpm": "0 RPM",
+            "ui_screens": "SCR-05, SCR-11",
+            "ui_tasks": "T2.6, T5.3, T5.4",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-16",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-07 Reset historii Workspace",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 992
+          },
+          "size": {
+            "width": 164,
+            "height": 84
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Izolowane czyszczenie historii widzianych/odrzuconych w workspace_id; zakres 7 dni lub całość; confirm=true; serwerowy snapshot ZIP. Funkcja F-18. BR-10",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-07",
+            "functions": "F-18",
+            "business_rules": "BR-10",
+            "endpoints": "/history/maintenance/reset",
+            "rpm": "0 RPM",
+            "ui_screens": "SCR-05",
+            "ui_tasks": "T5.5",
+            "ui_app": "mobile",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-17",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-08 Administracja platformy /admin",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 784
+          },
+          "size": {
+            "width": 164,
+            "height": 84
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Zaproszenia Owner; awaryjny reset hasła; dezaktywacja RODO; kwoty; kondycja 7 portali; budżet ~20 RPM; alerty ack; diagnostyka preview/pre_sweep; restore ZIP; audyt append-only. Funkcje F-21..F-22. BR-11",
+            "role": "use-case",
+            "phase": "MVP",
+            "code": "UC-08",
+            "functions": "F-21..F-22",
+            "business_rules": "BR-11",
+            "endpoints": "/admin/invites; /admin/rpm-budget; /admin/users/{id}/quotas; /portals/health; /alerts; /alerts/{id}/ack; /searches/{id}/preview/latest; /history/backups; /history/backups/{id}/restore; /audit",
+            "rpm": "~20 RPM",
+            "ui_screens": "SCR-14, SCR-15",
+            "ui_tasks": "T5b.1, T5b.2, T5b.3, T5b.4",
+            "ui_app": "admin",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-18",
+          "type": "ellipse",
+          "parentId": "group-32",
+          "label": "UC-09 Wspólna selekcja Shared Workspace",
+          "stereotype": "use-case",
+          "position": {
+            "x": 28,
+            "y": 602
+          },
+          "size": {
+            "width": 164,
+            "height": 162
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Głosowanie Tak/Dyskusja/Pas z klasyfikacją Do oceny/Spór/Faworyci/Odrzucone; wymuszone uzasadnienie przy odrzuceniu faworyta partnera; @mention z natychmiastowym Push. Funkcje F-19..F-20",
+            "role": "use-case",
+            "phase": "Faza 2",
+            "code": "UC-09",
+            "functions": "F-19..F-20",
+            "endpoints": "/workspaces; /workspaces/{ws_id}/invites; /workspaces/{ws_id}/members; /listings/{key}/votes; /listings/{key}/comments; /workspaces/{ws_id}/activity",
+            "rpm": "0 RPM",
+            "ui_screens": "",
+            "ui_tasks": "",
+            "ui_app": "mobile",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-19",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-01 IAM & PWA",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 168
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Onboarding invite-only; sesja SSR PyJWT; reset hasła; instalacja PWA; Soft-Prompt Web Push VAPID; cisza nocna; motyw (F-01..F-03)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-01",
+            "functions": "F-01..F-03",
+            "endpoints": "/auth/invite/{token}; /auth/accept-invite; /auth/login; /auth/logout; /auth/me; /auth/password-reset/request; /push/subscriptions; /push/preferences; /push/test",
+            "rpm": "mixed",
+            "ui_phase": "Phase 1, Phase 5",
+            "ui_tasks": "T1.1, T1.2, T5.6",
+            "ui_screens": "SCR-01, SCR-13",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "in_progress",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "row-20",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-02 Kryteria & TERYT",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 840
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "3-krokowy kreator profili z licznikiem 0 RPM; Location & Street Picker (Polska); harmonogram Schedule; soft-delete (F-04..F-06)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-02",
+            "functions": "F-04..F-06",
+            "endpoints": "/dictionaries/locations; /searches; /searches/{id}/criteria; /searches/{id}/schedule; /searches/preview-count",
+            "rpm": "0 RPM",
+            "ui_phase": "Phase 4",
+            "ui_tasks": "T4.1, T4.2, T4.3",
+            "ui_screens": "SCR-04, SCR-10",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-21",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-03 Asystent",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 1176
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Propozycje zmian filtrów 0 RPM i kryteriów/harmonogramu (Prompt Chips -> Pydantic StrictModel Read-Only) (F-07)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-03",
+            "functions": "F-07",
+            "endpoints": "/assistant/propose",
+            "rpm": "0 RPM",
+            "ui_phase": "Phase 2",
+            "ui_tasks": "T2.3",
+            "ui_screens": "SCR-07",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-22",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-04 Skanowanie (~20 RPM)",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 1288
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Świadomy start skanu (pula żetonów; okno R8); 4-etapowy Live Stepper SSE z pracą w tle + Push (F-08..F-09)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-04",
+            "functions": "F-08..F-09",
+            "endpoints": "/searches/{id}/runs; /runs/{id}; /runs/{id}/events",
+            "rpm": "~20 RPM",
+            "ui_phase": "Phase 4",
+            "ui_tasks": "T4.4, T4.5",
+            "ui_screens": "SCR-12",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-23",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-05 Katalog (0 RPM)",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 952
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Inbox Nowe/Wszystkie; pasek rytmu agenta; baner R8; karty 4-danowe (sources[]); Offcanvas filtrów (F-10..F-11)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-05",
+            "functions": "F-10..F-11",
+            "endpoints": "/dashboard/summary; /listings; /dictionaries",
+            "rpm": "0 RPM",
+            "ui_phase": "Phase 2",
+            "ui_tasks": "T2.1, T2.2",
+            "ui_screens": "SCR-02, SCR-06",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-24",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-06 Triage & Decyzja",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 56
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Detal oferty; lista źródeł; oś historii cen (.timeline/.sparkline); triage 1-5 + notatka + mute_future; Shortlista; Porównywarka 2-kolumnowa (F-13..F-15)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-06",
+            "functions": "F-13..F-15",
+            "endpoints": "/listings/{key}; /listings/{key}/triage",
+            "rpm": "0 RPM",
+            "ui_phase": "Phase 2, Phase 3",
+            "ui_tasks": "T2.4, T2.5, T3.1, T3.2",
+            "ui_screens": "SCR-03, SCR-08, SCR-09",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-25",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-07 Raporty & Dostawa",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 392
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Archiwum raportów natywnych/HTML (iframe); ponowna wysyłka force_unmark; odbiorcy double opt-in + kłódka; Instant/Digest (F-16..F-17)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-07",
+            "functions": "F-16..F-17",
+            "endpoints": "/reports; /reports/{id}; /reports/{id}/html; /reports/{id}/resend; /email/recipients; /email/deliveries; /email/test; /push/preferences",
+            "rpm": "0 RPM",
+            "ui_phase": "Phase 2, Phase 5",
+            "ui_tasks": "T2.6, T5.3, T5.4",
+            "ui_screens": "SCR-05, SCR-11",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-26",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-08 Higiena Workspace",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 1064
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Izolowany reset historii widzianych/odrzuconych (confirm=true + serwerowy snapshot ZIP) (F-18)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-08",
+            "functions": "F-18",
+            "endpoints": "/history/maintenance/reset",
+            "rpm": "0 RPM",
+            "ui_phase": "Phase 5",
+            "ui_tasks": "T5.5",
+            "ui_screens": "SCR-05",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-27",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-09 Administracja /admin",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 728
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Zaproszenia Owner; reset hasła/RODO; kondycja 7 portali (.tracking); budżet ~20 RPM; kwoty; diagnostyka preview/pre_sweep/cron_expr; ZIP restore; audyt (F-21..F-22)",
+            "role": "module",
+            "phase": "MVP",
+            "priority": "Must",
+            "code": "FN-09",
+            "functions": "F-21..F-22",
+            "endpoints": "/admin/invites; /admin/rpm-budget; /admin/users/{id}/quotas; /portals/health; /alerts; /alerts/{id}/ack; /searches/{id}/preview/latest; /history/backups; /history/backups/{id}/restore; /audit",
+            "rpm": "~20 RPM",
+            "ui_phase": "Phase 5b",
+            "ui_tasks": "T5b.1, T5b.2, T5b.3, T5b.4",
+            "ui_screens": "SCR-14, SCR-15",
+            "ui_app": "admin",
+            "ui_template": "admin-shell",
+            "implementation_status": "not_started"
+          }
+        },
+        {
+          "id": "row-28",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-10 Mapa (0 RPM)",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 280
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Pełnoekranowa Mapa Polski (tabler-map.js + OpenFreeMap) + 3-stanowy Bottom Sheet (F-12). Brak dedykowanego UC",
+            "role": "module",
+            "phase": "Faza 2",
+            "priority": "Should",
+            "code": "FN-10",
+            "functions": "F-12",
+            "endpoints": "/listings (bounding-box/klastry)",
+            "rpm": "0 RPM",
+            "ui_phase": "Faza 2",
+            "ui_tasks": "",
+            "ui_screens": "",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-29",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-11 Współpraca",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 504
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Workspace Switcher; zaproszenia Member/Viewer; Tablica Decyzyjna; Agreement Meter; @mention; Activity Feed (F-19..F-20)",
+            "role": "module",
+            "phase": "Faza 2",
+            "priority": "Should",
+            "code": "FN-11",
+            "functions": "F-19..F-20",
+            "endpoints": "/workspaces; /workspaces/{ws_id}/invites; /workspaces/{ws_id}/members; /listings/{key}/votes; /listings/{key}/comments; /workspaces/{ws_id}/activity",
+            "rpm": "0 RPM",
+            "ui_phase": "Faza 2",
+            "ui_tasks": "",
+            "ui_screens": "",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-30",
+          "type": "rectangle",
+          "parentId": "group-33",
+          "label": "FN-12 Rozszerzenia",
+          "stereotype": "module",
+          "position": {
+            "x": 28,
+            "y": 616
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "zIndex": 10,
+          "showAttributes": true,
+          "attributes": {
+            "description": "Porównywarka 3. oferty + kalkulator raty; opcjonalny kanał Telegram (rozszerzenia F-15 i F-17). Brak dedykowanego UC",
+            "role": "module",
+            "phase": "Faza 2",
+            "priority": "Could",
+            "code": "FN-12",
+            "functions": "F-15; F-17 (rozszerzenia)",
+            "rpm": "0 RPM",
+            "ui_phase": "Faza 2",
+            "ui_tasks": "",
+            "ui_screens": "",
+            "ui_app": "mobile",
+            "ui_template": "szablon-a-bottom-tab",
+            "implementation_status": "out_of_scope"
+          }
+        },
+        {
+          "id": "row-9",
+          "type": "actor",
+          "parentId": "group-31",
+          "label": "SYS-04 Usługa Słowników TERYT ULIC",
+          "stereotype": "actor",
+          "position": {
+            "x": 28,
+            "y": 1204
+          },
+          "size": {
+            "width": 132,
+            "height": 114
+          },
+          "showAttributes": false,
+          "attributes": {
+            "role": "actor",
+            "phase": "MVP",
+            "actor_type": "system",
+            "code": "SYS-04",
+            "description": "Udostępnia indeks prefiksowy Miasto→Dzielnica→Ulica (GET /dictionaries/locations); weryfikuje liczbę unikalnych miast względem kwoty planu.",
+            "ui_app": "system",
+            "implementation_status": "n/a"
+          }
+        },
+        {
+          "id": "ui-phase-0",
+          "type": "note",
+          "parentId": null,
+          "label": "UI-00 Fundament (Phase 0)",
+          "position": {
+            "x": 142,
+            "y": 12
+          },
+          "size": {
+            "width": 204,
+            "height": 112
+          },
+          "showAttributes": false,
+          "attributes": {
+            "ui_phase": "Phase 0",
+            "ui_tasks": "T0.1, T0.2, T0.3, T0.4, T0.5",
+            "ui_screens": "shell 4 zakładek + AdminShell",
+            "ui_app": "both",
+            "implementation_status": "done",
+            "description": "Design system, komponenty wspólne, shell 4 zakładek (Szablon A) + AdminShell.",
+            "ui_artifacts": "OpenPencil/exports/real-estate-ui.op",
+            "ui_lint": "21 info/warning, 0 errors",
+            "ui_completed_at": "2026-12-07",
+            "ui_content": "rebranded shell + real-estate-ui content (offers, shortlist, searches, settings)",
+            "ui_cleanup": "usunięto dokumentację szablonu (t507, t534) i treści zleceniowe; zastąpiono treścią real-estate (detal, triage, Web Push, Inbox Zero)",
+            "ui_nodes": "779"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge-1",
+          "source": "row-1",
+          "target": "row-10",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-2",
+          "source": "row-1",
+          "target": "row-17",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-3",
+          "source": "row-2",
+          "target": "row-10",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-4",
+          "source": "row-2",
+          "target": "row-11",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-5",
+          "source": "row-2",
+          "target": "row-12",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-6",
+          "source": "row-2",
+          "target": "row-13",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-7",
+          "source": "row-2",
+          "target": "row-14",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-8",
+          "source": "row-2",
+          "target": "row-15",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-9",
+          "source": "row-2",
+          "target": "row-16",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-10",
+          "source": "row-2",
+          "target": "row-18",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-11",
+          "source": "row-3",
+          "target": "row-10",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-12",
+          "source": "row-3",
+          "target": "row-12",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-13",
+          "source": "row-3",
+          "target": "row-14",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-14",
+          "source": "row-3",
+          "target": "row-15",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-15",
+          "source": "row-3",
+          "target": "row-18",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-16",
+          "source": "row-4",
+          "target": "row-10",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-17",
+          "source": "row-4",
+          "target": "row-11",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-18",
+          "source": "row-4",
+          "target": "row-12",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-19",
+          "source": "row-4",
+          "target": "row-13",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-20",
+          "source": "row-4",
+          "target": "row-14",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-21",
+          "source": "row-4",
+          "target": "row-15",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-22",
+          "source": "row-4",
+          "target": "row-16",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-23",
+          "source": "row-4",
+          "target": "row-18",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-24",
+          "source": "row-5",
+          "target": "row-10",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-25",
+          "source": "row-5",
+          "target": "row-14",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-26",
+          "source": "row-5",
+          "target": "row-15",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-27",
+          "source": "row-5",
+          "target": "row-18",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-28",
+          "source": "row-6",
+          "target": "row-13",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-29",
+          "source": "row-6",
+          "target": "row-17",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-30",
+          "source": "row-7",
+          "target": "row-10",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-31",
+          "source": "row-7",
+          "target": "row-13",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-32",
+          "source": "row-7",
+          "target": "row-15",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-33",
+          "source": "row-7",
+          "target": "row-18",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-34",
+          "source": "row-8",
+          "target": "row-12",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-36",
+          "source": "row-10",
+          "target": "row-19",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-37",
+          "source": "row-11",
+          "target": "row-20",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-38",
+          "source": "row-12",
+          "target": "row-21",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-41",
+          "source": "row-14",
+          "target": "row-24",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-42",
+          "source": "row-15",
+          "target": "row-25",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-43",
+          "source": "row-16",
+          "target": "row-26",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-44",
+          "source": "row-17",
+          "target": "row-27",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-45",
+          "source": "row-18",
+          "target": "row-29",
+          "sourceHandle": "right",
+          "targetHandle": "left",
+          "relationType": "realization",
+          "label": "realizowany przez",
+          "attributes": {}
+        },
+        {
+          "id": "edge-35",
+          "source": "row-9",
+          "target": "row-11",
+          "relationType": "association",
+          "label": "uczestniczy",
+          "attributes": {}
+        },
+        {
+          "id": "edge-39",
+          "source": "row-13",
+          "target": "row-22",
+          "relationType": "realization",
+          "label": "realizowany przez (~20 RPM)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-40",
+          "source": "row-14",
+          "target": "row-23",
+          "relationType": "realization",
+          "label": "realizowany przez (0 RPM)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-46",
+          "source": "row-14",
+          "target": "row-28",
+          "relationType": "realization",
+          "label": "rozszerzenie Faza 2 (0 RPM)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-47",
+          "source": "row-15",
+          "target": "row-30",
+          "relationType": "realization",
+          "label": "rozszerzenie Faza 2",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "id": "page-2",
+      "name": "P1: Scope & Runtime C4",
+      "diagramProfile": "c4",
+      "nodes": [
+        {
+          "id": "c4-caddy",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Caddy Reverse Proxy",
+          "position": {
+            "x": 12,
+            "y": 341
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "edge",
+            "slice_id": "day-0",
+            "description": "Edge reverse proxy (Caddy): HTTPS, SSR/PWA, blokada /api/internal/* (403), SSE flush_interval -1."
+          }
+        },
+        {
+          "id": "c4-web",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "MyFramework Web PWA",
+          "position": {
+            "x": 294,
+            "y": 300
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "client",
+            "stack": "SvelteKit 2 + Svelte 5 + Tabler 1.7.5",
+            "description": "PWA SvelteKit 2 + Svelte 5 + Tabler 1.7.5; typowany SDK @hey-api + SSE ResourceStream.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "c4-api",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "MyFramework API (domain_api_facade)",
+          "position": {
+            "x": 576,
+            "y": 300
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "api",
+            "stack": "FastAPI + Pydantic v2 + CRUDRouter",
+            "description": "FastAPI + Pydantic v2 + CRUDRouter (domain_api_facade); /auth/*, WorkspaceGuard, RLS workspace_id.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "c4-pg",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "PostgreSQL 16",
+          "position": {
+            "x": 858,
+            "y": 179
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "data",
+            "stack": "PostgreSQL 16 + pg_trgm + RLS + Alembic",
+            "description": "PostgreSQL 16: pg_trgm, RLS po workspace_id, migracje Alembic.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "c4-redis",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Redis 7 Streams & Locks",
+          "position": {
+            "x": 858,
+            "y": 323
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "data",
+            "stack": "Redis 7",
+            "description": "Redis 7: Streams SSE (Last-Event-ID) + coalescing locks."
+          }
+        },
+        {
+          "id": "c4-hermes",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Hermes Agent v0.23.x",
+          "position": {
+            "x": 294,
+            "y": 156
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "agent",
+            "stack": "Hermes Agent v0.23.x + Tailscale sidecar",
+            "description": "Hermes Agent v0.23.x: City-Level ingest <=15 RPM, weryfikacja LLM, Read-Only Filter Assistant."
+          }
+        },
+        {
+          "id": "c4-portals",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "7 Portali Ogloszeniowych",
+          "position": {
+            "x": 576,
+            "y": 12
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "external",
+            "description": "7 portali ogloszeniowych - zrodla ofert (City-Level)."
+          }
+        },
+        {
+          "id": "c4-llm",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "LLM Provider + Fallback",
+          "position": {
+            "x": 576,
+            "y": 156
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "external",
+            "description": "LLM provider + fallback (distinct provider, MOD-02)."
+          }
+        },
+        {
+          "id": "c4-notify",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Web Push VAPID & SMTP",
+          "position": {
+            "x": 858,
+            "y": 35
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "layer": "external",
+            "description": "Web Push VAPID (pywebpush) + SMTP: raporty, invite, reset hasla."
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge-1",
+          "source": "c4-caddy",
+          "target": "c4-web",
+          "relationType": "sync_arrow",
+          "label": "SSR / PWA / static assets",
+          "attributes": {}
+        },
+        {
+          "id": "edge-2",
+          "source": "c4-caddy",
+          "target": "c4-api",
+          "relationType": "sync_arrow",
+          "label": "REST JSON + SSE (/api/*, blokada /api/internal/*)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-3",
+          "source": "c4-web",
+          "target": "c4-api",
+          "relationType": "sync_arrow",
+          "label": "Typed SDK (src/client) + SSE ResourceStream",
+          "attributes": {}
+        },
+        {
+          "id": "edge-4",
+          "source": "c4-api",
+          "target": "c4-pg",
+          "relationType": "sync_arrow",
+          "label": "AsyncSQLAlchemyRepository + RLS + pg_trgm",
+          "attributes": {}
+        },
+        {
+          "id": "edge-5",
+          "source": "c4-api",
+          "target": "c4-redis",
+          "relationType": "async_arrow",
+          "label": "RedisStreamsEventBroker + Coalescing Locks",
+          "attributes": {}
+        },
+        {
+          "id": "edge-6",
+          "source": "c4-api",
+          "target": "c4-notify",
+          "relationType": "async_arrow",
+          "label": "VAPID pywebpush + SMTP digests/invites",
+          "attributes": {}
+        },
+        {
+          "id": "edge-7",
+          "source": "c4-hermes",
+          "target": "c4-api",
+          "relationType": "sync_arrow",
+          "label": "app-net /internal/ingestion/active-scope & listings/batch (HERMES_INGEST_TOKEN)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-8",
+          "source": "c4-hermes",
+          "target": "c4-portals",
+          "relationType": "sync_arrow",
+          "label": "City-Level Collect (Token Bucket <=15 RPM)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-9",
+          "source": "c4-hermes",
+          "target": "c4-llm",
+          "relationType": "sync_arrow",
+          "label": "1x/offer verification + Read-Only Filter Assistant",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "id": "page-3",
+      "name": "P5: Hermes Topology",
+      "diagramProfile": "component",
+      "nodes": [
+        {
+          "id": "h-profile",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "profile:real-estate-agent",
+          "position": {
+            "x": 12,
+            "y": 31
+          },
+          "size": {
+            "width": 196,
+            "height": 188
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "profiles/real-estate-agent/config.yaml",
+            "uid": "profile:real-estate-agent",
+            "description": "Profil domenowy Hermes Agent v0.23.x (profiles/real-estate-agent/config.yaml); orkiestruje zadania no_agent, skill monitora oraz polityke modeli MOD-01/02."
+          }
+        },
+        {
+          "id": "h-cron-ingest",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "cron_job:global-ingest-flow",
+          "position": {
+            "x": 308,
+            "y": 269
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "cron/jobs.json",
+            "mode": "no_agent",
+            "uid": "cron_job:global-ingest-flow",
+            "description": "Zadanie harmonogramu cron (no_agent) uruchamiajace okresowy potok City-Level Ingestion (global-ingest-flow)."
+          }
+        },
+        {
+          "id": "h-cron-health",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "cron_job:portal-health-probe",
+          "position": {
+            "x": 590,
+            "y": 413
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "cron/jobs.json",
+            "mode": "no_agent",
+            "uid": "cron_job:portal-health-probe",
+            "description": "Zadanie harmonogramu cron (no_agent) raportujace kondycje 7 portali ogloszeniowych do domain_api_facade."
+          }
+        },
+        {
+          "id": "h-flow",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "flow:re_flows (<=15 RPM)",
+          "position": {
+            "x": 590,
+            "y": 269
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "scripts/re_flows.py",
+            "pattern": "P26/ORC-01",
+            "uid": "flow:re_flows",
+            "description": "Deterministyczny skrypt orkiestracyjny scripts/re_flows.py (P26/ORC-01) z RPM Budget Governor (Token Bucket <=15 RPM) i normalizacja street_norm."
+          }
+        },
+        {
+          "id": "h-skill",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "skill:real-estate-monitor v5",
+          "position": {
+            "x": 872,
+            "y": 83
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "skills/real-estate-monitor/SKILL.md",
+            "uid": "skill:real-estate-monitor",
+            "description": "Skill poznawczy real-estate-monitor v5 (SKILL.md) dla weryfikacji LLM nowych/zmienionych kandydatow (1x/oferta, TLS-03)."
+          }
+        },
+        {
+          "id": "h-model-main",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "model:main",
+          "position": {
+            "x": 308,
+            "y": 12
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "model.default",
+            "rule": "MOD-01",
+            "uid": "model:main",
+            "description": "Glowny model LLM (model.default, MOD-01) wykorzystywany przez skill real-estate-monitor v5."
+          }
+        },
+        {
+          "id": "h-model-fb",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "model:fb1 (distinct provider)",
+          "position": {
+            "x": 590,
+            "y": 12
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "fallback_providers[]",
+            "rule": "MOD-02",
+            "uid": "model:fb1",
+            "description": "Model zapasowy LLM na niezaleznym dostawcy (fallback_providers[], MOD-02) zapewniajacy ciaglosc weryfikacji."
+          }
+        },
+        {
+          "id": "h-int-api",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "integration:domain_api_facade",
+          "position": {
+            "x": 872,
+            "y": 300
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "app-net /internal/ingestion/*",
+            "rule": "ORC-05",
+            "uid": "integration:domain_api_facade",
+            "description": "Integracja REST z MyFramework API po wewnetrznej sieci app-net (/internal/ingestion/*, ORC-05; blokowana w Caddy z zewnatrz)."
+          }
+        },
+        {
+          "id": "h-secret",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "secret:HERMES_INGEST_TOKEN",
+          "position": {
+            "x": 1154,
+            "y": 315
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "profiles/real-estate-agent/.env (chmod 600)",
+            "rule": "SEC-01/02",
+            "uid": "secret:HERMES_INGEST_TOKEN",
+            "description": "Token uwierzytelniajacy Bearer HERMES_INGEST_TOKEN przechowywany wylacznie w .env z uprawnieniami chmod 600 (SEC-01/02)."
+          }
+        },
+        {
+          "id": "h-cron-maint",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "cron_job:hermes-maintenance",
+          "position": {
+            "x": 308,
+            "y": 125
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "artifact": "cron/jobs.json",
+            "description": "Zadanie harmonogramu cron (no_agent) realizujace lokalna konserwacje i retencje stanu pomocniczego Hermesa (DATA-02).",
+            "mode": "no_agent",
+            "uid": "cron_job:hermes-maintenance"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge-1",
+          "source": "h-profile",
+          "target": "h-cron-ingest",
+          "relationType": "sync_arrow",
+          "label": "schedules (no_agent)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-2",
+          "source": "h-profile",
+          "target": "h-cron-health",
+          "relationType": "sync_arrow",
+          "label": "schedules (no_agent)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-3",
+          "source": "h-profile",
+          "target": "h-skill",
+          "relationType": "sync_arrow",
+          "label": "loads (auto_load)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-4",
+          "source": "h-profile",
+          "target": "h-model-main",
+          "relationType": "sync_arrow",
+          "label": "main_model (MOD-01)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-5",
+          "source": "h-model-main",
+          "target": "h-model-fb",
+          "relationType": "sync_arrow",
+          "label": "fallback_next (MOD-02)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-6",
+          "source": "h-profile",
+          "target": "h-secret",
+          "relationType": "association",
+          "label": "owns (env_requires)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-7",
+          "source": "h-cron-ingest",
+          "target": "h-flow",
+          "relationType": "sync_arrow",
+          "label": "runs_script (ORC-01)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-8",
+          "source": "h-cron-health",
+          "target": "h-int-api",
+          "relationType": "sync_arrow",
+          "label": "calls /internal/ingestion/portal-health",
+          "attributes": {}
+        },
+        {
+          "id": "edge-9",
+          "source": "h-flow",
+          "target": "h-int-api",
+          "relationType": "sync_arrow",
+          "label": "calls active-scope & listings/batch (ORC-04)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-10",
+          "source": "h-flow",
+          "target": "h-skill",
+          "relationType": "async_arrow",
+          "label": "verifies new candidates (1x/offer, TLS-03)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-11",
+          "source": "h-int-api",
+          "target": "h-secret",
+          "relationType": "association",
+          "label": "authenticates (Bearer)",
+          "attributes": {}
+        },
+        {
+          "id": "edge-12",
+          "source": "h-profile",
+          "target": "h-cron-maint",
+          "relationType": "sync_arrow",
+          "label": "schedules (no_agent)",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "id": "page-4",
+      "name": "P3: Domain Pydantic",
+      "diagramProfile": "class_diagram",
+      "direction": "TD",
+      "nodes": [
+        {
+          "id": "StrictModel",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "StrictModel",
+          "stereotype": "class",
+          "position": {
+            "x": 1046,
+            "y": 819
+          },
+          "size": {
+            "width": 216,
+            "height": 122
+          },
+          "classAttributes": [],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "extra": "forbid",
+            "str_strip_whitespace": "true",
+            "description": "Base schema forbidding unknown fields and trimming outer whitespace."
+          }
+        },
+        {
+          "id": "AuditFields",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "AuditFields",
+          "stereotype": "class",
+          "position": {
+            "x": 742,
+            "y": 580
+          },
+          "size": {
+            "width": 216,
+            "height": 162
+          },
+          "classAttributes": [
+            "+UUID id",
+            "+datetime created_at",
+            "+datetime updated_at"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Metadata fields populated automatically by CRUDRouter."
+          }
+        },
+        {
+          "id": "ItemStatus",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemStatus",
+          "stereotype": "enumeration",
+          "position": {
+            "x": 1046,
+            "y": 1080
+          },
+          "size": {
+            "width": 216,
+            "height": 144
+          },
+          "classAttributes": [
+            "DRAFT = \"draft\"",
+            "PUBLISHED = \"published\"",
+            "ARCHIVED = \"archived\""
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Enumeration lifecycle of starter Item (draft/published/archived)."
+          }
+        },
+        {
+          "id": "ItemCreate",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemCreate",
+          "stereotype": "class",
+          "position": {
+            "x": 743,
+            "y": 1044
+          },
+          "size": {
+            "width": 216,
+            "height": 198
+          },
+          "classAttributes": [
+            "+str slug",
+            "+str title",
+            "+str | None summary",
+            "+Decimal price",
+            "+ItemStatus status",
+            "+bool featured"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Starter CRUD create schema for Item."
+          }
+        },
+        {
+          "id": "ItemPatch",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemPatch",
+          "stereotype": "class",
+          "position": {
+            "x": 742,
+            "y": 794
+          },
+          "size": {
+            "width": 218,
+            "height": 198
+          },
+          "classAttributes": [
+            "+str | None slug",
+            "+str | None title",
+            "+str | None summary",
+            "+Decimal | None price",
+            "+ItemStatus | None status",
+            "+bool | None featured"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Starter CRUD partial update schema for Item."
+          }
+        },
+        {
+          "id": "ItemResponse",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemResponse",
+          "stereotype": "class",
+          "position": {
+            "x": 440,
+            "y": 1062
+          },
+          "size": {
+            "width": 216,
+            "height": 122
+          },
+          "classAttributes": [],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Starter CRUD response schema (ItemCreate + AuditFields)."
+          }
+        },
+        {
+          "id": "User",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "User",
+          "stereotype": "class",
+          "position": {
+            "x": 373,
+            "y": 21
+          },
+          "size": {
+            "width": 283,
+            "height": 270
+          },
+          "classAttributes": [
+            "+UUID id",
+            "+str email",
+            "+str password_hash",
+            "+str display_name",
+            "+str locale",
+            "+bool is_platform_admin",
+            "+bool is_active",
+            "+datetime | None email_verified_at",
+            "+datetime created_at",
+            "+datetime updated_at"
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Konto uzytkownika (invite-only). Email unikalny globalnie, haslo argon2, rola platformowa is_platform_admin (ROL-01).",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "Workspace",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "Workspace",
+          "stereotype": "class",
+          "position": {
+            "x": 378,
+            "y": 526
+          },
+          "size": {
+            "width": 268,
+            "height": 270
+          },
+          "classAttributes": [
+            "+UUID id",
+            "+str slug",
+            "+str name",
+            "+str kind",
+            "+str | None accent_color",
+            "+str plan",
+            "+int max_active_cities",
+            "+datetime | None anonymize_after",
+            "+datetime created_at",
+            "+datetime updated_at"
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Izolowany tenant (kind: personal/shared F2); RLS po workspace_id; retencja RODO anonymize_after (30d); kwoty docelowo w TenantQuota (SL-02).",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "WorkspaceMember",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "WorkspaceMember",
+          "stereotype": "class",
+          "position": {
+            "x": 12,
+            "y": 429
+          },
+          "size": {
+            "width": 261,
+            "height": 234
+          },
+          "classAttributes": [
+            "+UUID id",
+            "+UUID workspace_id",
+            "+UUID user_id",
+            "+WorkspaceRole role",
+            "+dict | None notification_prefs",
+            "+datetime joined_at",
+            "+datetime created_at",
+            "+datetime updated_at"
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Czlonkostwo uzytkownika w workspace z rola (owner/member/viewer) i preferencjami powiadomien; dziedziczy AuditFields.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "Invitation",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "Invitation",
+          "stereotype": "class",
+          "position": {
+            "x": 33,
+            "y": 820
+          },
+          "size": {
+            "width": 240,
+            "height": 288
+          },
+          "classAttributes": [
+            "+UUID id",
+            "+UUID workspace_id",
+            "+str email",
+            "+WorkspaceRole role",
+            "+str token_hash",
+            "+InvitationStatus status",
+            "+datetime expires_at",
+            "+datetime | None accepted_at",
+            "+UUID invited_by",
+            "+datetime created_at",
+            "+datetime updated_at"
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Zaproszenie invite-only (TTL 72h); token jednorazowy SHA-256 hash w DB; 410 po wygasnieciu/uzyciu; dziedziczy AuditFields.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "PasswordResetToken",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "PasswordResetToken",
+          "stereotype": "class",
+          "position": {
+            "x": 45,
+            "y": 12
+          },
+          "size": {
+            "width": 228,
+            "height": 198
+          },
+          "classAttributes": [
+            "+UUID id",
+            "+UUID user_id",
+            "+str token_hash",
+            "+datetime expires_at",
+            "+datetime | None used_at",
+            "+datetime created_at"
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Token resetu hasla (TTL 30 min), jednorazowy.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "WorkspaceRole",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "WorkspaceRole",
+          "stereotype": "enumeration",
+          "position": {
+            "x": 373,
+            "y": 312
+          },
+          "size": {
+            "width": 228,
+            "height": 162
+          },
+          "classAttributes": [
+            "OWNER = \"owner\"",
+            "MEMBER = \"member\"",
+            "VIEWER = \"viewer\""
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Role czlonkowskie w workspace: OWNER/MEMBER/VIEWER (Faza 1: owner; rola platformowa PlatformAdmin ROL-01 to User.is_platform_admin).",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        },
+        {
+          "id": "InvitationStatus",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "InvitationStatus",
+          "stereotype": "enumeration",
+          "position": {
+            "x": 373,
+            "y": 879
+          },
+          "size": {
+            "width": 228,
+            "height": 162
+          },
+          "classAttributes": [
+            "PENDING = \"pending\"",
+            "ACCEPTED = \"accepted\"",
+            "REVOKED = \"revoked\"",
+            "EXPIRED = \"expired\""
+          ],
+          "showAttributes": true,
+          "attributes": {
+            "description": "Status zaproszenia: pending/accepted/revoked/expired.",
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge-1",
+          "source": "ItemCreate",
+          "target": "ItemStatus",
+          "relationType": "sync_arrow",
+          "label": "status",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "1",
+          "attributes": {
+            "description": "Publication lifecycle state"
+          }
+        },
+        {
+          "id": "edge-2",
+          "source": "ItemCreate",
+          "target": "StrictModel",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "edge-3",
+          "source": "ItemPatch",
+          "target": "ItemStatus",
+          "relationType": "sync_arrow",
+          "label": "status",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "0..1",
+          "attributes": {}
+        },
+        {
+          "id": "edge-4",
+          "source": "ItemPatch",
+          "target": "StrictModel",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "edge-5",
+          "source": "ItemResponse",
+          "target": "ItemCreate",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "edge-6",
+          "source": "ItemResponse",
+          "target": "AuditFields",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-7",
+          "source": "WorkspaceMember",
+          "target": "User",
+          "relationType": "association",
+          "label": "member",
+          "sourceMultiplicity": "1..*",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-8",
+          "source": "WorkspaceMember",
+          "target": "Workspace",
+          "relationType": "composition",
+          "label": "belongs_to",
+          "sourceMultiplicity": "1..*",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-9",
+          "source": "WorkspaceMember",
+          "target": "WorkspaceRole",
+          "relationType": "sync_arrow",
+          "label": "role",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-10",
+          "source": "Invitation",
+          "target": "Workspace",
+          "relationType": "association",
+          "label": "invites_to",
+          "sourceMultiplicity": "1..*",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-11",
+          "source": "Invitation",
+          "target": "WorkspaceRole",
+          "relationType": "sync_arrow",
+          "label": "role",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-12",
+          "source": "Invitation",
+          "target": "InvitationStatus",
+          "relationType": "sync_arrow",
+          "label": "status",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-13",
+          "source": "PasswordResetToken",
+          "target": "User",
+          "relationType": "association",
+          "label": "issued_for",
+          "sourceMultiplicity": "1..*",
+          "targetMultiplicity": "1",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-14",
+          "source": "User",
+          "target": "AuditFields",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-15",
+          "source": "Workspace",
+          "target": "AuditFields",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-16",
+          "source": "Invitation",
+          "target": "AuditFields",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        },
+        {
+          "id": "p3-edge-17",
+          "source": "WorkspaceMember",
+          "target": "AuditFields",
+          "relationType": "generalization",
+          "label": "",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "id": "page-5",
+      "name": "P4: API OpenAPI",
+      "description": "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent",
+      "diagramProfile": "openapi",
+      "direction": "LR",
+      "nodes": [
+        {
+          "id": "tag-1",
+          "type": "group",
+          "parentId": null,
+          "label": "System",
+          "stereotype": "Tag",
+          "position": {
+            "x": 15,
+            "y": 62
+          },
+          "size": {
+            "width": 280,
+            "height": 186
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Tag OpenAPI grupujacy techniczne endpointy diagnostyczne i sondy gotowosci API."
+          }
+        },
+        {
+          "id": "ep-2",
+          "type": "rectangle",
+          "parentId": "tag-1",
+          "label": "GET /health",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 56
+          },
+          "size": {
+            "width": 224,
+            "height": 102
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "GET",
+            "path": "/health",
+            "operationId": "system_health",
+            "summary": "Health probe",
+            "description": "Sonda stanu API GET /health (operationId: system_health); zwraca inline JSON statusu (brak nazwanego schematu w starterze OpenAPI)."
+          }
+        },
+        {
+          "id": "tag-2",
+          "type": "group",
+          "parentId": null,
+          "label": "Items",
+          "stereotype": "Tag",
+          "position": {
+            "x": 12,
+            "y": 300
+          },
+          "size": {
+            "width": 280,
+            "height": 1072
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Tag OpenAPI startera MyFramework (CRUDRouter dla zasobu Items przed wdrozeniem domenowych routerow SL-01..SL-07)."
+          }
+        },
+        {
+          "id": "ep-4",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "GET /items",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 238
+          },
+          "size": {
+            "width": 224,
+            "height": 102
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "GET",
+            "path": "/items",
+            "operationId": "items_list_items",
+            "summary": "List resources with dynamic filtering, sorting, and pagination",
+            "description": "Lista zasobow Items z dynamicznym filtrowaniem, sortowaniem i paginacja (items_list_items)."
+          }
+        },
+        {
+          "id": "ep-5",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "POST /items",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 786
+          },
+          "size": {
+            "width": 224,
+            "height": 136
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "POST",
+            "path": "/items",
+            "operationId": "items_create_item",
+            "summary": "Create a new resource",
+            "description": "Utworzenie nowego zasobu Item (items_create_item, HTTP 201 / 409 / 422)."
+          }
+        },
+        {
+          "id": "ep-6",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "GET /items/events",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 664
+          },
+          "size": {
+            "width": 224,
+            "height": 102
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "GET",
+            "path": "/items/events",
+            "operationId": "items_stream_events",
+            "summary": "Stream real-time resource mutations via Server-Sent Events (SSE)",
+            "description": "Strumien zdarzen Server-Sent Events (SSE) mutacji zasobow Items z obsluga Last-Event-ID (items_stream_events)."
+          }
+        },
+        {
+          "id": "ep-7",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "GET /items/{item_id}",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 942
+          },
+          "size": {
+            "width": 224,
+            "height": 102
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "GET",
+            "path": "/items/{item_id}",
+            "operationId": "items_get_item",
+            "summary": "Get a single resource by ID",
+            "description": "Odczyt pojedynczego zasobu Item po UUID (items_get_item, HTTP 200 / 404 / 422)."
+          }
+        },
+        {
+          "id": "ep-8",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "PUT /items/{item_id}",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 482
+          },
+          "size": {
+            "width": 224,
+            "height": 162
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "PUT",
+            "path": "/items/{item_id}",
+            "operationId": "items_replace_item",
+            "summary": "Replace an existing resource",
+            "description": "Pelne zastapienie zasobu Item (items_replace_item, HTTP 200 / 404 / 409 / 422)."
+          }
+        },
+        {
+          "id": "ep-9",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "PATCH /items/{item_id}",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 56
+          },
+          "size": {
+            "width": 224,
+            "height": 162
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "PATCH",
+            "path": "/items/{item_id}",
+            "operationId": "items_patch_item",
+            "summary": "Partially update an existing resource",
+            "description": "Czesciowa aktualizacja zasobu Item (items_patch_item, HTTP 200 / 404 / 409 / 422)."
+          }
+        },
+        {
+          "id": "ep-10",
+          "type": "rectangle",
+          "parentId": "tag-2",
+          "label": "DELETE /items/{item_id}",
+          "stereotype": "Endpoint",
+          "position": {
+            "x": 28,
+            "y": 360
+          },
+          "size": {
+            "width": 224,
+            "height": 102
+          },
+          "showAttributes": true,
+          "attributes": {
+            "method": "DELETE",
+            "path": "/items/{item_id}",
+            "operationId": "items_delete_item",
+            "summary": "Delete a resource by ID",
+            "description": "Usuniecie zasobu Item po UUID (items_delete_item, HTTP 204 / 404 / 422)."
+          }
+        },
+        {
+          "id": "ErrorResponse",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ErrorResponse",
+          "stereotype": "Schema",
+          "position": {
+            "x": 657,
+            "y": 493
+          },
+          "size": {
+            "width": 216,
+            "height": 214
+          },
+          "classAttributes": [
+            "detail: str"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Standardowy payload bledu FastAPI HTTPException (detail: str)."
+          }
+        },
+        {
+          "id": "ValidationError",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ValidationError",
+          "stereotype": "Schema",
+          "position": {
+            "x": 1103,
+            "y": 262
+          },
+          "size": {
+            "width": 216,
+            "height": 144
+          },
+          "classAttributes": [
+            "loc: list[Any]",
+            "msg: str",
+            "type: str"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Pojedynczy blad walidacji Pydantic/FastAPI (loc, msg, type)."
+          }
+        },
+        {
+          "id": "HTTPValidationError",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "HTTPValidationError",
+          "stereotype": "Schema",
+          "position": {
+            "x": 675,
+            "y": 227
+          },
+          "size": {
+            "width": 216,
+            "height": 214
+          },
+          "classAttributes": [],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Zbiorcza odpowiedz bledu HTTP 422 z lista obiektow ValidationError."
+          }
+        },
+        {
+          "id": "ItemStatus",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemStatus",
+          "stereotype": "Schema",
+          "position": {
+            "x": 1457,
+            "y": 728
+          },
+          "size": {
+            "width": 216,
+            "height": 144
+          },
+          "classAttributes": [
+            "DRAFT = \"draft\"",
+            "PUBLISHED = \"published\"",
+            "ARCHIVED = \"archived\""
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Enumeracja cyklu zycia zasobu startera Item (draft, published, archived)."
+          }
+        },
+        {
+          "id": "ItemCreate",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemCreate",
+          "stereotype": "Schema",
+          "position": {
+            "x": 688,
+            "y": 960
+          },
+          "size": {
+            "width": 268,
+            "height": 198
+          },
+          "classAttributes": [
+            "slug: str",
+            "title: str",
+            "summary: str | None = None",
+            "price: str",
+            "status: ItemStatus | None = None",
+            "featured: bool | None = None"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Schemat wejsciowy tworzenia zasobu Item (StrictModel, extra=forbid)."
+          }
+        },
+        {
+          "id": "ItemPatch",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemPatch",
+          "stereotype": "Schema",
+          "position": {
+            "x": 1103,
+            "y": 12
+          },
+          "size": {
+            "width": 268,
+            "height": 198
+          },
+          "classAttributes": [
+            "slug: str | None = None",
+            "title: str | None = None",
+            "summary: str | None = None",
+            "price: str | None = None",
+            "status: ItemStatus | None = None",
+            "featured: bool | None = None"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Schemat czesciowej aktualizacji zasobu Item (StrictModel, pola opcjonalne)."
+          }
+        },
+        {
+          "id": "ItemResponse",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemResponse",
+          "stereotype": "Schema",
+          "position": {
+            "x": 1103,
+            "y": 674
+          },
+          "size": {
+            "width": 268,
+            "height": 252
+          },
+          "classAttributes": [
+            "id: UUID",
+            "created_at: datetime",
+            "updated_at: datetime",
+            "slug: str",
+            "title: str",
+            "summary: str | None = None",
+            "price: str",
+            "status: ItemStatus | None = None",
+            "featured: bool | None = None"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Schemat odpowiedzi zasobu Item (pola ItemCreate rozszerzone o AuditFields)."
+          }
+        },
+        {
+          "id": "ItemEvent",
+          "type": "uml_class",
+          "parentId": null,
+          "label": "ItemEvent",
+          "stereotype": "Schema",
+          "position": {
+            "x": 657,
+            "y": 728
+          },
+          "size": {
+            "width": 360,
+            "height": 180
+          },
+          "classAttributes": [
+            "id: UUID",
+            "event: Literal[\"created\", \"updated\", \"deleted\", \"heartbeat\"]",
+            "resource: str",
+            "timestamp: datetime",
+            "deleted_id: UUID | None = None"
+          ],
+          "classMethods": [],
+          "showAttributes": false,
+          "attributes": {
+            "description": "Schemat zdarzenia SSE dla kanalu Items (created, updated, deleted, heartbeat)."
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge-1",
+          "source": "ep-4",
+          "target": "ItemResponse",
+          "relationType": "sync_arrow",
+          "label": "200",
+          "attributes": {
+            "role": "response",
+            "status": "200"
+          }
+        },
+        {
+          "id": "edge-2",
+          "source": "ep-4",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-3",
+          "source": "ep-5",
+          "target": "ItemCreate",
+          "relationType": "sync_arrow",
+          "label": "requestBody",
+          "attributes": {
+            "role": "requestBody",
+            "contentType": "application/json"
+          }
+        },
+        {
+          "id": "edge-4",
+          "source": "ep-5",
+          "target": "ItemResponse",
+          "relationType": "sync_arrow",
+          "label": "201",
+          "attributes": {
+            "role": "response",
+            "status": "201"
+          }
+        },
+        {
+          "id": "edge-5",
+          "source": "ep-5",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "409",
+          "attributes": {
+            "role": "response",
+            "status": "409"
+          }
+        },
+        {
+          "id": "edge-6",
+          "source": "ep-5",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-7",
+          "source": "ep-6",
+          "target": "ItemEvent",
+          "relationType": "sync_arrow",
+          "label": "200",
+          "attributes": {
+            "role": "response",
+            "status": "200"
+          }
+        },
+        {
+          "id": "edge-8",
+          "source": "ep-6",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-9",
+          "source": "ep-7",
+          "target": "ItemResponse",
+          "relationType": "sync_arrow",
+          "label": "200",
+          "attributes": {
+            "role": "response",
+            "status": "200"
+          }
+        },
+        {
+          "id": "edge-10",
+          "source": "ep-7",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "404",
+          "attributes": {
+            "role": "response",
+            "status": "404"
+          }
+        },
+        {
+          "id": "edge-11",
+          "source": "ep-7",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-12",
+          "source": "ep-8",
+          "target": "ItemCreate",
+          "relationType": "sync_arrow",
+          "label": "requestBody",
+          "attributes": {
+            "role": "requestBody",
+            "contentType": "application/json"
+          }
+        },
+        {
+          "id": "edge-13",
+          "source": "ep-8",
+          "target": "ItemResponse",
+          "relationType": "sync_arrow",
+          "label": "200",
+          "attributes": {
+            "role": "response",
+            "status": "200"
+          }
+        },
+        {
+          "id": "edge-14",
+          "source": "ep-8",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "404",
+          "attributes": {
+            "role": "response",
+            "status": "404"
+          }
+        },
+        {
+          "id": "edge-15",
+          "source": "ep-8",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "409",
+          "attributes": {
+            "role": "response",
+            "status": "409"
+          }
+        },
+        {
+          "id": "edge-16",
+          "source": "ep-8",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-17",
+          "source": "ep-9",
+          "target": "ItemPatch",
+          "relationType": "sync_arrow",
+          "label": "requestBody",
+          "attributes": {
+            "role": "requestBody",
+            "contentType": "application/json"
+          }
+        },
+        {
+          "id": "edge-18",
+          "source": "ep-9",
+          "target": "ItemResponse",
+          "relationType": "sync_arrow",
+          "label": "200",
+          "attributes": {
+            "role": "response",
+            "status": "200"
+          }
+        },
+        {
+          "id": "edge-19",
+          "source": "ep-9",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "404",
+          "attributes": {
+            "role": "response",
+            "status": "404"
+          }
+        },
+        {
+          "id": "edge-20",
+          "source": "ep-9",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "409",
+          "attributes": {
+            "role": "response",
+            "status": "409"
+          }
+        },
+        {
+          "id": "edge-21",
+          "source": "ep-9",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-22",
+          "source": "ep-10",
+          "target": "ErrorResponse",
+          "relationType": "async_arrow",
+          "label": "404",
+          "attributes": {
+            "role": "response",
+            "status": "404"
+          }
+        },
+        {
+          "id": "edge-23",
+          "source": "ep-10",
+          "target": "HTTPValidationError",
+          "relationType": "async_arrow",
+          "label": "422",
+          "attributes": {
+            "role": "response",
+            "status": "422"
+          }
+        },
+        {
+          "id": "edge-s-1",
+          "source": "HTTPValidationError",
+          "target": "ValidationError",
+          "relationType": "composition",
+          "label": "detail",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "*",
+          "attributes": {}
+        },
+        {
+          "id": "edge-s-2",
+          "source": "ItemCreate",
+          "target": "ItemStatus",
+          "relationType": "sync_arrow",
+          "label": "status",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "0..1",
+          "attributes": {}
+        },
+        {
+          "id": "edge-s-3",
+          "source": "ItemPatch",
+          "target": "ItemStatus",
+          "relationType": "sync_arrow",
+          "label": "status",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "0..1",
+          "attributes": {}
+        },
+        {
+          "id": "edge-s-4",
+          "source": "ItemResponse",
+          "target": "ItemStatus",
+          "relationType": "sync_arrow",
+          "label": "status",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "0..1",
+          "attributes": {}
+        },
+        {
+          "id": "edge-s-5",
+          "source": "ItemEvent",
+          "target": "ItemResponse",
+          "relationType": "sync_arrow",
+          "label": "data",
+          "sourceMultiplicity": "1",
+          "targetMultiplicity": "0..1",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "id": "page-6",
+      "name": "P6: flow-sl01-auth",
+      "description": "SL-01 przeplyw aktywacji konta invite-only: GET /invite/{token} -> akceptacja -> sesja PyJWT -> shell PWA; login/reset/logout/me.",
+      "diagramProfile": "activity",
+      "direction": "TD",
+      "nodes": [
+        {
+          "id": "sl01-start",
+          "type": "initial_state",
+          "parentId": null,
+          "label": "Start: wejscie /auth/*",
+          "stereotype": "initial",
+          "position": {
+            "x": 83,
+            "y": 12
+          },
+          "size": {
+            "width": 44,
+            "height": 44
+          },
+          "showAttributes": false,
+          "attributes": {
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-validate",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "GET /auth/invite/{token}: walidacja (hash, 72h)",
+          "stereotype": "action",
+          "position": {
+            "x": 353,
+            "y": 142
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "GET /auth/invite/{token}: serwer liczy hash SHA-256 tokenu i sprawdza TTL 72h oraz status=pending.",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-decision",
+          "type": "ellipse",
+          "parentId": null,
+          "label": "Token wazny?",
+          "stereotype": "decision",
+          "position": {
+            "x": 369,
+            "y": 325
+          },
+          "size": {
+            "width": 164,
+            "height": 84
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Rozgalezienie: token wazny i nieuzyty?",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-gone",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "410 Gone: token wygasly/uzyty",
+          "stereotype": "action",
+          "position": {
+            "x": 616,
+            "y": 676
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Token wygasly lub uzyty -> HTTP 410 Gone (bez ujawniania szczegolow).",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-form",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "POST /auth/accept-invite: haslo (pwdlib/argon2)",
+          "stereotype": "action",
+          "position": {
+            "x": 325,
+            "y": 498
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Uzytkownik ustawia haslo (POST /auth/accept-invite); walidacja sily, hash pwdlib[argon2].",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-create",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Tx: User + Workspace + WorkspaceMember(owner)",
+          "stereotype": "action",
+          "position": {
+            "x": 325,
+            "y": 676
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Transakcja: utworzenie User, Workspace i WorkspaceMember(owner).",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-accept",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Invitation.status=accepted, accepted_at",
+          "stereotype": "action",
+          "position": {
+            "x": 325,
+            "y": 854
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Oznaczenie zaproszenia jako accepted z accepted_at (jednorazowe).",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-jwt",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Sesja PyJWT: cookie HttpOnly, SameSite=Lax",
+          "stereotype": "action",
+          "position": {
+            "x": 61,
+            "y": 1032
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Wystawienie sesji PyJWT w cookie HttpOnly, SameSite=Lax, Secure.",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-shell",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "Redirect: 4-zakladkowy shell PWA",
+          "stereotype": "action",
+          "position": {
+            "x": 260,
+            "y": 1210
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "Przekierowanie do 4-zakladkowego shell PWA (Szablon A).",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-end",
+          "type": "final_state",
+          "parentId": null,
+          "label": "Koniec przeplywu",
+          "stereotype": "final",
+          "position": {
+            "x": 339,
+            "y": 1388
+          },
+          "size": {
+            "width": 48,
+            "height": 48
+          },
+          "showAttributes": false,
+          "attributes": {
+            "slice_id": "SL-01",
+            "description": "Stan koncowy przeplywu uwierzytelniania (sesja aktywna, wylogowanie lub odmowa 410)."
+          }
+        },
+        {
+          "id": "sl01-login",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "POST /auth/login: weryfikacja hasla",
+          "stereotype": "action",
+          "position": {
+            "x": 28,
+            "y": 320
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "POST /auth/login: weryfikacja e-mail+haslo przez pwdlib[argon2]; bledy 401 bez enumeracji kont.",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-reset",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "POST /auth/password-reset/* (TTL 30 min)",
+          "stereotype": "action",
+          "position": {
+            "x": 105,
+            "y": 142
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "POST /auth/password-reset/request i confirm: jednorazowy token TTL 30 min wysylany SMTP (zawsze HTTP 200 bez enumeracji).",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-logout",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "POST /auth/logout: uniewaznienie cookie",
+          "stereotype": "action",
+          "position": {
+            "x": 508,
+            "y": 1210
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "POST /auth/logout: uniewaznienie cookie sesji HttpOnly.",
+            "slice_id": "SL-01"
+          }
+        },
+        {
+          "id": "sl01-me",
+          "type": "rectangle",
+          "parentId": null,
+          "label": "GET /auth/me: profil + workspace_id",
+          "stereotype": "action",
+          "position": {
+            "x": 12,
+            "y": 1210
+          },
+          "size": {
+            "width": 196,
+            "height": 92
+          },
+          "showAttributes": false,
+          "attributes": {
+            "description": "GET /auth/me: odczyt profilu i workspace_id z claims sesji (WorkspaceGuard).",
+            "slice_id": "SL-01"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "sl01-e1",
+          "source": "sl01-start",
+          "target": "sl01-validate",
+          "relationType": "sync_arrow",
+          "label": "zadanie",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e2",
+          "source": "sl01-validate",
+          "target": "sl01-decision",
+          "relationType": "sync_arrow",
+          "label": "sprawdz",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e3",
+          "source": "sl01-decision",
+          "target": "sl01-gone",
+          "relationType": "sync_arrow",
+          "label": "nie / wygasly",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e4",
+          "source": "sl01-decision",
+          "target": "sl01-form",
+          "relationType": "sync_arrow",
+          "label": "tak",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e5",
+          "source": "sl01-form",
+          "target": "sl01-create",
+          "relationType": "sync_arrow",
+          "label": "submit",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e6",
+          "source": "sl01-create",
+          "target": "sl01-accept",
+          "relationType": "sync_arrow",
+          "label": "utworzono",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e7",
+          "source": "sl01-accept",
+          "target": "sl01-jwt",
+          "relationType": "sync_arrow",
+          "label": "aktywacja",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e8",
+          "source": "sl01-jwt",
+          "target": "sl01-shell",
+          "relationType": "sync_arrow",
+          "label": "cookie",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e9",
+          "source": "sl01-shell",
+          "target": "sl01-end",
+          "relationType": "sync_arrow",
+          "label": "gotowe",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e10",
+          "source": "sl01-reset",
+          "target": "sl01-login",
+          "relationType": "sync_arrow",
+          "label": "nowe haslo",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e11",
+          "source": "sl01-login",
+          "target": "sl01-jwt",
+          "relationType": "sync_arrow",
+          "label": "sukces",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e12",
+          "source": "sl01-logout",
+          "target": "sl01-end",
+          "relationType": "sync_arrow",
+          "label": "sesja zakonczona",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e13",
+          "source": "sl01-jwt",
+          "target": "sl01-me",
+          "relationType": "sync_arrow",
+          "label": "claims",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e14",
+          "source": "sl01-gone",
+          "target": "sl01-end",
+          "relationType": "sync_arrow",
+          "label": "odmowa 410",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e15",
+          "source": "sl01-start",
+          "target": "sl01-login",
+          "relationType": "sync_arrow",
+          "label": "logowanie",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e16",
+          "source": "sl01-start",
+          "target": "sl01-reset",
+          "relationType": "sync_arrow",
+          "label": "reset hasla",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e17",
+          "source": "sl01-jwt",
+          "target": "sl01-logout",
+          "relationType": "sync_arrow",
+          "label": "wylogowanie",
+          "attributes": {}
+        },
+        {
+          "id": "sl01-e18",
+          "source": "sl01-me",
+          "target": "sl01-end",
+          "relationType": "sync_arrow",
+          "label": "profil 200",
+          "attributes": {}
+        }
+      ]
+    }
+  ]
+}

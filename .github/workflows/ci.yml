@@ -1,0 +1,38 @@
+name: CI — Contract, Lint & Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-and-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,dev]"
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+      - name: Gate 1 — Export OpenAPI & check SDK drift
+        run: |
+          uv run --directory apps/api python ../../tools/export_openapi.py
+          npm --prefix apps/web run sync:api
+          git diff --exit-code openapi.json apps/web/src/client
+      - name: Gate 2 & 3 — Ruff, pytest & Schemathesis contract fuzzing
+        working-directory: apps/api
+        run: |
+          uv run ruff check .
+          uv run pytest -v
+      - name: Gate 4 — Svelte check & SSR build
+        working-directory: apps/web
+        run: |
+          npm run check
+          npm run build
