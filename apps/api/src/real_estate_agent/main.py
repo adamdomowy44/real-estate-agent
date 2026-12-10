@@ -81,8 +81,12 @@ async def lifespan(app: FastAPI):
         finally:
             db.close()
     else:
-        # Production PostgreSQL lifecycle hook: initialize async_sessionmaker here.
-        yield
+        from real_estate_agent.db.session import dispose_engine
+
+        try:
+            yield
+        finally:
+            await dispose_engine()
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:
@@ -127,9 +131,10 @@ def create_app() -> FastAPI:
 
         items_repo_dep = make_tinydb_repository_dependency("items")
     else:
-        raise RuntimeError(
-            "Configure your AsyncSQLAlchemyRepository dependency in main.py before setting DB_BACKEND=postgres."
-        )
+        from real_estate_agent.db.models import Item
+        from real_estate_agent.db.session import make_sqlalchemy_repository_dependency
+
+        items_repo_dep = make_sqlalchemy_repository_dependency(Item)
 
     app.include_router(
         CRUDRouter(

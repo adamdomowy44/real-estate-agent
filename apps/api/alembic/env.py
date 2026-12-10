@@ -15,6 +15,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from real_estate_agent.config import settings
+from real_estate_agent.db.models import Base
 
 config = context.config
 if config.config_file_name is not None:
@@ -22,8 +23,7 @@ if config.config_file_name is not None:
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 
-# Set to a declarative Base.metadata once domain models exist (SL-01 F4).
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
