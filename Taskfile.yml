@@ -1,5 +1,8 @@
 version: "3"
 
+vars:
+  UNITY_PLATFORM_DIR: '{{.UNITY_PLATFORM_DIR | default "C:\\GitHub\\_space_Antigravity"}}'
+
 tasks:
   contract:export:
     desc: Export canonical openapi.json from FastAPI Pydantic schemas
@@ -33,32 +36,55 @@ tasks:
       - npm run build
 
   worker:dev:
-    desc: Run local Hatchet Python worker pool (re-python-pool) connected to hatchet-bundle
+    desc: Run local Hatchet Python worker pool (rea-python-pool) connected to hatchet-bundle
     cmds:
       - uv run --directory apps/api python -m real_estate_agent.workflows.worker_main
 
   docs:check:
-    desc: Validate CASE-LLM model hygiene (Why/What descriptions, Mermaid fences, doc_ref, 0 SCC cycles)
+    desc: Validate CASE-LLM model hygiene (Why/What descriptions, Mermaid fences, doc_ref, 0 SCC cycles, P0-P6)
     cmds:
-      - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../..
+      - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../.. --strict-structure
+
+  status:
+    desc: Generate docs/STATUS.md from delivery/slices.yaml and print summary
+    cmds:
+      - uv run --project apps/api python tools/status.py
+
+  status:check:
+    desc: Fail if docs/STATUS.md is stale relative to delivery/slices.yaml
+    cmds:
+      - uv run --project apps/api python tools/status.py --check
+
+  requirements:check:
+    desc: Validate slices.yaml references against the requirements document
+    cmds:
+      - uv run --project apps/api python tools/check_requirements.py
+
+  sensitive:check:
+    desc: Fail if sensitive fields leak into OpenAPI schemas
+    cmds:
+      - uv run --project apps/api python tools/check_sensitive_fields.py
 
   platform:status:
     desc: Check local Unity DEV workbench and hatchet-bundle health (ports and hatchet-net)
     cmds:
-      - powershell -NoProfile -ExecutionPolicy Bypass -File C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1 -StatusOnly
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1" -StatusOnly
 
   platform:up:
     desc: Start shared local Unity DEV platform (CASE_LLM, OpenPencil check, hatchet-bundle)
     cmds:
-      - powershell -NoProfile -ExecutionPolicy Bypass -File C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1"
 
   ci:
-    desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs)
+    desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs, requirements, sensitive fields, status)
     cmds:
       - task: contract:check
       - task: test:api
       - task: test:web
       - task: docs:check
+      - task: requirements:check
+      - task: sensitive:check
+      - task: status:check
 
   dev:up:
     desc: Build OCI images and start full local DEV stack attached to hatchet-net

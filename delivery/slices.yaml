@@ -1,0 +1,163 @@
+version: 1
+updated: "2026-12-10"
+slices:
+  - id: SL-01
+    title: "Auth invite-only, WorkspaceGuard, RLS, BR-09"
+    uc: [UC-01]
+    fn: [FN-01]
+    phase: F1
+    status: in_progress
+    gates:
+      h1: {status: pending, approved_by: null, approved_at: null, case_revision: null, comment: "Gotowe do APPROVE"}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: 1
+      endpoints: 7
+      migrations: 0
+    tests: [N5, N7]
+    blockers: [OPEN-01]
+    deployed_sha: null
+    started_at: "2026-12-07"
+    done_at: null
+
+  - id: SL-02
+    title: "TERYT pg_trgm, SearchProfile CRUD, 0 RPM preview"
+    uc: [UC-02]
+    fn: [FN-02]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: null
+      endpoints: null
+      migrations: null
+    tests: [N5, N8]
+    blockers: [OPEN-03]
+    deployed_sha: null
+    started_at: null
+    done_at: null
+
+  - id: SL-03
+    title: "City-level ingest <=15 RPM, matcher, inbox, SSE"
+    uc: [UC-04, UC-05]
+    fn: [FN-04, FN-05]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: null
+      endpoints: null
+      migrations: null
+    tests: [N8]
+    blockers: [OPEN-02]
+    deployed_sha: null
+    started_at: null
+    done_at: null
+
+  - id: SL-04
+    title: "Listing detail, sources, price history, triage, compare"
+    uc: [UC-05]
+    fn: [FN-06]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: null
+      endpoints: null
+      migrations: null
+    tests: []
+    blockers: []
+    deployed_sha: null
+    started_at: null
+    done_at: null
+
+  - id: SL-05
+    title: "Live SSE scan, CANCEL_NEWEST, delivery-dispatch VAPID"
+    uc: [UC-01, UC-04]
+    fn: [FN-01, FN-04]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: null
+      endpoints: null
+      migrations: null
+    tests: [N8, N9]
+    blockers: []
+    deployed_sha: null
+    started_at: null
+    done_at: null
+
+  - id: SL-06
+    title: "Read-only assistant, HTML/SMTP reports, workspace hygiene"
+    uc: [UC-03, UC-06, UC-07]
+    fn: [FN-03, FN-07, FN-08]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: null
+      endpoints: null
+      migrations: null
+    tests: [N6]
+    blockers: [OPEN-01, OPEN-02]
+    deployed_sha: null
+    started_at: null
+    done_at: null
+
+  - id: SL-07
+    title: "Admin panel /admin, OCI ARM64 Quadlet + pyinfra"
+    uc: [UC-08]
+    fn: [FN-09]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: null
+      endpoints: null
+      migrations: null
+    tests: [N5, N7]
+    blockers: [OPEN-03]
+    deployed_sha: null
+    started_at: null
+    done_at: null

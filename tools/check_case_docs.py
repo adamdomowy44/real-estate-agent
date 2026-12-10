@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -82,7 +83,12 @@ def has_why_what(text: str) -> bool:
     return pl_ok or en_ok
 
 
-def check_case_file(case_path: Path, repo_root: Path, check_refs: bool = True) -> list[str]:
+def check_case_file(
+    case_path: Path,
+    repo_root: Path,
+    check_refs: bool = True,
+    strict_structure: bool = False,
+) -> list[str]:
     errors: list[str] = []
     if not case_path.exists():
         return [f"Missing CASE-LLM model file: {case_path}"]
@@ -186,6 +192,16 @@ def check_case_file(case_path: Path, repo_root: Path, check_refs: bool = True) -
         for cyc in cycles:
             errors.append(f"[{pid}] Tarjan SCC dependency cycle: {' -> '.join(cyc)}")
 
+    if strict_structure:
+        codes: set[str] = set()
+        for pg in pages:
+            match = re.match(r"^(P\d)\b", str(pg.get("name", "")))
+            if match:
+                codes.add(match.group(1))
+        missing = sorted({f"P{i}" for i in range(7)} - codes)
+        if missing:
+            errors.append(f"strict structure: missing pages {missing}")
+
     return errors
 
 
@@ -207,6 +223,11 @@ def main() -> int:
         action="store_true",
         help="Skip filesystem existence check for doc_ref attributes.",
     )
+    parser.add_argument(
+        "--strict-structure",
+        action="store_true",
+        help="Require the full P0-P6 page set (non-starter models).",
+    )
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
@@ -214,7 +235,12 @@ def main() -> int:
     if not case_path.is_absolute():
         case_path = (repo_root / case_path).resolve()
 
-    errors = check_case_file(case_path, repo_root, check_refs=not args.skip_doc_refs)
+    errors = check_case_file(
+        case_path,
+        repo_root,
+        check_refs=not args.skip_doc_refs,
+        strict_structure=args.strict_structure,
+    )
     if errors:
         print(f"CASE-LLM docs:check FAILED ({len(errors)} issue(s)) for {case_path}:")
         for err in errors:

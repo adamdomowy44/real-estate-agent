@@ -1,0 +1,17 @@
+platform: unity
+updated: "2026-12-10"
+components:
+  case_llm:
+    version: "0.2.0"
+    mcp_bundle: "CASE_LLM/dist/case-llm-mcp.mjs"
+    mcp_bundle_sha256: "5603cddcdd31ab30d1447f045efa6914f5cb47f7c036668223a3903f67131fe3"
+    spa_bundle_sha256: "a7cbea8fe187d91813dd9040dc362268f8148842318c9a88fbbe2147790268be"
+  openpencil:
+    image: "ghcr.io/zseven-w/openpencil-web:v0.8.6"
+  hatchet_bundle:
+    image: "ghcr.io/hatchet-dev/hatchet/hatchet-lite:latest"
+    note: "pin SemVer before production (U-10)"
+  myframework:
+    tag: "v0.2.0"
+  real_estate_agent:
+    tag: "v0.2.0"
