@@ -1,7 +1,7 @@
 export const APP_CONFIG = {
   name: 'Real Estate Agent',
   slug: 'real-estate-agent',
-  description: 'Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent',
+  description: 'Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hatchet',
   defaultApiUrl: 'http://localhost:8000'
 } as const;
 

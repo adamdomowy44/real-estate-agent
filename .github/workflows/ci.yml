@@ -17,7 +17,7 @@ jobs:
           node-version: "22"
       - name: Install backend dependencies
         working-directory: apps/api
-        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,dev]"
+        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,workflows,dev]"
       - name: Install frontend dependencies
         working-directory: apps/web
         run: npm ci
@@ -36,3 +36,5 @@ jobs:
         run: |
           npm run check
           npm run build
+      - name: Gate 5 — CASE-LLM documentation & graph hygiene (docs:check)
+        run: python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root .

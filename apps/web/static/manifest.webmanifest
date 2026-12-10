@@ -1,7 +1,7 @@
 {
   "name": "Real Estate Agent",
   "short_name": "Real Estate Agent",
-  "description": "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent",
+  "description": "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hatchet",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -32,24 +32,36 @@ tasks:
       - npm run check
       - npm run build
 
-  hermes:check:
-    desc: Validate Hermes agent-factory-wizard project.json (optional if profile initialized)
-    vars:
-      AGENT: '{{.AGENT | default "real-estate-agent"}}'
-      AFW: '{{.AFW | default "../../_space_Hermes/hermes-bundle/workspace/agent-factory-wizard/scripts"}}'
+  worker:dev:
+    desc: Run local Hatchet Python worker pool (re-python-pool) connected to hatchet-bundle
     cmds:
-      - python "{{.AFW}}/validate.py" "{{.AGENT}}"
-      - python "{{.AFW}}/render.py" "{{.AGENT}}" --draft
+      - uv run --directory apps/api python -m real_estate_agent.workflows.worker_main
+
+  docs:check:
+    desc: Validate CASE-LLM model hygiene (Why/What descriptions, Mermaid fences, doc_ref, 0 SCC cycles)
+    cmds:
+      - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../..
+
+  platform:status:
+    desc: Check local Unity DEV workbench and hatchet-bundle health (ports and hatchet-net)
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1 -StatusOnly
+
+  platform:up:
+    desc: Start shared local Unity DEV platform (CASE_LLM, OpenPencil check, hatchet-bundle)
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1
 
   ci:
-    desc: Run local/CI verification gates (contract, API, Web)
+    desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs)
     cmds:
       - task: contract:check
       - task: test:api
       - task: test:web
+      - task: docs:check
 
   dev:up:
-    desc: Build OCI images and start full local DEV stack attached to app-net
+    desc: Build OCI images and start full local DEV stack attached to hatchet-net
     cmds:
       - podman compose -f infra/compose.dev.yml up -d --build
 
@@ -57,3 +69,8 @@ tasks:
     desc: Stop local DEV stack
     cmds:
       - podman compose -f infra/compose.dev.yml down
+
+  dev:logs:
+    desc: Follow logs for api and worker services in local DEV stack
+    cmds:
+      - podman compose -f infra/compose.dev.yml logs -f api worker

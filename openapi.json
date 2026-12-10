@@ -382,7 +382,7 @@
     }
   },
   "info": {
-    "description": "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent",
+    "description": "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hatchet",
     "title": "Real Estate Agent API",
     "version": "0.1.0"
   },

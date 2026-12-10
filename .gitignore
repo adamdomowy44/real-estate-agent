@@ -21,6 +21,9 @@ apps/web/.svelte-kit/
 apps/web/build/
 apps/web/dist/
 
+# CASE-LLM ad-hoc timestamped snapshots (keep canonical *.case.json in Git)
+*.snapshot.json
+
 # OS / Editor
 .DS_Store
 Thumbs.db
