@@ -335,7 +335,7 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-07` bramki analizy | ✅ wdrożone | `check_requirements.py`, `check_sensitive_fields.py`, `--strict-structure` w `docs:check`, bramki w CI |
 | `U-09` przenośność | ⚠️ częściowo | `UNITY_PLATFORM_DIR` w `Taskfile`; `platform-up.ps1` nadal Windows-only |
 | `U-10` wersje/skany | ⚠️ częściowo | blokujący Trivy, Renovate; `hatchet-lite:latest` i `uv.lock` nadal otwarte |
-| `U-01` baseline | ⚠️ częściowo | commity + tagi `v0.2.0` + `platform.lock`; brak remote i `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil` |
+| `U-01` baseline | ✅ lokalnie | commity + tagi (`v0.2.0`, `v0.1.0`, `v0.8.6`) + `platform.lock`; `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil`; **brak remote** |
 
 ## Źródła
 
