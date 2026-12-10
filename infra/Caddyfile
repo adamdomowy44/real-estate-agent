@@ -1,6 +1,5 @@
 :8080 {
-    # Hard block internal Hermes ingestion endpoints from public ingress
-    respond /api/internal/* 403
+    # Hatchet UI (:8888) and gRPC (:7077) live in hatchet-bundle (Tailscale Serve / hatchet-net) and are never proxied here.
 
     # Unbuffered SSE streams (matches /api/items/events and /api/workspaces/{wsId}/events)
     @sse path_regexp ^/api/.+/events$

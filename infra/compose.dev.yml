@@ -1,6 +1,7 @@
 # Local DEV stack for real-estate-agent (Podman Compose / Docker Compose)
-# Connects to external network `app-net` created by hermes-bundle/compose.yaml.
+# Connects to external network `hatchet-net` created by C:\GitHub\_space_Antigravity\hatchet-bundle\compose.yaml.
 # Usage: podman compose -f infra/compose.dev.yml up -d --build
+# Scale worker pool: podman compose -f infra/compose.dev.yml up -d --scale worker=2
 name: real-estate-agent-dev
 
 services:
@@ -47,8 +48,14 @@ services:
       dockerfile: infra/Containerfile.api
     container_name: rea-api
     restart: unless-stopped
+    # Secrets (HATCHET_CLIENT_TOKEN, LLM_*_API_KEY) come from apps/api/.env via env_file.
+    # DB_BACKEND=postgres becomes the default once AsyncSQLAlchemyRepository is wired (SL-01 F4);
+    # main.py currently raises for postgres, so DEV stays on tinydb.
+    env_file:
+      - path: ../apps/api/.env
+        required: false
     environment:
-      APP_ENV: ${APP_ENV:-staging}
+      APP_ENV: ${APP_ENV:-prototype}
       DB_BACKEND: ${DB_BACKEND:-tinydb}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
       REDIS_URL: redis://redis:6379/0
@@ -62,7 +69,33 @@ services:
         condition: service_healthy
     networks:
       - internal
-      - app-net
+      - hatchet-net
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/Containerfile.api
+    restart: unless-stopped
+    command: ["python", "-m", "real_estate_agent.workflows.worker_main"]
+    env_file:
+      - path: ../apps/api/.env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-prototype}
+      DB_BACKEND: ${DB_BACKEND:-tinydb}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
+      REDIS_URL: redis://redis:6379/0
+    # The shared API image defines HEALTHCHECK on :8000/health; the worker serves no HTTP.
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+      - hatchet-net
 
   web:
     build:
@@ -97,6 +130,6 @@ volumes:
 
 networks:
   internal:
-  app-net:
+  hatchet-net:
     external: true
-    name: app-net
+    name: hatchet-net

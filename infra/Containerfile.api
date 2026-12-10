@@ -12,7 +12,7 @@ RUN groupadd --system app && useradd --system --gid app --home /app app
 COPY apps/api/pyproject.toml /app/pyproject.toml
 COPY apps/api/src /app/src
 
-RUN pip install --no-cache-dir ".[postgres,prototype]" && chown -R app:app /app
+RUN pip install --no-cache-dir ".[postgres,workflows,prototype]" && chown -R app:app /app
 
 USER app
 
