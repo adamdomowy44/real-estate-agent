@@ -33,5 +33,5 @@ Specyfikacja stylu wyekstrahowana z szablony_mobile.md do importu w OpenPencil (
 - `space`: `4`, `8`, `12`, `16`, `24`, `32`, `48`.
 - `radius`: `sm 8`, `md 12`, `lg 16`, `sheet 24`, `full 999`.
 - `StatusBar`: `390 × 47`; `TabBar`: `390 × 83` (`49` pasek + `34` `HomeIndicator`).
-- Minimalny cel dotyku: `44 × 44 pt`, odstęp `≥ 8 pt`.
+- Minimalny cel dotyku: `48 × 48 pt`, odstęp `≥ 8 pt`.
 - Konwencja nazewnictwa warstw: `TabBar/<Ekran>/<Komponent>`.

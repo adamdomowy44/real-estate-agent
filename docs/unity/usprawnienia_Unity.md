@@ -338,6 +338,11 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-01` baseline | ✅ lokalnie | commity + tagi (`v0.2.0`, `v0.1.0`, `v0.8.6`) + `platform.lock`; `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil`; **brak remote** |
 | `U-04` Reverse-Sync | ✅ wdrożone | `import_artifact(mode="merge_page", targetPageId)` w `CASE_LLM`; dopasowanie po `operationId`/nazwie klasy, zachowanie atrybutów procesowych, `status=removed`, `mergeReport`; test `mergePage.test.ts` |
 | `U-06` CI DB | ⚠️ częściowo | `U-06a`: serwisy PostgreSQL 16 + Redis 7 w CI, szkielet `alembic/`, markery `uc`/`nfr`, `task db:upgrade`; `N5–N7` po `SL-01` F4 |
+| `U-02` smoke szablonu | ✅ workflow | `.github/workflows/template-smoke.yml` (generacja + `docs:check` + `pytest`) |
+| `U-11` UX tokeny | ⚠️ częściowo | `design-tokens.json`, `screen-map.json`, 48 pt; mount multi-app nadal otwarty (decyzja bezpieczeństwa) |
+| `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` |
+| `U-19` stabilny JSON | ✅ wdrożone | sortowanie kluczy w `serializeDocumentToJson` + test |
+| `U-20` breaking changes | ✅ wdrożone | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 |
 
 ## Źródła
 

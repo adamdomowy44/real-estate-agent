@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "states": ["loading", "populated", "empty", "error", "destructive", "degraded", "offline"],
+  "screens": [
+    {
+      "code": "SCR-01",
+      "route": "/invite/[token]",
+      "openpencilNode": "R0.1",
+      "operationIds": ["auth_preview_invite", "auth_accept_invite"],
+      "states": ["loading", "populated", "empty", "error", "destructive", "degraded", "offline"]
+    },
+    {
+      "code": "SCR-01b",
+      "route": "/login",
+      "openpencilNode": "R0.1",
+      "operationIds": ["auth_login"],
+      "states": ["loading", "populated", "empty", "error", "destructive", "degraded", "offline"]
+    },
+    {
+      "code": "SCR-01c",
+      "route": "/reset-password",
+      "openpencilNode": "R0.1",
+      "operationIds": ["auth_reset_request", "auth_reset_confirm"],
+      "states": ["loading", "populated", "empty", "error", "destructive", "degraded", "offline"]
+    }
+  ]
+}

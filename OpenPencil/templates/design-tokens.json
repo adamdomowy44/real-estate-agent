@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "OpenPencil Szablon A (design-as-code)",
+  "touchTargetPt": 48,
+  "colors": {
+    "primary": { "light": "#0F62FE", "dark": "#4589FF" },
+    "onPrimary": { "light": "#FFFFFF", "dark": "#FFFFFF" },
+    "surface": { "light": "#FFFFFF", "dark": "#161616" },
+    "surfaceVariant": { "light": "#F4F4F4", "dark": "#262626" },
+    "outline": { "light": "#E0E0E0", "dark": "#393939" },
+    "text": { "light": "#161616", "dark": "#F4F4F4" },
+    "textSecondary": { "light": "#525252", "dark": "#C6C6C6" },
+    "success": { "light": "#24A148", "dark": "#42BE65" },
+    "warning": { "light": "#F1C21B", "dark": "#F1C21B" },
+    "danger": { "light": "#DA1E28", "dark": "#FA4D56" }
+  },
+  "typography": {
+    "fontFamily": "Inter",
+    "display": { "size": 28, "lineHeight": 34, "weight": 700 },
+    "titleL": { "size": 22, "lineHeight": 28, "weight": 600 },
+    "titleM": { "size": 17, "lineHeight": 22, "weight": 600 },
+    "body": { "size": 16, "lineHeight": 22, "weight": 400 },
+    "label": { "size": 14, "lineHeight": 20, "weight": 500 },
+    "caption": { "size": 12, "lineHeight": 16, "weight": 400 }
+  },
+  "spacing": [4, 8, 12, 16, 24, 32, 48],
+  "radius": { "sm": 8, "md": 12, "lg": 16, "sheet": 24, "full": 999 },
+  "frame": { "width": 390, "height": 844, "grid": 8, "margin": 16 },
+  "tabler": {
+    "data-bs-theme-base": "slate",
+    "data-bs-theme-primary": "blue"
+  }
+}

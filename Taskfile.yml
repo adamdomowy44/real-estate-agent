@@ -71,6 +71,16 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/check_sensitive_fields.py
 
+  contract:diff:
+    desc: Detect breaking OpenAPI changes vs origin/main
+    cmds:
+      - uv run --project apps/api python tools/openapi_diff.py --base-ref origin/main
+
+  doctor:
+    desc: Preflight check of the Unity DEV workbench (tools, ports, hatchet-net, token)
+    cmds:
+      - uv run --project apps/api python tools/doctor.py
+
   platform:status:
     desc: Check local Unity DEV workbench and hatchet-bundle health (ports and hatchet-net)
     cmds:
