@@ -242,7 +242,7 @@ unity_app:
 | `c4-worker` | `Python Worker Pool (re-python-pool, 1..N ARM64)` | `real-estate-agent` (`worker`) | Python 3.12 + `hatchet-sdk` (`Containerfile.api`) | `internal` + `hatchet-net` | Odciąża HTTP od skanowania/LLM/dostawy i skaluje wykonawców poziomo (`1..N`) | Wykonuje 4 workflowy Hatchet, współdzieli `AsyncSQLAlchemyRepository` i `RedisStreamsEventBroker` z `c4-api` |
 | `c4-pg` | `PostgreSQL 16` | `real-estate-agent` (`data`) | `postgres:16-alpine` (`pg_trgm`, RLS, Alembic) | Tylko `internal` (`:5432`) | Transakcyjne SSoT domeny z izolacją tenantów i indeksem ulic, odseparowane od kolejek Hatchet | Baza `real_estate_agent` z politykami RLS i indeksami GIN `pg_trgm` |
 | `c4-redis` | `Redis 7 Streams (SSE)` | `real-estate-agent` (`data`) | `redis:7-alpine` (`--appendonly yes`) | Tylko `internal` (`:6379`) | Natychmiastowe aktualizacje na żywo bez utraty zdarzeń po zerwaniu zasięgu | Strumienie `events:workspace:{wsId}` (`Last-Event-ID`) i lekkie metryki |
-| `c4-hatchet` | `Hatchet Engine (hatchet-bundle: UI :8888 Tailscale, gRPC :7077)` | `hatchet-bundle` (`platform`) | `hatchet-lite` Go (`linux/arm64`) | UI `:8888` Tailscale/localhost; gRPC `:7077` `hatchet-net` | Trwałe crony, globalny limit `<=15 RPM`, coalescing i `@durable_task` bez własnego brokera | Silnik orkiestracji w `C:\GitHub\_space_Antigravity\hatchet-bundle` |
+| `c4-hatchet` | `Hatchet Engine (hatchet-bundle: UI :8888 Tailscale, gRPC :7077)` | `hatchet-bundle` (`platform`) | `hatchet-lite` Go (`linux/arm64`) | UI `:8888` Tailscale/localhost; gRPC `:7077` `hatchet-net` | Trwałe crony, globalny limit `<=15 RPM`, coalescing i `@durable_task` bez własnego brokera | Silnik orkiestracji w `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` |
 | `c4-hatchet-pg` | `PostgreSQL 16 (hatchet-bundle: hatchet SKIP LOCKED)` | `hatchet-bundle` (`platform-data`) | `postgres:16-alpine` (`TZ=UTC`) | Tylko `hatchet-internal` | Zapobiega wpływowi zapytań kolejkowych `SKIP LOCKED` na bazę domenową RLS | Dedykowana instancja PostgreSQL 16 (`UTC`) wyłącznie dla stanów Hatchet |
 | `c4-portals` | `7 Portali Ogloszeniowych` | `external` | HTTPS (Otodom, OLX, Gratka, Adresowo, Domplace, KupBezposrednio, Bezposrednio) | Egress z `c4-worker` | Źródło surowych ofert nieruchomości w całej Polsce | Pobierane zbiorczo na poziomie miasta w budżecie `<=15 RPM` |
 | `c4-llm` | `LLM Provider + Fallback` | `external` | 2 niezależni dostawcy API LLM (`MOD-01`, `MOD-02`) | Egress z `c4-worker` i `c4-api` | Ustrukturyzowana ekstrakcja cech (`1x/oferta`) i Asystent z odpornością na awarię 1 dostawcy | Automatyczny failover `MOD-01 -> MOD-02` przy `429`/`5xx`/timeout |
@@ -339,7 +339,7 @@ unity_app:
 
 ### 6.1 Połączenie z `hatchet-bundle`
 
-* **Platforma:** `C:\GitHub\_space_Antigravity\hatchet-bundle` (`hatchet-lite` UI `:8888` przez `hatchet-tailscale`/localhost + gRPC `:7077` w `hatchet-net`, dedykowany `hatchet-postgres` w `UTC`).
+* **Platforma:** `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`hatchet-lite` UI `:8888` przez `hatchet-tailscale`/localhost + gRPC `:7077` w `hatchet-net`, dedykowany `hatchet-postgres` w `UTC`).
 * **Pula workerów:** `worker:re-python-pool` (`1..N` replik ARM64 ze wspólnego obrazu `infra/Containerfile.api`), rejestrująca globalny limit `portal-global-rpm = 15/min`.
 
 ### 6.2 Cztery workflowy `Hatchet` (`ht-wf-*`)

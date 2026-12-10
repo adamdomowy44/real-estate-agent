@@ -29,7 +29,7 @@ flowchart LR
 | **OpenPencil** | UI `http://localhost:3100/` · MCP `openpencil-live` | Kanoniczna makieta UX [OpenPencil/exports/real-estate-ui.op](file:///c:/GitHub/_space_Antigravity/real-estate-agent/OpenPencil/exports/real-estate-ui.op) (Szablon A + `/admin`). |
 | **MyFramework API** | `apps/api/` · `http://127.0.0.1:8000` (`/docs`) | FastAPI + Pydantic v2 `StrictModel` + `CRUDRouter` + Alembic + Schemathesis 4.x. Źródło prawdy dla [openapi.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/openapi.json). |
 | **MyFramework Web** | `apps/web/` · `http://127.0.0.1:5173` | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` PWA + generowany SDK `apps/web/src/client/`. |
-| **Hatchet (`hatchet-bundle`)** | `C:\GitHub\_space_Antigravity\hatchet-bundle` · `:8888` (`:7077` gRPC) | Wspólna platforma orkiestracji (`hatchet-lite` + `hatchet-postgres` + `hatchet-tailscale` + sieć `hatchet-net`). |
+| **Hatchet (`hatchet-bundle`)** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` · `:8888` (`:7077` gRPC) | Wspólna platforma orkiestracji (`hatchet-lite` + `hatchet-postgres` + `hatchet-tailscale` + sieć `hatchet-net`). |
 | **Taskfile & CI** | [Taskfile.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/Taskfile.yml) · [.github/workflows/ci.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.github/workflows/ci.yml) | Jednolite bramki kontraktu, lintu, testów (`pytest` API + workflowy), builda i startu DEV. |
 | **Podman Compose / OCI** | [infra/compose.dev.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/compose.dev.yml) · `http://127.0.0.1:8080` | Lokalny DEV (`postgres`, `redis`, `api`, `worker`, `web`, `caddy` na `hatchet-net`) + zdalny OCI ARM64 (`Quadlet` + `pyinfra` + `Tailscale`). |
 
@@ -41,7 +41,7 @@ flowchart LR
 | **Model Danych, Encje, Metody API (Kontrakt)** | `apps/api/src/real_estate_agent/schemas/*.py` (Pydantic v2 `StrictModel`) + routery FastAPI | Python / FastAPI / Alembic | `openapi.json` (`tools/export_openapi.py`), `apps/web/src/client/` (`openapi-ts`), `Schemathesis`, strony `P3` i `P4` (**Reverse-Sync**) |
 | **Makieta UX i 5 stanów UI (`S1–S5`)** | `OpenPencil/exports/real-estate-ui.op` | MCP `openpencil-live` (`insert_node`, `lint_document`, `get_screenshot`) | Widoki `apps/web/src/routes/*` (Svelte 5 + Tabler 1.7.5) |
 | **Orkiestracja Workflowów i Brama LLM** | `apps/api/src/real_estate_agent/workflows/*.py` + `llm/*.py` | `hatchet-sdk`, `instructor`, `litellm`, `pytest` | Rejestracja workflowów i `RateLimit` w `hatchet-bundle` (`:8888`) przez pulę `re-python-pool` |
-| **Topologia DEV / OCI** | `C:\GitHub\_space_Antigravity\hatchet-bundle/compose.yaml`, `infra/compose.dev.yml`, `infra/Containerfile.*`, `infra/quadlet/`, `infra/pyinfra/` | Podman Compose / Quadlet / `pyinfra` | Obrazy OCI (`linux/amd64` / `linux/arm64`) na sieci `hatchet-net` + Tailscale |
+| **Topologia DEV / OCI** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle/compose.yaml`, `infra/compose.dev.yml`, `infra/Containerfile.*`, `infra/quadlet/`, `infra/pyinfra/` | Podman Compose / Quadlet / `pyinfra` | Obrazy OCI (`linux/amd64` / `linux/arm64`) na sieci `hatchet-net` + Tailscale |
 
 ---
 
@@ -50,7 +50,7 @@ flowchart LR
 ### Wymagane narzędzia na hoście (Windows 11)
 * Python `3.11+` i `uv` (`apps/api/.venv` — już utworzone przez `uv pip install -e ".[prototype,dev]"`).
 * Node.js `22+` i `npm` (`apps/web/node_modules` — już zainstalowane).
-* Podman + Podman Machine (WSL2) dla lokalnych kontenerów (`C:\GitHub\_space_Antigravity\hatchet-bundle` + `infra/compose.dev.yml`).
+* Podman + Podman Machine (WSL2) dla lokalnych kontenerów (`C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` + `infra/compose.dev.yml`).
 * Opcjonalnie `task` (go-task) dla krótkich komend `task ci` / `task dev:up` (poniżej podano także bezpośrednie odpowiedniki PowerShell).
 
 ### Konfiguracja Antigravity i OpenCode
@@ -272,12 +272,12 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 
 ### 3.5 `hatchet-bundle` (`Hatchet Engine`), `Python Worker Pool` i `LiteLLM + Instructor`
 
-**Katalog wspólnej platformy:** `C:\GitHub\_space_Antigravity\hatchet-bundle`.
+**Katalog wspólnej platformy:** `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle`.
 **Kod workflowów i bramy LLM (SSoT):** `apps/api/src/real_estate_agent/workflows/` oraz `apps/api/src/real_estate_agent/llm/`.
 
 **Uruchomienie lokalnej platformy Hatchet (tworzy zewnętrzną sieć `hatchet-net`):**
 ```powershell
-cd C:\GitHub\_space_Antigravity\hatchet-bundle
+cd C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle
 podman machine start
 .\scripts\start-hatchet.ps1
 podman ps
@@ -301,7 +301,7 @@ cd apps/api
 
 **Backup bazy `hatchet-postgres` (przed aktualizacją lub migracją na OCI):**
 ```powershell
-cd C:\GitHub\_space_Antigravity\hatchet-bundle
+cd C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle
 .\scripts\backup-hatchet.ps1          # online (pg_dump + .sha256)
 .\scripts\backup-hatchet.ps1 -Final   # offline (zatrzymuje kontenery, pełny eksport)
 ```
@@ -330,7 +330,7 @@ Wszystkie lokalne bramki zdefiniowano w [Taskfile.yml](file:///c:/GitHub/_space_
 #### Lokalny stos DEV (Windows 11 + Podman Machine WSL2)
 Pliki: [infra/compose.dev.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/compose.dev.yml), [infra/Containerfile.api](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Containerfile.api) *(wspólny obraz dla `api` i `worker`)*, [infra/Containerfile.web](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Containerfile.web), [infra/Caddyfile](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Caddyfile).
 
-1. **Upewnij się, że sieć `hatchet-net` istnieje** (uruchom `C:\GitHub\_space_Antigravity\hatchet-bundle\compose.yaml` albo utwórz sieć raz: `podman network create hatchet-net`).
+1. **Upewnij się, że sieć `hatchet-net` istnieje** (uruchom `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\compose.yaml` albo utwórz sieć raz: `podman network create hatchet-net`).
 2. **Zbuduj obrazy OCI i uruchom stos DEV:**
    ```powershell
    podman compose -f infra/compose.dev.yml up -d --build
@@ -373,7 +373,7 @@ Zgodnie z [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_sp
 
 | Objaw | Przyczyna | Rozwiązanie |
 |---|---|---|
-| `network hatchet-net not found` przy `compose.dev.yml` | Sieć zewnętrzna `hatchet-net` nie została jeszcze utworzona przez `hatchet-bundle`. | Uruchom `C:\GitHub\_space_Antigravity\hatchet-bundle\compose.yaml` albo wykonaj `podman network create hatchet-net`. |
+| `network hatchet-net not found` przy `compose.dev.yml` | Sieć zewnętrzna `hatchet-net` nie została jeszcze utworzona przez `hatchet-bundle`. | Uruchom `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\compose.yaml` albo wykonaj `podman network create hatchet-net`. |
 | Worker nie łączy się z `Hatchet Engine` (`UNAUTHENTICATED` / TLS) | Brak lub błędny `HATCHET_CLIENT_TOKEN` albo brak `HATCHET_CLIENT_TLS_STRATEGY=none` w lokalnym DEV. | Wygeneruj token w Hatchet UI (`:8888 → Settings → API Tokens`), wpisz do `.env` i sprawdź `HATCHET_CLIENT_HOST_PORT=hatchet:7077`. |
 | Konflikt `expectedRevision` w `CASE-LLM` | Plik `.case.json` zmienił się od ostatniego odczytu. | Wywołaj ponownie `get_context`, pobierz nowy `revision` i ponów `apply_patch`. |
 | `update_node` nie zapisało opisu (`undescribedNodeCount` bez zmian) | Przekazano top-level `description` zamiast w `attributesPatch`. | Użyj `attributesPatch: { "description": "..." }` i powtórz `run_diagnostics`. |
@@ -394,4 +394,4 @@ Zgodnie z [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_sp
 * [.agents/skills/mdae-vertical-slice-devops/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/mdae-vertical-slice-devops/SKILL.md), [.agents/skills/case-llm-mdae-sync/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/case-llm-mdae-sync/SKILL.md) i [.agents/skills/myframework-hatchet-bridge/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/myframework-hatchet-bridge/SKILL.md) — skille operacyjne pętli F1–F6, `CASE-LLM` i mostka Hatchet.
 * [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) — wielostronicowy model `CASE-LLM` (`P0–P6`).
 * [docs/unity/case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md) — aktualny standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
-* Platforma `C:\GitHub\_space_Antigravity\hatchet-bundle` (`compose.yaml`, `tailscale/serve.json`, `scripts/start-hatchet.ps1`, `scripts/backup-hatchet.ps1`) — operacje silnika Hatchet i sieci `hatchet-net`.
+* Platforma `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`compose.yaml`, `tailscale/serve.json`, `scripts/start-hatchet.ps1`, `scripts/backup-hatchet.ps1`) — operacje silnika Hatchet i sieci `hatchet-net`.

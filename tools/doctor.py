@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PLATFORM_DIR = Path(os.environ.get("UNITY_PLATFORM_DIR", r"C:\GitHub\_space_Antigravity"))
+PLATFORM_DIR = Path(os.environ.get("UNITY_PLATFORM_DIR", r"C:\GitHub\_space_Antigravity\unity-platform"))
 
 
 def tcp(host: str, port: int, timeout: float = 0.6) -> bool:
@@ -68,7 +68,7 @@ def main() -> int:
     lock = ROOT / "platform.lock"
     add("platform.lock", lock.exists(), str(lock))
 
-    op_mount = PLATFORM_DIR / "real-estate-agent" / "OpenPencil" / "exports"
+    op_mount = ROOT / "OpenPencil" / "exports"
     add("OpenPencil exports mount", op_mount.exists(), str(op_mount), required=False)
 
     failures = [c for c in checks if c["required"] and not c["ok"]]

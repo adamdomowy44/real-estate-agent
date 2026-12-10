@@ -25,7 +25,7 @@ Load `./references/day0-and-automation.md` when bootstrapping a repository (Day-
 | **Data Entities, Attributes, API Methods** | `apps/api/src/<pkg>/schemas/*.py` (Pydantic v2 `StrictModel`) + FastAPI routers (`CRUDRouter`) | `openapi.json` (`app.openapi()`), `apps/web/src/client/` (`@hey-api/openapi-ts`), `Schemathesis` fuzz tests, `*.case.json` pages `P3` & `P4` (**Reverse-Sync**) |
 | **UX Mockups & 5 UI States** | `OpenPencil/exports/<app>.op` via `openpencil-live` MCP | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` routes in `apps/web/` |
 | **Hatchet Workflows & LLM Gateway** | `apps/api/src/<pkg>/workflows/*.py` + `llm/*.py` (`hatchet-sdk`, `Instructor`, `LiteLLM Router`) | Registered workflows & `RateLimit` in `hatchet-bundle` (`:8888`) via `re-python-pool`, verified by `pytest` |
-| **DEV / OCI Runtime Topology** | `C:\GitHub\_space_Antigravity\hatchet-bundle/compose.yaml`, `infra/compose.dev.yml`, `infra/Containerfile.*`, `infra/quadlet/`, `infra/pyinfra/` | OCI images (`linux/amd64` / `linux/arm64`) connected over `hatchet-net` + Tailscale |
+| **DEV / OCI Runtime Topology** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle/compose.yaml`, `infra/compose.dev.yml`, `infra/Containerfile.*`, `infra/quadlet/`, `infra/pyinfra/` | OCI images (`linux/amd64` / `linux/arm64`) connected over `hatchet-net` + Tailscale |
 
 ## 2. Canonical Multi-Page `*.case.json` Structure
 
@@ -92,7 +92,7 @@ Run `task ci` and require all gates to pass:
 
 ### F6 — OCI Packaging & DEV Deployment (**Human Gate H3**)
 1. **Gate H3:** show Alembic migration diff + deployment plan; wait for explicit human confirmation.
-2. **Local DEV (Podman Compose):** start shared `C:\GitHub\_space_Antigravity\hatchet-bundle` (creates `hatchet-net`, `hatchet-postgres`, `hatchet-lite`), build deterministic OCI images (`Containerfile.api` for both `api` and `worker`, `Containerfile.web` — zero runtime `pip install`), run `podman compose -f infra/compose.dev.yml up -d --build`, execute `alembic upgrade head`, and run smoke tests (SSE flush, worker registration in Hatchet UI `:8888`, zero public exposure of `:8888`/`:7077`).
+2. **Local DEV (Podman Compose):** start shared `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (creates `hatchet-net`, `hatchet-postgres`, `hatchet-lite`), build deterministic OCI images (`Containerfile.api` for both `api` and `worker`, `Containerfile.web` — zero runtime `pip install`), run `podman compose -f infra/compose.dev.yml up -d --build`, execute `alembic upgrade head`, and run smoke tests (SSE flush, worker registration in Hatchet UI `:8888`, zero public exposure of `:8888`/`:7077`).
 3. **Remote DEV / Staging (OCI ARM64):**
    - Pre-deploy backups of both PostgreSQL instances (`rea-postgres` and `hatchet-postgres`: `pg_dump | zstd + age`).
    - Build/push `linux/arm64` OCI images tagged `vX.Y.Z-<gitsha>`, apply Rootless Podman Quadlet via `pyinfra` for `hatchet-bundle` (Tailscale Serve `:8888` + `hatchet-net.network`) and `real-estate-agent` (`caddy`, `web`, `api`, `worker 1..N`, `postgres`, `redis`).

@@ -4,7 +4,7 @@ description: >-
   Implement, wire, and verify the FastAPI domain_api_facade backend in
   apps/api/, its Python Worker Pool (workflows/) and Instructor + LiteLLM Router
   gateway (llm/), and their integration with the shared Hatchet platform
-  (C:\GitHub\_space_Antigravity\hatchet-bundle) over hatchet-net. Use when
+  (C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle) over hatchet-net. Use when
   building Hatchet workflows, RPM rate limits, ConcurrencyExpression coalescing,
   TERYT pg_trgm search, Inverted Filter Matcher, Redis SSE streams, durable
   VAPID Web Push delivery, or the Read-Only Filter Assistant.
@@ -12,7 +12,7 @@ description: >-
 
 # MyFramework FastAPI + Hatchet Bridge
 
-Maintain clean architectural boundaries and deterministic contracts between `real-estate-agent/apps/api` (`MyFramework` FastAPI + `Python Worker Pool` + `Instructor/LiteLLM`) and the shared orchestration platform `C:\GitHub\_space_Antigravity\hatchet-bundle` (`Hatchet Engine` + `hatchet-postgres` + `hatchet-tailscale`) over `hatchet-net`.
+Maintain clean architectural boundaries and deterministic contracts between `real-estate-agent/apps/api` (`MyFramework` FastAPI + `Python Worker Pool` + `Instructor/LiteLLM`) and the shared orchestration platform `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`Hatchet Engine` + `hatchet-postgres` + `hatchet-tailscale`) over `hatchet-net`.
 
 Combine this skill with `.agents/skills/myfastapi/SKILL.md` for `CRUDRouter`, `StrictModel`, `EventBroker`, and `AsyncSQLAlchemyRepository` conventions.
 
@@ -22,7 +22,7 @@ Combine this skill with `.agents/skills/myfastapi/SKILL.md` for `CRUDRouter`, `S
 |---|---|---|
 | Auth `invite-only`, RBAC (`ROL-01`/`ROL-02`), `workspace_id` RLS, quotas | `apps/api` (`MyFramework`) | `PyJWT` cookie `HttpOnly` + `pwdlib[argon2]`, `route_dependencies`, `TenantScopedRepository` |
 | Source of Truth DB + Poland Geo Lookup (`Miasto -> Dzielnica -> Ulica`) | `apps/api` + `rea-postgres` (PostgreSQL 16) | `AsyncSQLAlchemyRepository` + Alembic + TERYT SIMC/ULIC + `pg_trgm` GIN indexes + RLS |
-| Multi-tenant queue scheduling, cron triggers, `RateLimit <=15 RPM`, `CANCEL_NEWEST`, `GROUP_ROUND_ROBIN`, durable sleep | `hatchet-bundle` (`Hatchet Engine` + `hatchet-postgres`) | Shared platform (`C:\GitHub\_space_Antigravity\hatchet-bundle`): `hatchet-lite` (`:8888` Tailscale Serve only, `:7077` gRPC on `hatchet-net`) + dedicated `hatchet-postgres` (`SKIP LOCKED`) |
+| Multi-tenant queue scheduling, cron triggers, `RateLimit <=15 RPM`, `CANCEL_NEWEST`, `GROUP_ROUND_ROBIN`, durable sleep | `hatchet-bundle` (`Hatchet Engine` + `hatchet-postgres`) | Shared platform (`C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle`): `hatchet-lite` (`:8888` Tailscale Serve only, `:7077` gRPC on `hatchet-net`) + dedicated `hatchet-postgres` (`SKIP LOCKED`) |
 | Portal scraping (`<=15 RPM`), TERYT `street_norm`, `Inverted Filter Matcher` (`<50 ms`), 1x/offer LLM verification, VAPID/SMTP delivery | `apps/api` (`workflows/` + `worker` container) | Same OCI image (`Containerfile.api`), scaled `1..N` (`re-python-pool`), shares `AsyncSQLAlchemyRepository` and `RedisStreamsEventBroker` directly (no `/internal/ingestion/*` boundary per `DEC-02`) |
 | Structured LLM extraction & failover (`MOD-01 -> MOD-02`) | `apps/api/src/real_estate_agent/llm/` | `Instructor` (`Pydantic v2 StrictModel`, zero OS/browser tools) + `LiteLLM Router` automatic failover on `429`/`5xx`/timeout |
 | Natural-language Filter Assistant (Read-Only, `0 RPM`, `UC-03`) | `apps/api` (`llm/filter_assistant.py`) | Synchronous call from `POST /workspaces/{wsId}/assistant/parse-filters` -> `FilterProposalStrictModel` (`extra="forbid"`) + `0 RPM` PostgreSQL hit count; never mutates DB or triggers scans (`BR-05`) |

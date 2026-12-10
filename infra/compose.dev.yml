@@ -1,5 +1,5 @@
 # Local DEV stack for real-estate-agent (Podman Compose / Docker Compose)
-# Connects to external network `hatchet-net` created by C:\GitHub\_space_Antigravity\hatchet-bundle\compose.yaml.
+# Connects to external network `hatchet-net` created by C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\compose.yaml.
 # Usage: podman compose -f infra/compose.dev.yml up -d --build
 # Scale worker pool: podman compose -f infra/compose.dev.yml up -d --scale worker=2
 name: real-estate-agent-dev

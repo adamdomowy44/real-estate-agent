@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # Hatchet orchestration (C:\GitHub\_space_Antigravity\hatchet-bundle over hatchet-net)
+    # Hatchet orchestration (C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle over hatchet-net)
     # Multi-App isolation: tenant per app/env + prefixed keys (ADR-Unity-001).
     hatchet_client_token: str | None = None
     hatchet_client_host_port: str = "hatchet:7077"

@@ -1,6 +1,6 @@
 # Przewodnik Tworzenia Wymagań i Nowej Aplikacji w Ekosystemie Unity (`v0.1`)
 
-> **Wersja:** `v0.1` (`2026-12-10`) · **Zgodność procesu:** [case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md) · **Szablon wymagań:** [requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md) · **Blueprint:** [MyFramework/copier.yml](file:///c:/GitHub/_space_Antigravity/MyFramework/copier.yml)  
+> **Wersja:** `v0.1` (`2026-12-10`) · **Zgodność procesu:** [case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md) · **Szablon wymagań:** [requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md) · **Blueprint:** [MyFramework/copier.yml](file:///c:/GitHub/_space_Antigravity/unity-platform/MyFramework/copier.yml)  
 > **Cel:** Praktyczny przewodnik krok po kroku prowadzący **od pustego pomysłu (0) do działającej aplikacji i pierwszego wycinka `SL-01` na lokalnym DEV (1)** w jednolitym stosie `MyFramework` + `CASE-LLM v0.2.0` + `OpenPencil` + `hatchet-bundle` + `Podman`.
 
 ---
@@ -25,10 +25,10 @@ Przed rozpoczęciem pracy nad nową aplikacją sprawdź lub uruchom narzędzia w
 
 ```powershell
 # Szybki podgląd stanu (read-only)
-C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1 -StatusOnly
+C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\scripts\platform-up.ps1 -StatusOnly
 
 # Pełny start lokalnej platformy DEV (opcjonalnie z -WithTailscale)
-C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1
+C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\scripts\platform-up.ps1
 ```
 
 * **Kryterium PASS:** `CASE_LLM SPA` (`http://127.0.0.1:4173/`), `Hatchet Engine UI` (`http://localhost:8888/`) oraz sieć `hatchet-net` mają status **`UP`** (jeśli projektujesz ekrany, uruchom również kontener `OpenPencil` na `:3100`).
@@ -63,7 +63,7 @@ Zamiast pisać osobne pliki FRD, architektury, UX i backlogu, wypełnij **jeden 
 
 #### 2.1 Bootstrap projektu z szablonu `MyFramework`
 ```powershell
-uvx copier copy C:\GitHub\_space_Antigravity\MyFramework C:\GitHub\_space_Antigravity\<project_slug>
+uvx copier copy C:\GitHub\_space_Antigravity\unity-platform\MyFramework C:\GitHub\_space_Antigravity\<project_slug>
 cd C:\GitHub\_space_Antigravity\<project_slug>
 git init
 ```
@@ -71,7 +71,7 @@ Podczas pytań Copier wpisz wartości z Sekcji 0 dokumentu wymagań (`project_na
 
 #### 2.2 Izolacja Multi-App w `hatchet-bundle`
 ```powershell
-C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\register-app-tenant.ps1 `
+C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\scripts\register-app-tenant.ps1 `
   -AppSlug <project_slug> `
   -AppPrefix <app_prefix> `
   -GlobalRpmLimit 15
@@ -142,6 +142,6 @@ Każdy wycinek (`SL-01`, `SL-02`, …) realizujesz w tej samej 6-fazowej pętli 
 * [docs/unity/case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md)
 * [docs/unity/requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md)
 * [docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md)
-* [MyFramework/copier.yml](file:///c:/GitHub/_space_Antigravity/MyFramework/copier.yml)
-* [hatchet-bundle/README.md](file:///c:/GitHub/_space_Antigravity/hatchet-bundle/README.md)
-* [CASE_LLM/case_llm_mcp_guide.md](file:///c:/GitHub/_space_Antigravity/CASE_LLM/case_llm_mcp_guide.md)
+* [MyFramework/copier.yml](file:///c:/GitHub/_space_Antigravity/unity-platform/MyFramework/copier.yml)
+* [hatchet-bundle/README.md](file:///c:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/README.md)
+* [CASE_LLM/case_llm_mcp_guide.md](file:///c:/GitHub/_space_Antigravity/unity-platform/CASE_LLM/case_llm_mcp_guide.md)

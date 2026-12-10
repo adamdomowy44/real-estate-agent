@@ -74,8 +74,8 @@ Proces MDAE (F1–F6, bramki H1–H3) jest spójny koncepcyjnie, ale **nie jest 
 | 1 | Dokumenty procesu żyją w repo aplikacji, nie w szablonie ani platformie | `docs/unity/` jest w `real-estate-agent`; `template/` zawiera tylko `docs/arch/<slug>.case.json`; nowy projekt nie dostanie przewodnika ani szablonu wymagań |
 | 2 | Dwie kopie przewodnika, już rozjechane | `MyFramework/Unity_new_app_guide_v01.md` vs `real-estate-agent/docs/unity/unity_new_app_guide_v01.md` różnią się w 3 miejscach (m.in. zdanie o eksporcie, wzorzec wypełniony) |
 | 3 | Ścieżki: referencja ≠ szablon | szablon: `docs/arch/<slug>.case.json`; `real-estate-agent`: `docs/real-estate-agent/arch/…` zaszyte w `Taskfile.yml`, `ci.yml`, `AGENTS.md`; guide i skille wskazują `docs/arch/` |
-| 4 | Ścieżki bezwzględne | `Taskfile.yml:48,53` → `C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1`; linki `file:///c:/GitHub/…` w całej dokumentacji; `powershell` wymusza Windows (CI Linux nie uruchomi `platform:*`) |
-| 5 | `OpenPencil` zamontowany tylko na jedną aplikację | `OpenPencil/compose.yaml`: `../real-estate-agent/OpenPencil/exports:/workspace/exports`; Krok 4 przewodnika (`open_document /workspace/exports/<slug>.op`) nie zadziała dla nowej aplikacji |
+| 4 | Ścieżki bezwzględne | `Taskfile.yml:48,53` → `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\scripts\platform-up.ps1`; linki `file:///c:/GitHub/…` w całej dokumentacji; `powershell` wymusza Windows (CI Linux nie uruchomi `platform:*`) |
+| 5 | `OpenPencil` zamontowany tylko na jedną aplikację | `OpenPencil/compose.yaml`: `../../real-estate-agent/OpenPencil/exports:/workspace/exports`; Krok 4 przewodnika (`open_document /workspace/exports/<slug>.op`) nie zadziała dla nowej aplikacji |
 | 6 | Martwe odwołania | `docs/frd_<slug>.md`, `docs/arch/architektura_<slug>.md`, `docs/delivery_tasks.md` w szablonie wymagań §1.3 i `doc_ref`; `.agentignore` wskazuje `docs/frd_real-estate-agent_v2.md`; reqs §5.1 cytuje `architektura_real-estate-agent.md`; wszystkie usunięte |
 | 7 | Szablon wymagań nie jest uniwersalny | 56 KB z wypełnioną treścią domeny (`Argon2id`, `PyJWT`, `N9` Push, `invite-only`); dwóch dostawców LLM wymaganych także dla aplikacji bez LLM; `N5–N9` zaczyna od `N5` (brak definicji `N1–N4`) |
 | 8 | Konwencja Multi-App nie jest wykonywana w kodzie | `register-app-tenant.ps1:68-75` emituje `HATCHET_APP_PREFIX`, `HATCHET_WORKER_POOL`, `HATCHET_RPM_LIMIT_KEY`; `config.py` nie ma tych pól; `hatchet_client.py:7-8` ma na stałe `portal-global-rpm` i `re-python-pool` (bez prefiksu `rea`). Generyczny szablon zawiera słowo domenowe `PORTAL_GLOBAL_RPM_LIMIT` (`compose.dev.yml.jinja`) |
@@ -343,6 +343,7 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` |
 | `U-19` stabilny JSON | ✅ wdrożone | sortowanie kluczy w `serializeDocumentToJson` + test |
 | `U-20` breaking changes | ✅ wdrożone | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 |
+| `U-08` monorepo | ✅ staged | `unity-platform` (subtree: `CASE_LLM`, `hatchet-bundle`, `OpenPencil`, `MyFramework`); ścieżki przepisane; oryginały jako backup; **wymaga aktualizacji ścieżki MCP**; `docs/unity` zostaje w aplikacji (U-08b) |
 
 ## Źródła
 

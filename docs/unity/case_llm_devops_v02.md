@@ -27,7 +27,7 @@ Prace porządkowe **Dnia 0** (likwidacja dryftu SSoT, wielostronicowy `CASE-LLM`
 | **Model `CASE-LLM v0.2.0`** | [real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) obejmuje `7` stron (`P0–P6`, aktywna otwierająca `P0: Przewodnik po modelu`), `152` węzły z opisami **`Dlaczego / Co`**, tabele `Po co jest każdy element (Dlaczego / Co)` w `pages[].description` oraz `0` błędów diagnostycznych (`0` cykli SCC, `0` nieopisanych węzłów, `0` brakujących `doc_ref`). | Pełna czytelność w GUI (`http://127.0.0.1:4173/`) i samowystarczalny eksport `Markdown (ADR/Wiki)` z automatycznym sufiksem `_NN-nazwa-strony.md`. |
 | **Backend `apps/api` + `workflows/` + `llm/`** | FastAPI + Pydantic v2 + szkielet 4 workflowów Hatchet (`global-ingest-scheduler`, `city-ingest`, `portal-health-probe`, `delivery-dispatch`) oraz bramy `Instructor + LiteLLM Router` (`MOD-01 -> MOD-02`). Bramki `ruff check .` (`0`) oraz `pytest -v` (`17/17` w tym `Schemathesis` i kontrakty workflowów) przechodzą zielono. | Deterministyczna walidacja kontraktów HTTP, SSE, workflowów i failoveru LLM od Dnia 0b. |
 | **Frontend `apps/web` i `OpenPencil`** | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` (`svelte-check` `0`, `vite build` PASS); makieta [real-estate-ui.op](file:///c:/GitHub/_space_Antigravity/real-estate-agent/OpenPencil/exports/real-estate-ui.op) (Szablon A + AdminShell, `brokenNav: 0`). | Spójny Mobile-First PWA gotowy do przyrostowej implementacji ekranów `R0.1–R4.6` i `A1.1–A1.3`. |
-| **Wspólna platforma `hatchet-bundle`** | [C:\GitHub\_space_Antigravity\hatchet-bundle](file:///c:/GitHub/_space_Antigravity/hatchet-bundle/README.md): `hatchet-postgres` (PostgreSQL 16 w strefie `UTC`, izolowane tabele `SKIP LOCKED`), `hatchet-lite` (UI `:8888`, gRPC `:7077` w sieci `hatchet-net`), opcjonalny profil `--profile tailscale`, skrypty `scripts/start-hatchet.ps1` i `scripts/backup-hatchet.ps1`. | Działająca lokalnie warstwa orkiestracji gotowa na skalowanie `1000+` tenantów, fizycznie odseparowana od bazy domenowej `real_estate_agent`. |
+| **Wspólna platforma `hatchet-bundle`** | [C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle](file:///c:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/README.md): `hatchet-postgres` (PostgreSQL 16 w strefie `UTC`, izolowane tabele `SKIP LOCKED`), `hatchet-lite` (UI `:8888`, gRPC `:7077` w sieci `hatchet-net`), opcjonalny profil `--profile tailscale`, skrypty `scripts/start-hatchet.ps1` i `scripts/backup-hatchet.ps1`. | Działająca lokalnie warstwa orkiestracji gotowa na skalowanie `1000+` tenantów, fizycznie odseparowana od bazy domenowej `real_estate_agent`. |
 | **Lokalny stack DEV `infra/compose.dev.yml`** | Kontenery `rea-postgres` (`postgres:16-alpine`), `rea-redis` (`redis:7-alpine`), `rea-api`, skalowalny `worker` (`Containerfile.api`), `rea-web` (`Containerfile.web`), `rea-caddy` (bezbuforowe SSE `^/api/.+/events$`, brak proxy dla `:8888`/`:7077`) podłączone do zewnętrznej sieci `hatchet-net`. | Jedno polecenie `task dev:up` uruchamia cały powtarzalny stack DEV z prawdziwą siecią `hatchet-net`. |
 
 #### 1.2 Kanoniczna terminologia ekosystemu (`v0.2`)
@@ -35,7 +35,7 @@ Prace porządkowe **Dnia 0** (likwidacja dryftu SSoT, wielostronicowy `CASE-LLM`
 | Komponent / Termin | Standard kanoniczny | Rola w architekturze |
 |---|---|---|
 | **`CASE-LLM` (`v0.2.0`)** | Serwer MCP `case-llm_case-llm` (`dist/case-llm-mcp.mjs`) + SPA `http://127.0.0.1:4173/` | Zarządzanie plikami `*.case.json` z walidacją Zod, blokowaniem `SHA-256 expectedRevision`, snapshotami `Ctrl+Alt+S` i eksportem `Markdown (ADR/Wiki)` z numerem i nazwą strony. |
-| **`hatchet-bundle`** | Wspólna platforma w `C:\GitHub\_space_Antigravity\hatchet-bundle` | Hostuje `Hatchet Engine` (`hatchet-lite`: UI `:8888` + gRPC `:7077`) i dedykowany `hatchet-postgres` (`UTC`) w sieci `hatchet-net`. |
+| **`hatchet-bundle`** | Wspólna platforma w `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` | Hostuje `Hatchet Engine` (`hatchet-lite`: UI `:8888` + gRPC `:7077`) i dedykowany `hatchet-postgres` (`UTC`) w sieci `hatchet-net`. |
 | **`worker:re-python-pool`** | Pula workerów Python (`1..N` replik z `infra/Containerfile.api`) | Wykonuje workflowy `apps/api/src/real_estate_agent/workflows/` (globalny `RateLimit <=15 RPM`, `CANCEL_NEWEST`, `GROUP_ROUND_ROBIN`, `@durable_task` + `aio_sleep_for`). |
 | **`service:llm-gateway`** | Moduł `apps/api/src/real_estate_agent/llm/` (`Instructor` + `LiteLLM Router`) | Wymusza wyjście `Pydantic v2 StrictModel` bez narzędzi OS/browser oraz automatyczny failover `MOD-01 -> MOD-02` dla `listing_verifier` (`1x/oferta`) i `filter_assistant` (`0 RPM` Read-Only). |
 | **`domain_api_facade`** | Backend FastAPI w `apps/api/` (`MyFramework`) | Egzekwuje `invite-only` (`/auth/*`), `WorkspaceGuard`, PostgreSQL RLS `workspace_id`, SSE Redis Streams oraz wyzwalanie zadań gRPC w Hatchet. |
@@ -145,7 +145,7 @@ Przed mergem / wdrożeniem na DEV musi przejść cały zestaw `task ci` oraz Rev
 #### Faza 6 — Pakowanie OCI i Wdrożenie na DEV (**Bramka Człowieka H3**)
 1. **Bramka H3:** człowiek przegląda diff migracji Alembic i plan wdrożenia; wyraża jawną zgodę przed zmianą środowiska.
 2. **Lokalny DEV (Windows 11 + Podman Machine WSL2):**
-   * uruchomienie wspólnej platformy w `C:\GitHub\_space_Antigravity\hatchet-bundle`: `.\scripts\start-hatchet.ps1` (tworzy `hatchet-net`, `hatchet-postgres` w `UTC` i `hatchet-lite` na `http://localhost:8888/` + gRPC `:7077`; opcjonalnie `-WithTailscale`),
+   * uruchomienie wspólnej platformy w `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle`: `.\scripts\start-hatchet.ps1` (tworzy `hatchet-net`, `hatchet-postgres` w `UTC` i `hatchet-lite` na `http://localhost:8888/` + gRPC `:7077`; opcjonalnie `-WithTailscale`),
    * uruchomienie stacku aplikacji: `task dev:up` (`podman compose -f infra/compose.dev.yml up -d --build`, wspólny obraz `Containerfile.api` dla `api` i `worker` 1..N, `Containerfile.web` dla `web` — zero `pip install` w runtime),
    * wykonanie `alembic upgrade head` i smoke-testów (`/health`, SSE bez buforowania, rejestracja `re-python-pool` w Hatchet UI `:8888`, brak ekspozycji `:8888`/`:7077` przez Caddy).
 3. **Zdalny DEV / Staging (OCI VPS ARM64 — Rootless Podman Quadlet + `pyinfra`):**
@@ -239,7 +239,7 @@ flowchart TB
 #### 6.1 Fundament wdrożony (Dzień 0 + Dzień 0b — ✅ DONE)
 * Wygenerowany deterministycznie `openapi.json` (`tools/export_openapi.py`) i SDK TS w `apps/web/src/client/`; archiwum v1 przeniesione do `docs/archive/openapi_v1_legacy.json`.
 * Wielostronicowy model [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) (`7` stron `P0–P6`, `152` węzły z opisami `Dlaczego / Co`, `0` błędów diagnostycznych).
-* Uruchomiona lokalnie wspólna platforma `C:\GitHub\_space_Antigravity\hatchet-bundle` (`hatchet-postgres` `UTC` + `hatchet-lite` `:8888`/`:7077`), zaktualizowany `infra/compose.dev.yml` (`hatchet-net`, skalowalny `worker`), `Taskfile.yml`, `.github/workflows/ci.yml` oraz szkielety `apps/api/src/real_estate_agent/workflows/` i `llm/`.
+* Uruchomiona lokalnie wspólna platforma `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`hatchet-postgres` `UTC` + `hatchet-lite` `:8888`/`:7077`), zaktualizowany `infra/compose.dev.yml` (`hatchet-net`, skalowalny `worker`), `Taskfile.yml`, `.github/workflows/ci.yml` oraz szkielety `apps/api/src/real_estate_agent/workflows/` i `llm/`.
 
 #### 6.2 Pierwsze 3 pionowe iteracje (Vertical Slices)
 
@@ -289,6 +289,6 @@ flowchart TB
 * [infra/compose.dev.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/compose.dev.yml)
 * [infra/Caddyfile](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Caddyfile)
 * [.github/workflows/ci.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.github/workflows/ci.yml)
-* [hatchet-bundle/compose.yaml](file:///c:/GitHub/_space_Antigravity/hatchet-bundle/compose.yaml)
-* [hatchet-bundle/README.md](file:///c:/GitHub/_space_Antigravity/hatchet-bundle/README.md)
-* [CASE_LLM/case_llm_mcp_guide.md](file:///c:/GitHub/_space_Antigravity/CASE_LLM/case_llm_mcp_guide.md)
+* [hatchet-bundle/compose.yaml](file:///c:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/compose.yaml)
+* [hatchet-bundle/README.md](file:///c:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/README.md)
+* [CASE_LLM/case_llm_mcp_guide.md](file:///c:/GitHub/_space_Antigravity/unity-platform/CASE_LLM/case_llm_mcp_guide.md)

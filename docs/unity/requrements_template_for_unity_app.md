@@ -213,7 +213,7 @@ unity_app:
 | `c4-worker` | `Python Worker Pool (<app_prefix>-python-pool)` | `app-worker` | Python 3.12 + `hatchet-sdk` (`Containerfile.api`, `1..N`) | `internal` + `hatchet-net` | `day-0, SL-03` | Odciąża HTTP od długich zadań i pozwala skalować wykonawców poziomo (`1..N`) | Wykonuje workflowy Hatchet, współdzieli repozytorium PostgreSQL i Redis SSE bezpośrednio z `c4-api` |
 | `c4-pg` | `PostgreSQL 16 (Domain DB)` | `app-data` | `postgres:16-alpine` (`pg_trgm`, RLS, Alembic) | Tylko `internal` (`:5432`) | `day-0, SL-01` | Transakcyjne SSoT domeny z twardą izolacją tenantów, oddzielone od kolejek Hatchet | Przechowuje encje domenowe, polityki RLS `workspace_id`, indeksy `pg_trgm` |
 | `c4-redis` | `Redis 7 Streams (SSE)` | `app-data` | `redis:7-alpine` (`--appendonly yes`) | Tylko `internal` (`:6379`) | `day-0, SL-05` | Dostarcza zdarzenia na żywo z odtwarzaniem po zerwaniu sieci | Strumienie `events:workspace:{wsId}` (`Last-Event-ID`) i lekkie metryki |
-| `c4-hatchet` | `Hatchet Engine (hatchet-bundle)` | `shared-platform` | `hatchet-lite` Go (`UI :8888`, `gRPC :7077`) | UI `:8888` Tailscale/localhost; gRPC `:7077` `hatchet-net` | `day-0, SL-03` | Zapewnia trwałą orkiestrację cron, `RateLimit`, coalescing i `@durable_task` bez własnego brokera | Wspólny silnik orkiestracji w `C:\GitHub\_space_Antigravity\hatchet-bundle` |
+| `c4-hatchet` | `Hatchet Engine (hatchet-bundle)` | `shared-platform` | `hatchet-lite` Go (`UI :8888`, `gRPC :7077`) | UI `:8888` Tailscale/localhost; gRPC `:7077` `hatchet-net` | `day-0, SL-03` | Zapewnia trwałą orkiestrację cron, `RateLimit`, coalescing i `@durable_task` bez własnego brokera | Wspólny silnik orkiestracji w `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` |
 | `c4-hatchet-pg` | `PostgreSQL 16 (hatchet-postgres UTC)` | `shared-platform` | `postgres:16-alpine` (`TZ=UTC`, `SKIP LOCKED`) | Tylko `hatchet-internal` | `day-0, SL-03` | Chroni wydajność bazy domenowej przed intensywnym kolejkowaniem `SKIP LOCKED` | Fizycznie izolowana baza kolejek i stanów uruchomień Hatchet |
 | `c4-ext-sources` | `<Zewnętrzne źródła / API domenowe>` | `external` | HTTPS / REST / Scraping | Zewnętrzne (egress z `c4-worker`) | `day-0, SL-03` | Dostarczają danych rynkowych/domenowych przetwarzanych przez aplikację | `<Opisz zewnętrzne źródła i ich limity RPM>` |
 | `c4-llm` | `LLM Provider + Fallback (MOD-01/02)` | `external` | 2 niezależni dostawcy API LLM | Zewnętrzne (egress z `c4-api` i `c4-worker`) | `day-0, SL-03` | Automatyzuje ustrukturyzowaną ekstrakcję i filtrowanie z odpornością na awarię 1 dostawcy | Główny model `MOD-01` + odrębny dostawca zapasowy `MOD-02` |
@@ -329,7 +329,7 @@ unity_app:
 
 ### 6.1 Parametry połączenia z `hatchet-bundle` (Multi-App)
 
-* **Platforma:** `C:\GitHub\_space_Antigravity\hatchet-bundle` (sieć zewnętrzna `hatchet-net`, gRPC `hatchet:7077`, prywatne UI `:8888` wyłącznie przez loopback / `hatchet-tailscale`).
+* **Platforma:** `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (sieć zewnętrzna `hatchet-net`, gRPC `hatchet:7077`, prywatne UI `:8888` wyłącznie przez loopback / `hatchet-tailscale`).
 * **Pula workerów:** `worker:<app_prefix>-python-pool` (`1..N` replik z `infra/Containerfile.api`).
 * **Globalny limit zapytań zewnętrznych:** `<app_prefix>:external-global-rpm <= 15/min`.
 
@@ -489,7 +489,7 @@ unity_app:
 * [docs/unity/case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md)
 * [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json)
 * [tools/check_case_docs.py](file:///c:/GitHub/_space_Antigravity/real-estate-agent/tools/check_case_docs.py)
-* [MyFramework/copier.yml](file:///c:/GitHub/_space_Antigravity/MyFramework/copier.yml)
+* [MyFramework/copier.yml](file:///c:/GitHub/_space_Antigravity/unity-platform/MyFramework/copier.yml)
 * [.agents/skills/case-llm-mdae-sync/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/case-llm-mdae-sync/SKILL.md)
 * [.agents/skills/mdae-vertical-slice-devops/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/mdae-vertical-slice-devops/SKILL.md)
-* [hatchet-bundle/README.md](file:///c:/GitHub/_space_Antigravity/hatchet-bundle/README.md)
+* [hatchet-bundle/README.md](file:///c:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/README.md)

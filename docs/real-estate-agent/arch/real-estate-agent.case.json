@@ -2642,7 +2642,7 @@
           ],
           "showAttributes": false,
           "attributes": {
-            "artifact": "C:/GitHub/_space_Antigravity/hatchet-bundle/compose.yaml",
+            "artifact": "C:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/compose.yaml",
             "description": "Dlaczego: Zapewnia trwałą kolejkę zadań, deklaratywne harmonogramy cron, globalny limit RPM i panel diagnostyczny dla operatora bez ręcznej implementacji brokera. Co: Silnik Hatchet (Go, hatchet-lite) w platformie hatchet-bundle udostępniający prywatny UI/REST :8888 (hatchet-tailscale, ROL-01) oraz gRPC :7077 w sieci hatchet-net z bazą hatchet-postgres.",
             "last_change": "day-0:baseline",
             "releases": "day-0, SL-03, SL-05",
