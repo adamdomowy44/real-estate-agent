@@ -331,6 +331,11 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-03` okablowanie DEV | ⚠️ częściowo | `env_file` (`required: false`) dla `api`/`worker`; `APP_ENV=prototype`; `healthcheck: disable` dla workera; `PORTAL_GLOBAL_RPM_LIMIT` → `EXTERNAL_GLOBAL_RPM_LIMIT`. **`DB_BACKEND=postgres` odroczone:** `main.py` rzuca `RuntimeError` bez `AsyncSQLAlchemyRepository` (zakres `SL-01` F4) |
 | `ADR-Unity-001..003` | ✅ zapisane | `docs/unity/case_llm_devops_v02.md` §8 |
 | Szablon `MyFramework` | ✅ zsynchronizowany | `config.py.jinja`, `hatchet_client.py.jinja`, `worker_main.py.jinja`, `compose.dev.yml.jinja`, `.env.example.jinja` |
+| `U-05` SSoT postępu | ✅ wdrożone | `delivery/slices.yaml` + `slices.schema.json`, `tools/status.py`, `task status`, `docs/STATUS.md`, zapis H1–H3 |
+| `U-07` bramki analizy | ✅ wdrożone | `check_requirements.py`, `check_sensitive_fields.py`, `--strict-structure` w `docs:check`, bramki w CI |
+| `U-09` przenośność | ⚠️ częściowo | `UNITY_PLATFORM_DIR` w `Taskfile`; `platform-up.ps1` nadal Windows-only |
+| `U-10` wersje/skany | ⚠️ częściowo | blokujący Trivy, Renovate; `hatchet-lite:latest` i `uv.lock` nadal otwarte |
+| `U-01` baseline | ⚠️ częściowo | commity + tagi `v0.2.0` + `platform.lock`; brak remote i `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil` |
 
 ## Źródła
 
