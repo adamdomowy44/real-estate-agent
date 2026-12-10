@@ -16,6 +16,7 @@ class DeliveryInput(StrictModel):
     user_id: UUID
     listing_key: str = Field(min_length=1, max_length=255)
     quiet_delay_seconds: int = Field(default=0, ge=0, le=86400)
+    trace_id: UUID | None = None
 
 
 def register_delivery_workflow(hatchet: Any) -> Any:

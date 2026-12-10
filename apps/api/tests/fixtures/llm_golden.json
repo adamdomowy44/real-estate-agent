@@ -1,0 +1,34 @@
+{
+  "listing_verifier": [
+    {
+      "input": "Mieszkanie 3 pokoje, 3/5 pietro, winda, ul. Kalwaryjska",
+      "output": {
+        "floor_info": "3/5",
+        "elevator_status": "yes",
+        "street_display": "ul. Kalwaryjska",
+        "quality_flags": ["verified"]
+      }
+    },
+    {
+      "input": "Mieszkanie bez windy, parter",
+      "output": {
+        "floor_info": "parter",
+        "elevator_status": "no",
+        "street_display": null,
+        "quality_flags": []
+      }
+    }
+  ],
+  "filter_assistant": [
+    {
+      "input": "2 pokoje, do 750 tys., z winda, Krakow",
+      "output": {
+        "max_price_pln": "750000",
+        "min_rooms": 2,
+        "require_elevator": true,
+        "city_slugs": ["krakow"],
+        "explanation_pl": "Ustawiono budzet 750 tys. PLN, 2 pokoje i wymog windy w Krakowie."
+      }
+    }
+  ]
+}

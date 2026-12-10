@@ -1,8 +1,8 @@
 version: 1
 updated: "2026-12-10"
 slices:
-  - id: SL-01
-    title: "Auth invite-only, WorkspaceGuard, RLS, BR-09"
+  - id: SL-01a
+    title: "Auth invite-only: invite preview, accept, login, me"
     uc: [UC-01]
     fn: [FN-01]
     phase: F1
@@ -16,12 +16,35 @@ slices:
       endpoints_max: 6
       migrations_max: 2
       screens: 1
-      endpoints: 7
+      endpoints: 4
       migrations: 0
     tests: [N5, N7]
     blockers: [OPEN-01]
     deployed_sha: null
     started_at: "2026-12-07"
+    done_at: null
+
+  - id: SL-01b
+    title: "Auth session: logout, password reset, AdminShell"
+    uc: [UC-01]
+    fn: [FN-01]
+    phase: F1
+    status: not_started
+    gates:
+      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+    budget:
+      screens_max: 3
+      endpoints_max: 6
+      migrations_max: 2
+      screens: 1
+      endpoints: 3
+      migrations: 0
+    tests: [N5, N7]
+    blockers: [OPEN-01]
+    deployed_sha: null
+    started_at: null
     done_at: null
 
   - id: SL-02
@@ -65,7 +88,7 @@ slices:
       endpoints: null
       migrations: null
     tests: [N8]
-    blockers: [OPEN-02]
+    blockers: []
     deployed_sha: null
     started_at: null
     done_at: null
@@ -134,7 +157,7 @@ slices:
       endpoints: null
       migrations: null
     tests: [N6]
-    blockers: [OPEN-01, OPEN-02]
+    blockers: [OPEN-01]
     deployed_sha: null
     started_at: null
     done_at: null

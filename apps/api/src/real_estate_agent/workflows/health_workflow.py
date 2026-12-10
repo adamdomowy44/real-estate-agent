@@ -1,6 +1,7 @@
 """Scheduled portal availability probe workflow for /admin monitoring (SL-03 / SL-07)."""
 
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -11,6 +12,7 @@ class PortalHealthInput(StrictModel):
     """Optional subset of portal slugs to probe (empty list probes all 7 portals)."""
 
     portal_slugs: list[str] = Field(default_factory=list)
+    trace_id: UUID | None = None
 
 
 def register_health_workflow(hatchet: Any) -> Any:

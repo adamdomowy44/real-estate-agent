@@ -16,6 +16,7 @@ class CityScanInput(StrictModel):
     city_slug: str = Field(min_length=1, max_length=120)
     property_type: str = Field(min_length=1, max_length=60)
     requested_by_workspace_id: UUID | None = None
+    trace_id: UUID | None = None
     mode: Literal["full_scan", "preview", "pre_sweep"] = "full_scan"
 
 

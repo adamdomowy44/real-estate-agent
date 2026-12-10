@@ -45,7 +45,7 @@
       "required": ["id", "title", "uc", "fn", "phase", "status", "gates", "budget", "tests", "blockers", "deployed_sha", "started_at", "done_at"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^SL-\\d{2}$" },
+        "id": { "type": "string", "pattern": "^SL-\\d{2}[a-z]?$" },
         "title": { "type": "string", "minLength": 1 },
         "uc": { "type": "array", "items": { "type": "string", "pattern": "^UC-\\d{2}$" } },
         "fn": { "type": "array", "items": { "type": "string", "pattern": "^FN-\\d{2}$" } },

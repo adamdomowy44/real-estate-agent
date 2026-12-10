@@ -26,7 +26,7 @@ SLICE_STATUS = {
 GATE_STATUS = {"not_started", "pending", "approved", "rejected"}
 PHASES = {"F1", "F2", "F3", "F4", "F5", "F6"}
 ID_PATTERNS = {
-    "id": re.compile(r"^SL-\d{2}$"),
+    "id": re.compile(r"^SL-\d{2}[a-z]?$"),
     "uc": re.compile(r"^UC-\d{2}$"),
     "fn": re.compile(r"^FN-\d{2}$"),
     "test": re.compile(r"^N\d$"),
@@ -167,7 +167,7 @@ def main() -> int:
     parser.add_argument("--slices", default="delivery/slices.yaml")
     parser.add_argument("--out", default="docs/STATUS.md")
     parser.add_argument("--check", action="store_true", help="Fail if docs/STATUS.md is stale.")
-    parser.add_argument("--strict", action="store_true", help="Fail on budget/blocker/gate warnings.")
+    parser.add_argument("--strict", action="store_true", help="Fail on Slice Budget violations (blockers/gates stay warnings).")
     args = parser.parse_args()
 
     slices_path = Path(args.slices)
@@ -198,7 +198,8 @@ def main() -> int:
     warns = warnings(doc)
     for w in warns:
         print(f"status: warning: {w}", file=sys.stderr)
-    if args.strict and warns:
+    budget_warns = [w for w in warns if "(Slice Budget)" in w]
+    if args.strict and budget_warns:
         return 1
     return 0
 

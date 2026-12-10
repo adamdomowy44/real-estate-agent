@@ -143,6 +143,8 @@ Przed mergem / wdrożeniem na DEV musi przejść cały zestaw `task ci` oraz Rev
 5. **Reverse-Sync do `CASE-LLM`:** deterministyczne odświeżenie `P3: domain-pydantic` (`import_artifact(format="pydantic", mode="merge_page", targetPageId="page-4")`) i `P4: api-openapi` (`import_artifact(format="openapi", mode="merge_page", targetPageId="page-5")`), zachowanie/odtworzenie `pages[].description` z tabelą `Dlaczego / Co` (zero potrójnych backticków), opisów węzłów `Dlaczego: ... Co: ...`, kart `note-guide-p<n>`, `releases` (append-only CSV) i `last_change` (`"<slice>:new"` / `"<slice>:modified"`), ustawienie `implementation_status: "dev_ready"`, weryfikacja `export_view(format="markdown")` oraz pełne `run_diagnostics` (`0` cykli, `0` nieopisanych węzłów).
 
 #### Faza 6 — Pakowanie OCI i Wdrożenie na DEV (**Bramka Człowieka H3**)
+
+> **Polityka migracji (expand/contract):** najpierw zmiany additive (nowe kolumny/tabele), potem backfill, na końcu usunięcie starych pól w osobnym wydaniu; zakaz destrukcyjnych zmian w jednym kroku.
 1. **Bramka H3:** człowiek przegląda diff migracji Alembic i plan wdrożenia; wyraża jawną zgodę przed zmianą środowiska.
 2. **Lokalny DEV (Windows 11 + Podman Machine WSL2):**
    * uruchomienie wspólnej platformy w `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle`: `.\scripts\start-hatchet.ps1` (tworzy `hatchet-net`, `hatchet-postgres` w `UTC` i `hatchet-lite` na `http://localhost:8888/` + gRPC `:7077`; opcjonalnie `-WithTailscale`),

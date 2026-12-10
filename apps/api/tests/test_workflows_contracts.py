@@ -94,3 +94,18 @@ def test_llm_router_model_list_uses_distinct_slots_and_env_var_refs(monkeypatch)
     assert GLOBAL_RPM_KEY == "rea:external-global-rpm"
     assert WORKER_POOL_NAME == "rea-python-pool"
     assert PortalHealthInput().portal_slugs == []
+
+
+def test_strict_inputs_carry_trace_id() -> None:
+    tid = uuid4()
+    assert (
+        CityScanInput(city_slug="krakow", property_type="mieszkania", trace_id=tid).trace_id
+        == tid
+    )
+    assert (
+        DeliveryInput(
+            workspace_id=uuid4(), user_id=uuid4(), listing_key="otodom:1", trace_id=tid
+        ).trace_id
+        == tid
+    )
+    assert PortalHealthInput(trace_id=tid).trace_id == tid

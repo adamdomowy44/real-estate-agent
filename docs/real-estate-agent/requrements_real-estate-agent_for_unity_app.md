@@ -513,7 +513,7 @@ flowchart TD
 | ID | Brakująca decyzja (`[NO DATA]`) | Wpływ na slice | Status |
 |---|---|---|---|
 | `OPEN-01` | Wybór produkcyjnego dostawcy SMTP (SPF/DKIM/DMARC + obsługa odbić) | `SL-01` (zaproszenia, reset), `SL-06` (raporty) | `[NO DATA]` |
-| `OPEN-02` | Konkretne modele i 2 niezależni dostawcy LLM (`MOD-01` główny + `MOD-02` fallback) | `SL-03`, `SL-06` | `[NO DATA]` |
+| `OPEN-02` | Konkretne modele i 2 niezależni dostawcy LLM (`MOD-01` główny + `MOD-02` fallback) | `SL-03`, `SL-06` | `DECIDED: MOD-01=openai/gpt-4o-mini; MOD-02=anthropic/claude-3-5-haiku-20241022` |
 | `OPEN-03` | Docelowa liczba początkowych zaproszonych przestrzeni i bazowe kwoty (`max_active_cities` / `max_manual_scans_day`) | `SL-02`, `SL-07` | `[NO DATA]` |
 
 ---

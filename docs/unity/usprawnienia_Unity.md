@@ -343,6 +343,10 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` |
 | `U-19` stabilny JSON | ✅ wdrożone | sortowanie kluczy w `serializeDocumentToJson` + test |
 | `U-20` breaking changes | ✅ wdrożone | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 |
+| `U-14` jakość LLM | ✅ częściowo | `OPEN-02` zamknięte (`MOD-01` openai/gpt-4o-mini, `MOD-02` anthropic/claude-3-5-haiku-20241022); `trace_id` w `StrictInput`; golden set/replay; budżet kosztu później |
+| `U-15` F6 hardening | ✅ wdrożone | backup <24h jako brama deploy, restore drill, worker smoke, expand/contract |
+| `U-17` tenant/token | ⚠️ częściowo | fail-fast na `hatchet-net`; API PoC odroczone (brak potwierdzonych endpointów) |
+| `U-18` budżet wycinka | ✅ wdrożone | `SL-01` → `SL-01a`/`SL-01b`; `--strict` budżetowy w CI |
 | `U-08` monorepo | ✅ staged | `unity-platform` (subtree: `CASE_LLM`, `hatchet-bundle`, `OpenPencil`, `MyFramework`); ścieżki przepisane; oryginały jako backup; **wymaga aktualizacji ścieżki MCP**; `docs/unity` zostaje w aplikacji (U-08b) |
 
 ## Źródła

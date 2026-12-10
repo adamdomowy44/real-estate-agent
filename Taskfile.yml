@@ -57,9 +57,9 @@ tasks:
       - uv run --project apps/api python tools/status.py
 
   status:check:
-    desc: Fail if docs/STATUS.md is stale relative to delivery/slices.yaml
+    desc: Fail if docs/STATUS.md is stale or a Slice Budget is exceeded
     cmds:
-      - uv run --project apps/api python tools/status.py --check
+      - uv run --project apps/api python tools/status.py --check --strict
 
   requirements:check:
     desc: Validate slices.yaml references against the requirements document
