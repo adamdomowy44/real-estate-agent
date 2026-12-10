@@ -188,7 +188,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 * **Tryb:** wyłącznie modelem przez skrypty `Taskfile` + MCP `case-llm`; człowiek weryfikuje efekt przed Bramką H3.
 * **Kolejność obowiązkowa:**
   1. Potwierdź zielone bramki CI: `npm run export:api`, `npm run sync:api`, `task ci`.
-  2. Pobierz `revision` (`get_context`) i wywołaj `import_artifact` dla `format="pydantic"` oraz `format="openapi"` **zawsze z `"mode": "new_page"`** — **NIGDY `"mode": "replace"`** (skasowałoby pozostałe strony!).
+  2. Pobierz `revision` (`get_context`) i wywołaj `import_artifact` dla `format="pydantic"` oraz `format="openapi"` **zawsze z `"mode": "merge_page"`** — **NIGDY `"mode": "replace"`** (skasowałoby pozostałe strony!).
   3. Zastąp stare strony `P3`/`P4` (`delete_page` + `rename_page`), uzupełnij ewentualne brakujące opisy węzłów (`attributesPatch: { "description": "..." }`), odtwórz standard **`A + B + C1`** (`pages[].description`, `note-guide-p3`/`p4`, `crossReferences` z `P0` oraz `releases`/`last_change`) i ustaw `implementation_status` na `"dev_ready"` (po F5) oraz `"done"` (po F6 na DEV).
   4. Przywróć aktywną stronę otwierającą `page-0` (`P0`) i potwierdź `0` błędów w `run_diagnostics` na wszystkich stronach.
 * **GUI:** porównaj odświeżone `P3`/`P4` w `http://127.0.0.1:4173/` z działającym Swagger UI `http://127.0.0.1:8000/docs`.
@@ -377,7 +377,7 @@ Zgodnie z [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_sp
 | Worker nie łączy się z `Hatchet Engine` (`UNAUTHENTICATED` / TLS) | Brak lub błędny `HATCHET_CLIENT_TOKEN` albo brak `HATCHET_CLIENT_TLS_STRATEGY=none` w lokalnym DEV. | Wygeneruj token w Hatchet UI (`:8888 → Settings → API Tokens`), wpisz do `.env` i sprawdź `HATCHET_CLIENT_HOST_PORT=hatchet:7077`. |
 | Konflikt `expectedRevision` w `CASE-LLM` | Plik `.case.json` zmienił się od ostatniego odczytu. | Wywołaj ponownie `get_context`, pobierz nowy `revision` i ponów `apply_patch`. |
 | `update_node` nie zapisało opisu (`undescribedNodeCount` bez zmian) | Przekazano top-level `description` zamiast w `attributesPatch`. | Użyj `attributesPatch: { "description": "..." }` i powtórz `run_diagnostics`. |
-| Po `import_artifact` wzrosło `undescribedNodeCount` lub zniknęły karty `note-guide-*` | Kodeki OpenAPI/Pydantic generują surową stronę bez opisów tagów/przewodników. | Używaj wyłącznie `mode="new_page"` (nigdy `replace`), uzupełnij opisy przez `attributesPatch` i odtwórz standard `A + B`. |
+| Po `import_artifact` wzrosło `undescribedNodeCount` lub zniknęły karty `note-guide-*` | Kodeki OpenAPI/Pydantic generują surową stronę bez opisów tagów/przewodników. | Używaj wyłącznie `mode="merge_page"` (nigdy `replace`), uzupełnij opisy przez `attributesPatch` i odtwórz standard `A + B`. |
 | `orphanNodeCount: 1` na `P4` (`ep-2` `GET /health`) | Starter `/health` zwraca inline dict bez nazwanego modelu Pydantic. | Zdefiniuj `HealthResponse(StrictModel)` w F3, wyeksportuj `openapi.json` i zrób Reverse-Sync `P4`. |
 | `podman cp` zwraca błąd `container "C" does not exist` | Klient Podman na Windows odrzuca ścieżki `C:\...`. | Przesyłaj pliki przez strumień stdin/tar (`Get-Content -Raw plik \| podman exec -i kontener sh -c "cat > /tmp/plik"`). |
 | `git diff` wykrywa zmiany w `openapi.json` lub `src/client/` w CI | Zaktualizowano schemat Pydantic bez uruchomienia eksportu/synchronizacji. | Uruchom `npm run export:api` i `npm run sync:api`, a następnie zacommituj wygenerowane pliki. |

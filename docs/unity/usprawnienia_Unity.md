@@ -336,6 +336,7 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-09` przenośność | ⚠️ częściowo | `UNITY_PLATFORM_DIR` w `Taskfile`; `platform-up.ps1` nadal Windows-only |
 | `U-10` wersje/skany | ⚠️ częściowo | blokujący Trivy, Renovate; `hatchet-lite:latest` i `uv.lock` nadal otwarte |
 | `U-01` baseline | ✅ lokalnie | commity + tagi (`v0.2.0`, `v0.1.0`, `v0.8.6`) + `platform.lock`; `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil`; **brak remote** |
+| `U-04` Reverse-Sync | ✅ wdrożone | `import_artifact(mode="merge_page", targetPageId)` w `CASE_LLM`; dopasowanie po `operationId`/nazwie klasy, zachowanie atrybutów procesowych, `status=removed`, `mergeReport`; test `mergePage.test.ts` |
 
 ## Źródła
 
