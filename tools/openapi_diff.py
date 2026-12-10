@@ -45,11 +45,34 @@ def schema_props(doc: dict) -> dict[str, dict[str, str | None]]:
     return out
 
 
+def load_case_operations(path: str) -> dict[str, tuple[str, str, str]]:
+    case_path = Path(path)
+    if not case_path.exists():
+        return {}
+    doc = json.loads(case_path.read_text(encoding="utf-8"))
+    out: dict[str, tuple[str, str, str]] = {}
+    for page in doc.get("pages", []):
+        for node in page.get("nodes", []):
+            attrs = node.get("attributes") or {}
+            op_id = attrs.get("operationId")
+            if isinstance(op_id, str) and op_id:
+                out[op_id] = (
+                    str(page.get("id", "?")),
+                    str(node.get("id", "?")),
+                    str(node.get("label", "?")),
+                )
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Detect breaking OpenAPI changes.")
     parser.add_argument("--current", default="openapi.json")
     parser.add_argument("--base-ref", default="origin/main")
     parser.add_argument("--allow-breaking", action="store_true")
+    parser.add_argument(
+        "--case-file",
+        default="docs/real-estate-agent/arch/real-estate-agent.case.json",
+    )
     args = parser.parse_args()
 
     current = load_current(args.current)
@@ -81,10 +104,28 @@ def main() -> int:
     for name in sorted(set(base_schemas) - set(cur_schemas)):
         breaking.append(f"removed schema {name}")
 
+    case_ops = load_case_operations(args.case_file)
+    changed_ops: set[str] = set()
+    for op in sorted(set(base_ops) - set(cur_ops)):
+        op_id = base_ops[op].get("operationId")
+        if op_id:
+            changed_ops.add(op_id)
+    for op in sorted(set(cur_ops) & set(base_ops)):
+        if cur_ops[op] != base_ops[op]:
+            op_id = cur_ops[op].get("operationId") or base_ops[op].get("operationId")
+            if op_id:
+                changed_ops.add(op_id)
+
     for line in info:
         print(f"INFO  {line}")
     for line in breaking:
         print(f"BREAK {line}")
+    for op_id in sorted(changed_ops):
+        target = case_ops.get(op_id)
+        if target:
+            print(f"BLAST {op_id} -> {target[0]}/{target[1]} ({target[2]})")
+        else:
+            print(f"BLAST {op_id} -> (no node in case.json)")
 
     if breaking and not args.allow_breaking:
         print(f"openapi:diff FAILED ({len(breaking)} breaking change(s))")

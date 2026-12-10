@@ -328,11 +328,11 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | Pozycja | Status | Zmiana |
 |---|---|---|
 | `U-13` prefiks w kodzie | ✅ wdrożone | `config.py` czyta `HATCHET_APP_PREFIX`/`HATCHET_WORKER_POOL`/`HATCHET_RPM_LIMIT_KEY`; `hatchet_client.py` bez stałych; event `scan:city:requested` prefiksowany; test zaktualizowany |
-| `U-03` okablowanie DEV | ⚠️ częściowo | `env_file`, `APP_ENV=prototype`, worker `healthcheck: disable`, `EXTERNAL_GLOBAL_RPM_LIMIT`; `SL-01` F4a podpięła `DB_BACKEND=postgres` w `main.py`; **domyślny `DB_BACKEND` w `compose.dev.yml` nadal `tinydb`** |
+| `U-03` okablowanie DEV | ✅ wdrożone | DEV domyślnie `DB_BACKEND=postgres`; `dev:up` uruchamia `alembic upgrade head`; test CRUD na PostgreSQL 16 PASS |
 | `ADR-Unity-001..003` | ✅ zapisane | `docs/unity/case_llm_devops_v02.md` §8 |
 | Szablon `MyFramework` | ✅ zsynchronizowany | `config.py.jinja`, `hatchet_client.py.jinja`, `worker_main.py.jinja`, `compose.dev.yml.jinja`, `.env.example.jinja` |
-| `U-05` SSoT postępu | ⚠️ częściowo | `delivery/slices.yaml` + schema, `tools/status.py`, `task status`, `docs/STATUS.md`; pola H1–H3 są, **brak komendy zapisu bramek** |
-| `U-07` bramki analizy | ⚠️ częściowo | `check_requirements.py` (referencje `slices.yaml` + `N`), `check_sensitive_fields.py`, `--strict-structure`; **brak pełnego rejestru ID/duplikatów w wymaganiach** |
+| `U-05` SSoT postępu | ✅ wdrożone | `delivery/slices.yaml` + schema, `tools/status.py`, `task status`, `docs/STATUS.md`, `task gate:approve` (H1–H3) |
+| `U-07` bramki analizy | ✅ wdrożone | rejestr `UC/FN/BR/SCR/N/OPEN` + duplikaty + referencje `slices.yaml`; `check_sensitive_fields.py`; `--strict-structure` |
 | `U-09` przenośność | ✅ zaakceptowane | Windows-only `platform:up`; `doctor` cross-platform; `platform_up.py` tylko gdy Linux DEV |
 | `U-10` wersje/skany | ✅ wdrożone | `hatchet-lite` pin digest `sha256:6704…`; modele wymagane (`OPEN-02`), brak domyślnych; Trivy blokujący; Renovate; `uv.lock` |
 | `U-01` baseline | ✅ lokalnie | commity + tagi (`v0.2.0`, `v0.1.0`, `v0.8.6`) + `platform.lock`; `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil`; **brak remote** |
@@ -342,8 +342,8 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | `U-11` UX tokeny | ✅ wdrożone | jawne mounty per app; `real-estate-agent` legacy root; nowa app = linia w `compose.yaml`; tokeny/screen-map/48 pt |
 | `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` |
 | `U-19` stabilny JSON | ✅ wdrożone | sortowanie kluczy w `serializeDocumentToJson` + test |
-| `U-20` breaking changes | ⚠️ częściowo | `tools/openapi_diff.py` + `task contract:diff` + Gate 8; **brak raportu `blast radius` w PR** |
-| `U-14` jakość LLM | ✅ częściowo | `OPEN-02` zamknięte (`MOD-01` openai/gpt-4o-mini, `MOD-02` anthropic/claude-3-5-haiku-20241022); `trace_id` w `StrictInput`; golden set/replay; budżet kosztu później |
+| `U-20` breaking changes | ✅ wdrożone | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 + mapowanie `BLAST` operationId → węzeł `P4` |
+| `U-14` jakość LLM | ✅ częściowo | `OPEN-02` zamknięte (`MOD-01` openai/gpt-4o-mini, `MOD-02` anthropic/claude-3-5-haiku-20241022); `trace_id`; golden set/replay; `LLM_BUDGET_USD_PER_WORKSPACE`; egzekwowanie budżetu/live eval później |
 | `U-15` F6 hardening | ⚠️ częściowo | backup <24h jako brama, `restore_drill.py`, worker smoke, expand/contract; **restore drill nieuruchomiony na OCI** |
 | `U-17` tenant/token | ⚠️ częściowo | fail-fast na `hatchet-net`; API PoC odroczone (brak potwierdzonych endpointów) |
 | `U-18` budżet wycinka | ✅ wdrożone | `SL-01` → `SL-01a`/`SL-01b`; `--strict` budżetowy w CI |
@@ -357,25 +357,20 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 |---|---|---|
 | `U-01` | remote + push; usunięcie oryginałów po przełączeniu MCP | brak URL remote; aktualizacja konfiguracji MCP |
 | `U-02` | uruchomienie `template-smoke` w CI | brak remote/CI |
-| `U-03` | `DB_BACKEND=postgres` jako domyślny w `compose.dev.yml` | wymaga testu `task dev:up` na PostgreSQL |
-| `U-05` | komenda zapisu H1–H3 | brak CLI |
 | `U-06b` | pełne `N7` (invite/login/reset/admin) + `N6` | `SL-01` F4b, `SL-06` |
-| `U-07` | pełny rejestr ID/duplikaty w wymaganiach | obecny walidator sprawdza referencje |
 | `U-08b` | przeniesienie `docs/unity` do `unity-platform` | decyzja o linkach/agentach |
 | `U-12` | Playwright + axe + 7 stanów + visual regression | `npm install` + przeglądarki |
-| `U-14` | budżet kosztu per `workspace_id`; live eval LLM | decyzja budżetu; golden set to replay schematu |
+| `U-14` | egzekwowanie budżetu kosztu + live eval LLM | decyzja budżetu; golden set to replay schematu |
 | `U-15` | restore drill na OCI | wymaga hosta OCI |
 | `U-17` | automatyzacja tenant/token przez API Hatchet | brak potwierdzonych endpointów API |
-| `U-20` | raport `blast radius` w PR | integracja z `analyze_blast_radius` |
 
 ### 9.2 Kolejność
 
 1. `U-01` remote + `U-02` CI.
-2. `U-03` przełączenie DEV na PostgreSQL.
-3. `SL-01` F4b → `U-06b` (`N7`).
-4. `U-12` testy web.
-5. `U-14` budżet, `U-17` API PoC, `U-20` blast radius.
-6. `U-08b` docs, `U-15` restore drill na OCI.
+2. `SL-01` F4b → `U-06b` (`N7`).
+3. `U-12` testy web.
+4. `U-14` budżet/live eval, `U-17` API PoC.
+5. `U-08b` docs, `U-15` restore drill na OCI.
 
 ## Źródła
 

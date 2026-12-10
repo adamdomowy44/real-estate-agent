@@ -56,7 +56,7 @@ services:
         required: false
     environment:
       APP_ENV: ${APP_ENV:-prototype}
-      DB_BACKEND: ${DB_BACKEND:-tinydb}
+      DB_BACKEND: ${DB_BACKEND:-postgres}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
       REDIS_URL: redis://redis:6379/0
       CORS_ORIGINS: http://localhost:8080,http://localhost:5173
@@ -82,7 +82,7 @@ services:
         required: false
     environment:
       APP_ENV: ${APP_ENV:-prototype}
-      DB_BACKEND: ${DB_BACKEND:-tinydb}
+      DB_BACKEND: ${DB_BACKEND:-postgres}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
       REDIS_URL: redis://redis:6379/0
     # The shared API image defines HEALTHCHECK on :8000/health; the worker serves no HTTP.

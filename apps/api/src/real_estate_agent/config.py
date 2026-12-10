@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     llm_main_api_key: str | None = None
     llm_fb1_model: str | None = None
     llm_fb1_api_key: str | None = None
+    llm_budget_usd_per_workspace: float | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

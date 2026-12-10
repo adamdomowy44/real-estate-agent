@@ -61,6 +61,11 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/status.py --check --strict
 
+  gate:approve:
+    desc: Record a human gate decision (SLICE, GATE, STATUS, BY, REVISION, COMMENT)
+    cmds:
+      - uv run --project apps/api python tools/gate.py --slice "{{.SLICE}}" --gate "{{.GATE}}" --status "{{.STATUS}}" --by "{{.BY}}" --revision "{{.REVISION}}" --comment "{{.COMMENT}}"
+
   requirements:check:
     desc: Validate slices.yaml references against the requirements document
     cmds:
@@ -103,9 +108,15 @@ tasks:
       - task: status:check
 
   dev:up:
-    desc: Build OCI images and start full local DEV stack attached to hatchet-net
+    desc: Build OCI images, start full local DEV stack attached to hatchet-net, and migrate
     cmds:
       - podman compose -f infra/compose.dev.yml up -d --build
+      - task: dev:migrate
+
+  dev:migrate:
+    desc: Apply Alembic migrations inside the DEV stack
+    cmds:
+      - podman compose -f infra/compose.dev.yml run --rm api alembic upgrade head
 
   dev:down:
     desc: Stop local DEV stack
