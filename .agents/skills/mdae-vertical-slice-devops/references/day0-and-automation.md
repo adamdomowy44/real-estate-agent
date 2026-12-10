@@ -8,12 +8,12 @@ Execute once before starting `SL-01` on any new or migrated project:
 2. **Offline TS SDK config (`apps/web/openapi-ts.config.ts`):**
    - Set `input: '../../openapi.json'` (local file, never live `http://localhost:8000/openapi.json`).
    - Set `output.path: 'src/client'` (align with `AGENTS.md` and UI skills).
-3. **Multi-page `CASE-LLM` initialization:** ensure `docs/arch/<app>.case.json` has dedicated pages (`scope-c4`, `use-cases`, `domain-pydantic`, `api-openapi`, `hermes-topology`) and passes `run_diagnostics` with `0` cycles and `0` orphans.
-4. **Unified internal contract:** align `/internal/ingestion/*` paths across architecture docs, FastAPI router, `CASE-LLM`, and Hermes `project.json`.
+3. **Multi-page `CASE-LLM` initialization:** ensure `docs/arch/<app>.case.json` has dedicated pages (`P0` TOC, `P1` use-cases, `P2` scope-c4, `P3` domain-pydantic, `P4` api-openapi, `P5` hatchet-orchestration-topology, `P6+` activity flows) and passes `run_diagnostics` with `0` cycles and `0` orphans.
+4. **Shared Hatchet Platform (`C:\GitHub\_space_Antigravity\hatchet-bundle`):** isolate `hatchet-lite` (`:8888` Tailscale Serve, `:7077` gRPC), dedicated `hatchet-postgres` (`SKIP LOCKED`), and `hatchet-tailscale` in `hatchet-bundle`, exposing private network `hatchet-net`.
 5. **Deterministic DEV Compose (`infra/compose.dev.yml`):**
-   - Build images via `Containerfile.api` and `Containerfile.web` (zero runtime `pip install`).
-   - Include `postgres:16-alpine`, `redis:7-alpine`, `api`, `web`, `caddy` (`@sse path_regexp ^/api/.+/events$` with `flush_interval -1` and `respond /api/internal/* 403`).
-   - Attach to external network `app-net` shared with `hermes-bundle/compose.yaml`.
+   - Build images via `Containerfile.api` (shared by `api` and `worker`) and `Containerfile.web` (zero runtime `pip install`).
+   - Include `postgres:16-alpine` (domain DB with RLS/`pg_trgm`), `redis:7-alpine`, `api`, `worker`, `web`, `caddy` (`@sse path_regexp ^/api/.+/events$` with `flush_interval -1`; never proxy Hatchet `:8888`/`:7077`).
+   - Attach `api` and `worker` to external network `hatchet-net` created by `hatchet-bundle/compose.yaml`.
 6. **Automation parity:** add `Taskfile.yml` and call the same verification steps in `.github/workflows/ci.yml`.
 
 ## 2. Minimal `tools/export_openapi.py`
@@ -70,14 +70,10 @@ tasks:
       - npm run check
       - npm run build
 
-  hermes:check:
-    desc: Validate Hermes profile project.json and dry-run render
-    vars:
-      AGENT: '{{.AGENT | default "real-estate-agent"}}'
-      AFW: '{{.AFW | default "../hermes-bundle/workspace/agent-factory-wizard/scripts"}}'
+  worker:dev:
+    desc: Run local Hatchet Python worker connected to hatchet-bundle
     cmds:
-      - python "{{.AFW}}/validate.py" "{{.AGENT}}"
-      - python "{{.AFW}}/render.py" "{{.AGENT}}" --draft
+      - uv run --directory apps/api python -m real_estate_agent.workflows.worker_main
 
   ci:
     desc: Run all local and CI quality gates
@@ -85,10 +81,9 @@ tasks:
       - task: contract:check
       - task: test:api
       - task: test:web
-      - task: hermes:check
 
   dev:up:
-    desc: Build OCI images and start full local DEV stack on app-net
+    desc: Build OCI images and start full local DEV stack on hatchet-net
     cmds:
       - podman compose -f infra/compose.dev.yml up -d --build
       - podman exec <api_container> alembic upgrade head
@@ -97,6 +92,6 @@ tasks:
 ## 4. Platform-Specific Constraints (Windows Podman WSL2 -> OCI ARM64)
 
 - **Windows `podman cp`:** Podman client on Windows rejects `C:\...` paths; transfer files into containers via stdin/tar streams (`Get-Content -Raw ... | podman exec -i ...`).
-- **Hermes storage boundary:** keep persistent factory state and profiles inside named volume `HERMES_HOME=/opt/data` (ext4 inside Podman VM), not inside Windows host bind-mounts (`9p`).
+- **Database isolation (`DEC-05`):** keep Hatchet queue state in dedicated named volume `hatchet-pgdata` inside `hatchet-bundle` (`ext4` in Podman VM), strictly separated from domain `rea-postgres` (`real_estate_agent` RLS).
 - **Architecture mismatch (`x86_64` -> `ARM64`):** local Windows Podman builds `linux/amd64` by default, while OCI Ampere A1 runs `linux/arm64`. Build remote DEV images with `podman build --platform linux/arm64` (or in ARM64 CI) and tag with SemVer + Git SHA.
-- **Private ops channel:** use Tailscale sidecar (`TS_SOCKS5_SERVER: 127.0.0.1:1055`) for `ssh hermes-oci` / `pyinfra` and never expose Hermes Dashboard (`:9119`) or `/internal/ingestion/*` publicly via Caddy.
+- **Private ops channel:** use `hatchet-tailscale` (`tailscale/serve.json`) for private operator access to Hatchet UI (`:8888`) and never expose `:8888` or gRPC `:7077` publicly via Caddy.

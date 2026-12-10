@@ -7,7 +7,7 @@ include_docker: true
 include_github_ci: true
 node_package_manager: npm
 project_description: Mobile-First PWA for Polish real-estate monitoring on MyFramework
-    and Hermes Agent
+    and Hatchet
 project_name: Real Estate Agent
 project_slug: real-estate-agent
 python_package: real_estate_agent

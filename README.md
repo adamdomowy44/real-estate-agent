@@ -1,6 +1,6 @@
 # Real Estate Agent
 
-Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent
+Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hatchet
 
 Wygenerowano z szablonu **MyFramework (Copier)** — architektura **Contract-First (OpenAPI 3.1)** z bezinwazyjnym przejściem od prototypu UX (`TinyDBRepository` + `ScenarioMiddleware`) do produkcji (`AsyncSQLAlchemyRepository` + PostgreSQL + Alembic + Schemathesis) oraz publicznym frontendem **SvelteKit (Svelte 5) + Tabler 1.7.5 + `@hey-api/openapi-ts` + `@tanstack/svelte-query`**.
 
@@ -52,25 +52,28 @@ npm run sync:api     # generuje SDK TypeScript do apps/web/src/client/
 
 ```powershell
 task ci   # contract:check -> test:api (ruff + pytest + Schemathesis) -> test:web (check + build)
-task dev:up   # lokalny stos DEV (postgres, redis, api, web, caddy na app-net)
+task dev:up   # lokalny stos DEV (postgres, redis, api, worker, web, caddy na hatchet-net)
 ```
 
 ### Kluczowa dokumentacja (SSoT)
 
 * [AGENTS.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/AGENTS.md) — hierarchia SSoT i szybka referencja komend.
-* [docs/delivery_tasks.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/delivery_tasks.md) — żywy backlog wdrożeniowy Vertical Slices (`Dzień 0`, `SL-01..SL-07`).
-* [docs/real-estate-agent_user_guide.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent_user_guide.md) — podręcznik obsługi `CASE-LLM`, `OpenPencil`, `MyFramework`, `Hermes Agent`, `Podman`/`OCI`.
-* [H1_acceptance-modification_user_guide_v2.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/H1_acceptance-modification_user_guide_v2.md) — akceptacja i modyfikacja Bramki H1 (`v2.0`) dla `SL-01`.
-* [docs/arch/architektura_real-estate-agent.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/arch/architektura_real-estate-agent.md) i [docs/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/arch/real-estate-agent.case.json) — architektura docelowa i 6-stronicowy model `CASE-LLM` (`P1–P6`).
-* [docs/frd_real-estate-agent_v2.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/frd_real-estate-agent_v2.md) i [docs/real-estate-ui_tasks.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-ui_tasks.md) — FRD MVP oraz plan makiet UX (`OpenPencil/exports/real-estate-ui.op`).
+* **Dokumentacja `real-estate-agent` (`docs/real-estate-agent/`):**
+  * [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md) — jedyna skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) i planu wycinków `SL-01..SL-07`.
+  * [real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) — 7-stronicowy model `CASE-LLM` (`P0–P6`, format `Dlaczego / Co`).
+  * [real-estate-agent_user_guide.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md) — podręcznik obsługi `CASE-LLM`, `OpenPencil`, `MyFramework`, `Hatchet` (`hatchet-bundle`), `Podman`/`OCI`.
+* **Dokumentacja ogólna Unity / MDAE (`docs/unity/`):**
+  * [case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md) — standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
+  * [unity_new_app_guide_v01.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/unity_new_app_guide_v01.md) — przewodnik tworzenia wymagań i nowej aplikacji Unity (`v0.1`).
+  * [requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań dla kolejnych aplikacji Unity.
 
 ### Skille projektu (`.agents/skills/`)
 
 * `mdae-vertical-slice-devops` — orkiestracja pętli E2E Vertical Slice (`F1–F6`, bramki `H1–H3`).
-* `case-llm-mdae-sync` — synchronizacja, analiza wpływu i diagnostyka `docs/arch/real-estate-agent.case.json`.
+* `case-llm-mdae-sync` — synchronizacja, analiza wpływu i diagnostyka `docs/real-estate-agent/arch/real-estate-agent.case.json`.
 * `real-estate-ssot-guard` — kontrola spójności artefaktów SSoT.
 * `myfastapi` — konwencje `CRUDRouter`, `ScenarioMiddleware`, `EventBroker` (SSE), `CRUDRepository` i PostgreSQL.
-* `myframework-hermes-bridge` — kontrakt `apps/api` ↔ `Hermes Agent` po sieci `app-net`.
+* `myframework-hatchet-bridge` — kontrakt `apps/api` + `worker` ↔ `hatchet-bundle` po sieci `hatchet-net` oraz brama `Instructor + LiteLLM Router`.
 * `openpencil-svelte-tabler` — tłumaczenie makiet `.op` (Szablon A + `/admin`) na SvelteKit 2 + Tabler 1.7.5.
 * `tabler` — lokalna dokumentacja Tabler 1.7.5 i mapowanie OpenAPI 3.1 na komponenty SvelteKit.
 
