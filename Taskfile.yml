@@ -28,6 +28,12 @@ tasks:
       - uv run ruff check .
       - uv run pytest -v
 
+  db:upgrade:
+    desc: Apply Alembic migrations to DATABASE_URL (PostgreSQL 16)
+    dir: apps/api
+    cmds:
+      - uv run alembic upgrade head
+
   test:web:
     desc: Type-check and SSR-build SvelteKit PWA
     dir: apps/web

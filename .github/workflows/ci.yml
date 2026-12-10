@@ -9,6 +9,32 @@ on:
 jobs:
   api-and-contract:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: real_estate_agent
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d real_estate_agent"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/real_estate_agent
+      REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -17,10 +43,13 @@ jobs:
           node-version: "22"
       - name: Install backend dependencies
         working-directory: apps/api
-        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,workflows,dev]"
+        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,postgres,workflows,dev]"
       - name: Install frontend dependencies
         working-directory: apps/web
         run: npm ci
+      - name: Gate 0 — Alembic migrations on PostgreSQL 16
+        working-directory: apps/api
+        run: uv run alembic upgrade head
       - name: Gate 1 — Export OpenAPI & check SDK drift
         run: |
           uv run --directory apps/api python ../../tools/export_openapi.py

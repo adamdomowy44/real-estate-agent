@@ -41,6 +41,10 @@ packages = ["src/real_estate_agent"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+  "uc: use-case id(s) covered by the test",
+  "nfr: NFR/security test id(s) (N5-N9)",
+]
 
 [tool.ruff]
 line-length = 100
