@@ -16,10 +16,11 @@ Enforce strict artifact precedence and eliminate specification drift across back
 
 Resolve every conflict using this strict hierarchy unless the user explicitly overrides it:
 
-1. `openapi.json` — canonical contract for currently implemented API paths, methods, query params, headers, status codes, and schemas (deterministically exported from `apps/api` via `tools/export_openapi.py`).
-2. `requrements_real-estate-agent_for_unity_app.md` — single consolidated specification authored from `requrements_template_for_unity_app.md`: MVP requirements (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`, `BR-01..12`), target v2 architecture & API paths (§5: `/auth/*`, `/geo/*`, `/workspaces/{wsId}/*`, `/push/*`, `/admin/*`, **PostgreSQL 16 `pg_trgm` + RLS + Redis 7 Streams SSE + Hatchet `hatchet-bundle` over `hatchet-net` + `Python Worker Pool` + `Instructor + LiteLLM Router`**), `real-estate-ui` UX specification (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`), and vertical slices `SL-01..SL-07`.
-3. `docs/real-estate-agent/arch/real-estate-agent.case.json` — canonical 7-page component/dependency graph (`P0–P6`, managed exclusively via `case-llm` MCP and gated by `task docs:check`).
-4. `OpenPencil/exports/real-estate-ui.op` — canonical Szablon A + Admin App UX mockup (inspected via `openpencil-live` MCP).
+1. `openapi.json` - canonical contract for currently implemented API paths, methods, query params, headers, status codes, and schemas (deterministically exported from `apps/api` via `tools/export_openapi.py`).
+2. `requrements_real-estate-agent_for_unity_app.md` - single consolidated specification authored from `requrements_template_for_unity_app.md`: MVP requirements (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`, `BR-01..12`), target v2 architecture & API paths (§5: `/auth/*`, `/geo/*`, `/workspaces/{wsId}/*`, `/push/*`, `/admin/*`, **PostgreSQL 16 `pg_trgm` + RLS + Redis 7 Streams SSE + Hatchet `hatchet-bundle` over `hatchet-net` + `Python Worker Pool` + `Instructor + LiteLLM Router`**), `real-estate-ui` UX specification (`R0.1-R4.6`, `A1.1-A1.3`, `S1-S5`), and vertical slices `SL-01..SL-07`.
+3. `delivery/slices.yaml` - single source of truth for slice progress, gates (`h1`/`h2`/`h3` with `case_revision`), budget and tests; `docs/STATUS.md` and `*.case.json` progress attributes are projections.
+4. `docs/real-estate-agent/arch/real-estate-agent.case.json` - canonical 7-page component/dependency graph (`P0-P6`, managed exclusively via `case-llm` MCP and gated by `task docs:check`).
+5. `OpenPencil/exports/real-estate-ui.op` + `OpenPencil/screen-map.json` - canonical Szablon A + Admin App UX mockup (inspected via `openpencil-live` MCP) and its `SCR` → route → `operationId` mapping.
 
 ## 2. Known Drift Rules (Always Apply)
 
@@ -36,13 +37,14 @@ Resolve every conflict using this strict hierarchy unless the user explicitly ov
 ## 3. Audit & Reconciliation Procedure
 
 1. **API ↔ Schema check:** Compare target routes/schemas in `apps/api/src/real_estate_agent/` against `openapi.json` and `requrements_real-estate-agent_for_unity_app.md` §4–§5. Flag any missing `operationId`, status code (`401`/`403`/`404`/`409`/`410`/`422`), or `workspace_id` scoping.
-2. **Architecture ↔ Graph check:** Run `case-llm` MCP `get_context` + `run_diagnostics` and `task docs:check` (`python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root .`) whenever modifying modules, schemas, or integrations.
+2. **Architecture ↔ Graph check:** Run `case-llm` MCP `get_context` + `run_diagnostics` and `task docs:check` (`python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root . --strict-structure`) whenever modifying modules, schemas, or integrations. Record human gates with `task gate:approve … GATE=h1|h2|h3` (SSoT: `delivery/slices.yaml`) instead of editing status tables by hand.
 3. **UX ↔ Spec check:** Verify screen IDs (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) in `requrements_real-estate-agent_for_unity_app.md` §8 match both `openapi.json` operations and `openpencil-live` nodes (`brokenNav: 0`).
 4. **Surface unresolved drift:** Never silently alter `openapi.json` or `requrements_real-estate-agent_for_unity_app.md` to mask a mismatch. List exact conflicting paths/fields and ask the user before changing a contract.
 
 ## 4. Verification Checklist
 
 - [ ] Backend lint, unit & Schemathesis contract tests pass: `cd apps/api; uv run ruff check .; uv run pytest -v`.
-- [ ] Frontend SDK synced and type-checked: `npm run sync:api` and `cd apps/web; npm run check`.
+- [ ] Frontend SDK synced and type-checked: `task contract:sync` (or `npm run sync:api`) and `cd apps/web; npm run check`.
 - [ ] `task docs:check` passes (`0` cycles, `0` broken `doc_ref`, `100% Why/What`, `activePageId=page-0`).
+- [ ] `task requirements:check`, `task sensitive:check` and `task status:check --strict` pass (`delivery/slices.yaml` aligned with `docs/STATUS.md`).
 - [ ] No Phase 2 UI leaked into MVP routes; `workspace_id` enforced on all tenant endpoints.

@@ -13,7 +13,7 @@ description: >-
 
 Translate the canonical OpenPencil canvas (`OpenPencil/exports/real-estate-ui.op`) into contract-accurate SvelteKit 2 + Svelte 5 + Tabler 1.7.5 views without parsing raw `.op` JSON files directly.
 
-Combine this skill with `.agents/skills/tabler/SKILL.md` for verified Tabler 1.7.5 CSS classes and `docs/real-estate-ui_tasks.md` for screen-to-UC mapping.
+Combine this skill with `.agents/skills/tabler/SKILL.md` for verified Tabler 1.7.5 CSS classes and `OpenPencil/screen-map.json` for screen-to-route/`operationId` mapping.
 
 ## 1. Inspecting Mockups via `openpencil-live` MCP
 
@@ -47,12 +47,14 @@ Never read `OpenPencil/exports/real-estate-ui.op` directly with file tools (560 
    - All triage and primary touch controls `>= 48×48 px`.
    - Use `.modal-fullscreen-sm-down` for mobile overlays/modals (`R1.2` Offcanvas filtrów `0 RPM`, `R1.3` Asystent Prompt Chips, `R3.3` Location & Street Picker TERYT).
    - Pair desktop `.table-responsive.d-none.d-md-block` with mobile `.list-group.list-group-flush.d-md-none` (e.g., `sources[]` table on `R1.4` and Admin tables on `A1.1`/`A1.2`).
-4. **All 5 mandatory UX states per screen (`S1–S5`):**
+4. **All 7 mandatory UX states per screen (`S1-S5` + PWA/SSE):**
    - `Loading`: `.placeholder-glow` skeletons + `.btn-loading` on mutations.
    - `Populated`: domain data cards/lists/datagrids.
    - `Empty`: `.empty` (Inbox Zero on `R1.1`, empty shortlist on `R2.1`, no alerts on `A1.1`).
    - `Error`: map FastAPI `422` `detail[].loc` to `.is-invalid` + `aria-invalid="true"` + `.invalid-feedback` (`aria-describedby`) + focus first invalid field; handle `403`, `409`, `410` (expired invite).
    - `Destructive`: `.modal` with `.modal-status.bg-danger` + explicit confirmation (`R4.5` Reset historii `confirm=true`, `A1.3` ZIP `restore` / RODO deactivation).
+   - `Degraded/Partial`: partial sources (`3/7`) and LLM failover (`MOD-02`) — banner with scope of the degradation.
+   - `Offline/Reconnecting`: PWA offline + SSE reconnect with `Last-Event-ID` replay indicator.
 5. **PWA Service Worker (`apps/web/src/service-worker.ts`):**
    - Always bypass `/api/*` and `text/event-stream` (SSE).
    - Implement `push` and `notificationclick` deep-link handlers for VAPID Web Push (`R4.2`, `R4.6` iOS `standalone` Soft-Prompt).
@@ -64,4 +66,4 @@ Never read `OpenPencil/exports/real-estate-ui.op` directly with file tools (560 
 - [ ] `npm run sync:api` executed if `openapi.json` changed.
 - [ ] `cd apps/web; npm run check` passes with zero Svelte/TypeScript errors.
 - [ ] `cd apps/web; npm run build` succeeds (SSR-safe, no top-level `document`/`window` imports).
-- [ ] All 5 UX states verified on both `390×844` (mobile PWA) and `1440×900` (`/admin`).
+- [ ] All 7 UX states verified on both `390×844` (mobile PWA) and `1440×900` (`/admin`), and every `SCR` is mapped in `OpenPencil/screen-map.json` to an existing route and `operationId`.

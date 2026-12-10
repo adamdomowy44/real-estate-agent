@@ -29,14 +29,17 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 |---|---|
 | Backend tests & contract (FastAPI) | `cd apps/api; uv run pytest -v` (w tym `tests/test_contract.py` Schemathesis) |
 | Backend lint | `cd apps/api; uv run ruff check .` |
-| Export OpenAPI 3.1 from FastAPI | `npm run export:api` (`tools/export_openapi.py`) |
-| Regenerate TS SDK from OpenAPI | `npm run sync:api` (`apps/web/src/client/`) |
-| Full local CI gates (Taskfile) | `task ci` (`contract:check` + `test:api` + `test:web` + `docs:check`) |
-| CASE_LLM docs gate (`Dlaczego / Co`) | `task docs:check` (`python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json`) |
+| Export OpenAPI 3.1 from FastAPI | `task contract:export` (`tools/export_openapi.py`; alias `npm run export:api`) |
+| Regenerate TS SDK from OpenAPI | `task contract:sync` (`apps/web/src/client/`) |
+| Full local CI gates (Taskfile) | `task ci` (`contract:check` + `test:api` + `test:web` + `docs:check` + `requirements:check` + `sensitive:check` + `status:check` + `security:check`) |
+| CASE_LLM docs gate (`Dlaczego / Co`) | `task docs:check` (`--strict-structure`, 7 stron/152 węzły/`activePageId=page-0`) |
+| Slice progress SSoT (`delivery/slices.yaml`) | `task status` (render `docs/STATUS.md`) · `task status:check --strict` · `task gate:approve SLICE=… GATE=h1\|h2\|h3 STATUS=… BY=… REVISION=… COMMENT=…` |
+| Requirements & sensitive fields | `task requirements:check` · `task sensitive:check` |
+| Preflight DEV workbench | `task doctor` (Podman, `hatchet-net`, porty, `.env`/token, `platform.lock`) |
 | Shared Unity DEV platform | `task platform:status` / `task platform:up` |
 | Start local DEV stack (`hatchet-net`) | `task dev:up` (`podman compose -f infra/compose.dev.yml up -d --build`) |
 | Run Hatchet worker locally (DEV) | `task worker:dev` (`uv run --directory apps/api python -m real_estate_agent.workflows.worker_main`) |
-| Frontend check / build (SvelteKit) | `cd apps/web; npm run check; npm run build` |
+| Frontend check / build (SvelteKit) | `task test:web` (`npm run check` + `npm run build`) |
 | Generate Szablon A `.op` mockup | `cd OpenPencil/templates; node generate_szablon_a.mjs` (`"brokenNav": 0`) |
 | OpenPencil UI / MCP | `http://localhost:3100/` · serwer MCP `openpencil-live` (`open_document /workspace/exports/real-estate-ui.op`) |
 | CASE_LLM model diagnostics | MCP `case-llm`: `get_context`, `run_diagnostics`, `analyze_blast_radius` na `docs/real-estate-agent/arch/real-estate-agent.case.json` |
@@ -51,12 +54,12 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 | `.agents/skills/` | Lokalne skille: `mdae-vertical-slice-devops`, `myfastapi`, `tabler`, `real-estate-ssot-guard`, `openpencil-svelte-tabler`, `myframework-hatchet-bridge`, `case-llm-mdae-sync` |
 | `openapi.json` | Kanoniczny kontrakt OpenAPI 3.1.0 generowany deterministycznie z `apps/api` przez `tools/export_openapi.py` (nie edytować ręcznie) |
 | `Taskfile.yml` | Wspólne komendy automatyzacji kontraktu, testów CI, `docs:check` i DEV (`task ci`, `task dev:up`, `task platform:up`) |
-| `docs/unity/` | Dokumentacja ogólna ekosystemu Unity/MDAE: `case_llm_devops_v02.md` (standard procesu `v0.2`), `unity_new_app_guide_v01.md` (przewodnik tworzenia nowych wymagań i aplikacji `v0.1`), `requrements_template_for_unity_app.md` (uniwersalny szablon wymagań) |
+| `docs/unity/` | Dokumentacja ogólna ekosystemu Unity/MDAE: `case_llm_devops_v02.md` (standard procesu `v0.2`), `unity_new_app_guide_v01.md` (przewodnik tworzenia nowych wymagań i aplikacji `v0.1`), `requrements_template_for_unity_app.md` (uniwersalny szablon wymagań), `usprawnienia_Unity.md` (otwarty backlog `U-*`) |
 | `docs/real-estate-agent/` | Dokumentacja specyficzna dla `real-estate-agent`: `requrements_real-estate-agent_for_unity_app.md` (skonsolidowane wymagania, architektura v2, `real-estate-ui`, `SL-01..SL-07`), `real-estate-agent_user_guide.md` (podręcznik E2E MDAE), `arch/real-estate-agent.case.json` (7-stronicowy model `P0–P6`, format `Dlaczego / Co`) |
 | `OpenPencil/` | `exports/real-estate-ui.op` (kanoniczna makieta, montowana w kontenerze OpenPencil) + `templates/` (Szablon A) |
 
 ### 2.2 Boundaries & Definition of Done
 
-- ✅ **Always:** utrzymuj `workspace_id` scoping (gotowość na Fazę 2); pokrywaj 5 stanów UX (`Loading`, `Populated`, `Empty`, `422/409/403`, `Destructive`); trzymaj cele dotykowe `>=48×48 px` i bypass `/api/*` + SSE w `service-worker.ts`; po zmianie API uruchamiaj `pytest` + `Schemathesis` + `sync:api`.
+- ✅ **Always:** utrzymuj `workspace_id` scoping (gotowość na Fazę 2); pokrywaj 7 stanów UX (`Loading`, `Populated`, `Empty`, `422/409/403`, `Destructive`, `Degraded/Partial`, `Offline/Reconnecting`); trzymaj cele dotykowe `>=48×48 px` i bypass `/api/*` + SSE w `service-worker.ts`; po zmianie API uruchamiaj `pytest` + `Schemathesis` + `sync:api`; postęp i bramki prowadź w `delivery/slices.yaml` (`task status`, `task gate:approve`), a `*.case.json` traktuj jako projekcję.
 - ⚠️ **Ask first:** łamiące zmiany w `openapi.json`, schematach migracji Alembic, lub w `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md`.
 - 🚫 **Never:** nie commituj `.env` ani sekretów; nie włączaj `ScenarioMiddleware` poza `APP_ENV=prototype`; nie edytuj ręcznie `.op` ani wygenerowanego `src/client/`.

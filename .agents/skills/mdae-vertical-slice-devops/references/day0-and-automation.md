@@ -9,10 +9,10 @@ Execute once before starting `SL-01` on any new or migrated project:
    - Set `input: '../../openapi.json'` (local file, never live `http://localhost:8000/openapi.json`).
    - Set `output.path: 'src/client'` (align with `AGENTS.md` and UI skills).
 3. **Multi-page `CASE-LLM` initialization:** ensure `docs/arch/<app>.case.json` has dedicated pages (`P0` TOC, `P1` use-cases, `P2` scope-c4, `P3` domain-pydantic, `P4` api-openapi, `P5` hatchet-orchestration-topology, `P6+` activity flows) and passes `run_diagnostics` with `0` cycles and `0` orphans.
-4. **Shared Hatchet Platform (`C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle`):** isolate `hatchet-lite` (`:8888` Tailscale Serve, `:7077` gRPC), dedicated `hatchet-postgres` (`SKIP LOCKED`), and `hatchet-tailscale` in `hatchet-bundle`, exposing private network `hatchet-net`.
+4. **Shared Hatchet Platform (`$UNITY_PLATFORM_DIR/hatchet-bundle`, default from `Taskfile` var):** isolate `hatchet-lite` (`:8888` Tailscale Serve, `:7077` gRPC), dedicated `hatchet-postgres` (`SKIP LOCKED`), and `hatchet-tailscale` in `hatchet-bundle`, exposing private network `hatchet-net`.
 5. **Deterministic DEV Compose (`infra/compose.dev.yml`):**
    - Build images via `Containerfile.api` (shared by `api` and `worker`) and `Containerfile.web` (zero runtime `pip install`).
-   - Include `postgres:16-alpine` (domain DB with RLS/`pg_trgm`), `redis:7-alpine`, `api`, `worker`, `web`, `caddy` (`@sse path_regexp ^/api/.+/events$` with `flush_interval -1`; never proxy Hatchet `:8888`/`:7077`).
+   Ensure `postgres:16-alpine` (domain DB with RLS/`pg_trgm`), `redis:7-alpine`, `api`, `worker`, `web`, `caddy` (`@sse path_regexp ^/api/.+/events$` with `flush_interval -1`; never proxy Hatchet `:8888`/`:7077`) are defined, and `api`/`worker` read secrets from `apps/api/.env` via `env_file` with `DB_BACKEND=postgres` (TinyDB only for `APP_ENV=prototype`).
    - Attach `api` and `worker` to external network `hatchet-net` created by `hatchet-bundle/compose.yaml`.
 6. **Automation parity:** add `Taskfile.yml` and call the same verification steps in `.github/workflows/ci.yml`.
 
@@ -81,12 +81,22 @@ tasks:
       - task: contract:check
       - task: test:api
       - task: test:web
+      - task: docs:check
+      - task: requirements:check
+      - task: sensitive:check
+      - task: status:check
+      - task: security:check
 
   dev:up:
-    desc: Build OCI images and start full local DEV stack on hatchet-net
+    desc: Build OCI images, start full local DEV stack on hatchet-net, and migrate
     cmds:
       - podman compose -f infra/compose.dev.yml up -d --build
-      - podman exec <api_container> alembic upgrade head
+      - task: dev:migrate
+
+  dev:migrate:
+    desc: Apply Alembic migrations inside the DEV stack
+    cmds:
+      - podman compose -f infra/compose.dev.yml run --rm api alembic upgrade head
 ```
 
 ## 4. Platform-Specific Constraints (Windows Podman WSL2 -> OCI ARM64)
