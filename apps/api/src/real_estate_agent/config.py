@@ -25,9 +25,9 @@ class Settings(BaseSettings):
     external_global_rpm_limit: int = 15
 
     # LLM gateway (Instructor + LiteLLM Router, distinct providers MOD-01 -> MOD-02)
-    llm_main_model: str = "openai/gpt-4o-mini"
+    llm_main_model: str | None = None
     llm_main_api_key: str | None = None
-    llm_fb1_model: str = "anthropic/claude-3-5-haiku-latest"
+    llm_fb1_model: str | None = None
     llm_fb1_api_key: str | None = None
 
     model_config = SettingsConfigDict(

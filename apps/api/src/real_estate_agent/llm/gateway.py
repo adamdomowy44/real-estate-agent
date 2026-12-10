@@ -10,6 +10,10 @@ FALLBACK_SLOT = "re-fallback"
 
 def build_model_list() -> list[dict[str, Any]]:
     """Build LiteLLM Router model_list referencing API keys strictly by env var name."""
+    if not settings.llm_main_model or not settings.llm_fb1_model:
+        raise RuntimeError(
+            "LLM_MAIN_MODEL and LLM_FB1_MODEL must be set (OPEN-02: two distinct providers)."
+        )
     return [
         {
             "model_name": PRIMARY_SLOT,

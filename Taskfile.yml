@@ -87,7 +87,7 @@ tasks:
       - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1" -StatusOnly
 
   platform:up:
-    desc: Start shared local Unity DEV platform (CASE_LLM, OpenPencil check, hatchet-bundle)
+    desc: Start shared local Unity DEV platform (Windows-only; use 'task doctor' for cross-platform status)
     cmds:
       - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1"
 

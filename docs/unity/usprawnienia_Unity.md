@@ -333,13 +333,13 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 | Szablon `MyFramework` | ✅ zsynchronizowany | `config.py.jinja`, `hatchet_client.py.jinja`, `worker_main.py.jinja`, `compose.dev.yml.jinja`, `.env.example.jinja` |
 | `U-05` SSoT postępu | ✅ wdrożone | `delivery/slices.yaml` + `slices.schema.json`, `tools/status.py`, `task status`, `docs/STATUS.md`, zapis H1–H3 |
 | `U-07` bramki analizy | ✅ wdrożone | `check_requirements.py`, `check_sensitive_fields.py`, `--strict-structure` w `docs:check`, bramki w CI |
-| `U-09` przenośność | ⚠️ częściowo | `UNITY_PLATFORM_DIR` w `Taskfile`; `platform-up.ps1` nadal Windows-only |
-| `U-10` wersje/skany | ⚠️ częściowo | blokujący Trivy, Renovate; `hatchet-lite:latest` i `uv.lock` nadal otwarte |
+| `U-09` przenośność | ✅ zaakceptowane | Windows-only `platform:up`; `doctor` cross-platform; `platform_up.py` tylko gdy Linux DEV |
+| `U-10` wersje/skany | ✅ wdrożone | `hatchet-lite` pin digest `sha256:6704…`; modele wymagane (`OPEN-02`), brak domyślnych; Trivy blokujący; Renovate; `uv.lock` |
 | `U-01` baseline | ✅ lokalnie | commity + tagi (`v0.2.0`, `v0.1.0`, `v0.8.6`) + `platform.lock`; `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil`; **brak remote** |
 | `U-04` Reverse-Sync | ✅ wdrożone | `import_artifact(mode="merge_page", targetPageId)` w `CASE_LLM`; dopasowanie po `operationId`/nazwie klasy, zachowanie atrybutów procesowych, `status=removed`, `mergeReport`; test `mergePage.test.ts` |
 | `U-06` CI DB | ✅ N5 / ⚠️ N7 | `SL-01` F4a: modele SQLAlchemy, `AsyncSQLAlchemyRepository`, RLS (`set_config`), migracja `0001_identity_core`; `N5` PASS na PostgreSQL 16; `N7` partial (brak `/auth/register`); pełne `N7` po F4b (auth endpoints) |
 | `U-02` smoke szablonu | ✅ workflow | `.github/workflows/template-smoke.yml` (generacja + `docs:check` + `pytest`) |
-| `U-11` UX tokeny | ⚠️ częściowo | `design-tokens.json`, `screen-map.json`, 48 pt; mount multi-app nadal otwarty (decyzja bezpieczeństwa) |
+| `U-11` UX tokeny | ✅ wdrożone | jawne mounty per app; `real-estate-agent` legacy root; nowa app = linia w `compose.yaml`; tokeny/screen-map/48 pt |
 | `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` |
 | `U-19` stabilny JSON | ✅ wdrożone | sortowanie kluczy w `serializeDocumentToJson` + test |
 | `U-20` breaking changes | ✅ wdrożone | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 |

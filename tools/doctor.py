@@ -68,6 +68,23 @@ def main() -> int:
     lock = ROOT / "platform.lock"
     add("platform.lock", lock.exists(), str(lock))
 
+    compose = PLATFORM_DIR / "hatchet-bundle" / "compose.yaml"
+    if compose.exists():
+        text = compose.read_text(encoding="utf-8", errors="ignore")
+        add("hatchet-lite pinned (compose)", "hatchet-lite:latest" not in text, "digest pin")
+    quadlet = (
+        PLATFORM_DIR
+        / "MyFramework"
+        / "tools"
+        / "infra"
+        / "quadlet"
+        / "platform"
+        / "hatchet-lite.container"
+    )
+    if quadlet.exists():
+        text = quadlet.read_text(encoding="utf-8", errors="ignore")
+        add("hatchet-lite pinned (quadlet)", ":latest" not in text, "digest pin")
+
     op_mount = ROOT / "OpenPencil" / "exports"
     add("OpenPencil exports mount", op_mount.exists(), str(op_mount), required=False)
 

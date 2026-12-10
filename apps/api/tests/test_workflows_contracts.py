@@ -80,7 +80,11 @@ def test_filter_proposal_strict_model_read_only() -> None:
         )
 
 
-def test_llm_router_model_list_uses_distinct_slots_and_env_var_refs() -> None:
+def test_llm_router_model_list_uses_distinct_slots_and_env_var_refs(monkeypatch) -> None:
+    from real_estate_agent.config import settings
+
+    monkeypatch.setattr(settings, "llm_main_model", "openai/gpt-4o-mini")
+    monkeypatch.setattr(settings, "llm_fb1_model", "anthropic/claude-3-5-haiku-latest")
     models = build_model_list()
     assert len(models) == 2
     assert models[0]["model_name"] == PRIMARY_SLOT
