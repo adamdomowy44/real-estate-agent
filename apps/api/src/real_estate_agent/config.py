@@ -11,7 +11,24 @@ class Settings(BaseSettings):
     db_backend: Literal["tinydb", "postgres"] = "tinydb"
     db_path: str = "db.json"
     database_url: str = "postgresql+asyncpg://app:changeme_in_production@localhost:5432/real_estate_agent"
+    redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # Hatchet orchestration (C:\GitHub\_space_Antigravity\hatchet-bundle over hatchet-net)
+    # Multi-App isolation: tenant per app/env + prefixed keys (ADR-Unity-001).
+    hatchet_client_token: str | None = None
+    hatchet_client_host_port: str = "hatchet:7077"
+    hatchet_client_tls_strategy: Literal["none", "tls", "mtls"] = "none"
+    hatchet_app_prefix: str = "rea"
+    hatchet_worker_pool: str = "rea-python-pool"
+    hatchet_rpm_limit_key: str = "rea:external-global-rpm"
+    external_global_rpm_limit: int = 15
+
+    # LLM gateway (Instructor + LiteLLM Router, distinct providers MOD-01 -> MOD-02)
+    llm_main_model: str = "openai/gpt-4o-mini"
+    llm_main_api_key: str | None = None
+    llm_fb1_model: str = "anthropic/claude-3-5-haiku-latest"
+    llm_fb1_api_key: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

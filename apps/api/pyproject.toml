@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "real-estate-agent-api"
 version = "0.1.0"
-description = "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent"
+description = "Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hatchet"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi[standard]>=0.115.0",
@@ -21,6 +21,11 @@ postgres = [
   "sqlalchemy[asyncio]>=2.0.35",
   "asyncpg>=0.30.0",
   "alembic>=1.14.0",
+]
+workflows = [
+  "hatchet-sdk>=1.0.0",
+  "instructor>=1.7.0",
+  "litellm>=1.60.0",
 ]
 dev = [
   "pytest>=8.3.0",

@@ -94,7 +94,7 @@ def custom_generate_unique_id(route: APIRoute) -> str:
 def create_app() -> FastAPI:
     app = FastAPI(
         title=f"{settings.app_name} API",
-        description="Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hermes Agent",
+        description="Mobile-First PWA for Polish real-estate monitoring on MyFramework and Hatchet",
         version="0.1.0",
         lifespan=lifespan,
         generate_unique_id_function=custom_generate_unique_id,
