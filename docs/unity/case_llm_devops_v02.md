@@ -243,11 +243,14 @@ flowchart TB
 * Wielostronicowy model [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) (`7` stron `P0–P6`, `152` węzły z opisami `Dlaczego / Co`, `0` błędów diagnostycznych).
 * Uruchomiona lokalnie wspólna platforma `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`hatchet-postgres` `UTC` + `hatchet-lite` `:8888`/`:7077`), zaktualizowany `infra/compose.dev.yml` (`hatchet-net`, skalowalny `worker`), `Taskfile.yml`, `.github/workflows/ci.yml` oraz szkielety `apps/api/src/real_estate_agent/workflows/` i `llm/`.
 
-#### 6.2 Pierwsze 3 pionowe iteracje (Vertical Slices)
+#### 6.2 Pierwsze pionowe iteracje (plan; bieżący status wyłącznie w `delivery/slices.yaml` / `docs/STATUS.md`)
+
+> **SSoT postępu:** bieżący stan wycinków, bramek `H1–H3` i budżetu znajduje się w `delivery/slices.yaml` (`docs/STATUS.md`).
 
 | Slice | Zakres (`UC` / `FN`) | Encje Pydantic i Migracja DB | Ekrany `OpenPencil` | Warstwa `Hatchet` / `LLM` | Efekt działający na DEV |
 |---|---|---|---|---|---|
-| **`SL-01`** *(H1 gotowe do `APPROVE`)* | `UC-01` / `FN-01` (Auth `invite-only`, `WorkspaceGuard`, RLS, `BR-09`) | `User` (`token_version`), `Workspace`, `WorkspaceMember`, `Invitation` (`workspace_id` opcjonalne), `EmailRecipient` (`BR-09`), `PasswordResetToken` + polityki RLS | `R0.1` (`SCR-01`) + shell 4 zakładek + `AdminShell` | Brak (czysty `MyFramework` + SMTP `SYS-02`) | Działające `invite-only`, logowanie `HttpOnly PyJWT`, 2-etapowy reset hasła (`token_version++`), izolacja `workspace_id`, przechodzące testy `N5`/`N7`. |
+| **`SL-01a`** | `UC-01` / `FN-01` (Auth `invite-only`: preview, accept, login, me, `WorkspaceGuard`, RLS, `BR-09`) | `User` (`token_version`), `Workspace`, `WorkspaceMember`, `Invitation`, `EmailRecipient` (`BR-09`), `PasswordResetToken` + polityki RLS | `R0.1` (`SCR-01`) + shell 4 zakładek | Brak (czysty `MyFramework` + SMTP `SYS-02`) | Aktywacja `72h`, logowanie `HttpOnly PyJWT`, izolacja `workspace_id`, przechodzące `N5`. |
+| **`SL-01b`** | `UC-01` / `FN-01` (Logout, 2-etapowy reset hasła `30m` `tv++`, `AdminShell`) | j.w. (`PasswordResetToken` + `token_version++`) | `R0.1` (`/reset-password`) + `AdminShell` | Brak (czysty `MyFramework` + SMTP `SYS-02`) | Reset `30m` z unieważnieniem sesji, `403_ADMIN_ONLY`, pełne `N7`. |
 | **`SL-02`** | `UC-02` / `FN-02` (TERYT `pg_trgm` + `SearchProfile` CRUD + `0 RPM` preview) | `GeoCity`, `GeoDistrict`, `GeoStreet`, `SearchProfile`, `TenantQuota` | `R3.1`, `R3.2`, `R3.3` (`SCR-04`, `SCR-10`) | Brak (baza lokalna `0 RPM`) | Kreator wyszukiwań na całą Polskę (`/geo/suggest`), limity `max_active_cities`, pełny Reverse-Sync `P3`/`P4` w `CASE-LLM`. |
 | **`SL-03`** | `UC-04` / `FN-04` + `UC-05` / `FN-05` (City-Level Ingest `<=15 RPM` + Matcher + Inbox `0 RPM` + SSE) | `CanonicalListing`, `ListingSource`, `WorkspaceListingState`, `ScanRun`, `CityScanInput`, `VerifiedListingResult` | `R1.1`, `R1.4`, `R1.5`, `R3.4`, `R3.5` | `global-ingest-scheduler`, `city-ingest` (`RateLimit <=15 RPM`, `CANCEL_NEWEST`), `portal-health-probe`, `listing_verifier` (`Instructor + LiteLLM` `MOD-01 -> MOD-02`) | Pierwszy pełny obieg E2E: `API` → `Hatchet` (`hatchet-net`) → `re-python-pool` → PostgreSQL Inverted Filter Matcher → Redis Streams SSE → Mobile PWA na DEV. |
 

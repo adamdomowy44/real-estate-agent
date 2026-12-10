@@ -76,6 +76,12 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/check_sensitive_fields.py
 
+  security:check:
+    desc: Audit Python (pip-audit) and Node (npm audit --omit=dev --audit-level=high) dependencies
+    cmds:
+      - uv run --directory apps/api --with pip-audit pip-audit --skip-editable
+      - npm --prefix apps/web audit --omit=dev --audit-level=high
+
   contract:diff:
     desc: Detect breaking OpenAPI changes vs origin/main
     cmds:
@@ -97,7 +103,7 @@ tasks:
       - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1"
 
   ci:
-    desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs, requirements, sensitive fields, status)
+    desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs, requirements, sensitive fields, status, security)
     cmds:
       - task: contract:check
       - task: test:api
@@ -106,6 +112,7 @@ tasks:
       - task: requirements:check
       - task: sensitive:check
       - task: status:check
+      - task: security:check
 
   dev:up:
     desc: Build OCI images, start full local DEV stack attached to hatchet-net, and migrate

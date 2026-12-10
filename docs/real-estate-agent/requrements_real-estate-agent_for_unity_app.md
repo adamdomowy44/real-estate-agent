@@ -482,18 +482,21 @@ flowchart TD
 
 ## 9. Plan Wycinków Vertical Slice (`SL-01..SL-07`), Testy Bezpieczeństwa (`N5–N9`), Sizing OCI i Luki `[NO DATA]`
 
-### 9.1 Kolejność pionowych wycinków (Status na `2026-12-10`)
+### 9.1 Kolejność pionowych wycinków (plan; bieżący status wyłącznie w `delivery/slices.yaml` / `docs/STATUS.md`)
 
-| Wycinek | Status | Zakres (`UC` / `FN`) | Ekrany `real-estate-ui` | Warstwa `Hatchet` / `LLM` | Kryterium DONE |
-|---|---|---|---|---|---|
-| **Dzień 0 + 0b** | ✅ DONE | SSoT `openapi.json`, `CASE-LLM P0–P6` (`152` węzły `Dlaczego/Co`), `hatchet-bundle` (`:8888`/`:7077`), `Taskfile` (`docs:check`), CI, szkielety `workflows/` + `llm/` | `Phase 0` (`779` węzłów `.op`) | `hatchet-bundle` uruchomiony lokalnie | `task ci` + `docs:check` PASS |
-| **`SL-01`** | 🔄 IN PROGRESS (H1) | Auth `invite-only`, `WorkspaceGuard`, PG 16 + Alembic + RLS, `EmailRecipient` `BR-09` (`UC-01`, `FN-01`) | `R0.1` + shell PWA + `AdminShell` | Brak (czysty `MyFramework` + SMTP) | Logowanie `PyJWT`, aktywacja `72h`, reset `30m` (`tv++`), zielone `N5`/`N7` |
-| **`SL-02`** | ⬜ TODO | Słownik Polski TERYT (`pg_trgm`) + `SearchProfile` CRUD + `0 RPM` preview (`UC-02`, `FN-02`) | `R3.1`, `R3.2`, `R3.3` | Brak (`0 RPM` PostgreSQL) | Kreator Polska, `403_CITY_QUOTA`, Reverse-Sync `P3`/`P4` |
-| **`SL-03`** | ⬜ TODO | Ingest City-Level `Hatchet` + `re-python-pool` + `listing_verifier` + Matcher + Katalog `0 RPM` (`UC-04/05`, `FN-04/05`) | `R1.1`, `R1.2`, `S1–S3` | `global-ingest-scheduler`, `city-ingest`, `portal-health-probe`, `listing_verifier` (`MOD-01->02`) | Obieg E2E: `API -> Hatchet -> Worker -> PG -> Redis SSE -> PWA`, zielone `N8` |
-| **`SL-04`** | ⬜ TODO | Detal oferty, `sources[]`, historia cen, Triage, Shortlista, Porównywarka 2-kol. (`UC-05`, `FN-06`) | `R1.4`, `R1.5`, `R2.1`, `R2.2` | Brak (`0 RPM`) | Triage `1–5` + `mute_future`, `Wycofana`, Porównywarka `390×844` |
-| **`SL-05`** | ⬜ TODO | Świadomy skan Live SSE + `CANCEL_NEWEST` + `delivery-dispatch` (`durable_task`, VAPID Push) (`UC-01/04`, `FN-01/04`) | `R3.4`, `R3.5`, `R4.2`, `R4.6` | `delivery-dispatch` (`GROUP_ROUND_ROBIN`, `aio_sleep_for`) + `pywebpush` | Live Stepper SSE (`flush_interval -1`), zielone `N8` i `N9` |
-| **`SL-06`** | ⬜ TODO | Asystent Read-Only (`Instructor + LiteLLM`) + Raporty HTML/SMTP + Higiena Workspace (`UC-03/06/07`, `FN-03/07/08`) | `R1.3`, `R1.6`, `R4.1`, `R4.3`, `R4.4`, `R4.5`, `S4` | Synchroniczny `filter_assistant` (`0 RPM`, `StrictModel`) | Testy `N6`, `409_LAST_RECIPIENT`, `BR-05` |
-| **`SL-07`** | ⬜ TODO | Panel `/admin` (`ROL-01`) + Wdrożenie OCI ARM64 (`Quadlet` + `pyinfra`) (`UC-08`, `FN-09`) | `A1.1`, `A1.2`, `A1.3`, `S5` | Monitoring `portal_health_checks` + produkcyjne `hatchet-bundle` | `403_ADMIN_ONLY`, `BR-11`, backup obu baz PG, wdrożenie OCI po Bramce H3 |
+> **SSoT postępu:** jedynym źródłem bieżącego statusu wycinków, bramek `H1–H3` i budżetu jest `delivery/slices.yaml` (generowany raport: `docs/STATUS.md` przez `task status`). Poniższa tabela opisuje wyłącznie zakres i kryteria `DONE`.
+
+| Wycinek | Zakres (`UC` / `FN`) | Ekrany `real-estate-ui` | Warstwa `Hatchet` / `LLM` | Kryterium DONE |
+|---|---|---|---|---|
+| **Dzień 0 + 0b** | SSoT `openapi.json`, `CASE-LLM P0–P6` (`152` węzły `Dlaczego/Co`), `hatchet-bundle` (`:8888`/`:7077`), `Taskfile` (`docs:check`), CI, szkielety `workflows/` + `llm/` | `Phase 0` (`779` węzłów `.op`) | `hatchet-bundle` uruchomiony lokalnie | `task ci` + `docs:check` PASS |
+| **`SL-01a`** | Auth `invite-only`: preview, accept, login, me, `WorkspaceGuard`, PG 16 + Alembic + RLS, `EmailRecipient` `BR-09` (`UC-01`, `FN-01`) | `R0.1` (`SCR-01`) + shell PWA | Brak (czysty `MyFramework` + SMTP) | Aktywacja `72h`, logowanie `PyJWT`, izolacja RLS, zielone `N5` |
+| **`SL-01b`** | Auth sesja: logout, 2-etapowy reset hasła `30m` (`tv++`), `AdminShell` (`UC-01`, `FN-01`) | `R0.1` (`/reset-password`) + `AdminShell` | Brak (czysty `MyFramework` + SMTP) | Reset `30m` (`tv++`), `403_ADMIN_ONLY`, zielone pełne `N7` |
+| **`SL-02`** | Słownik Polski TERYT (`pg_trgm`) + `SearchProfile` CRUD + `0 RPM` preview (`UC-02`, `FN-02`) | `R3.1`, `R3.2`, `R3.3` | Brak (`0 RPM` PostgreSQL) | Kreator Polska, `403_CITY_QUOTA`, Reverse-Sync `P3`/`P4` |
+| **`SL-03`** | Ingest City-Level `Hatchet` + `rea-python-pool` + `listing_verifier` + Matcher + Katalog `0 RPM` (`UC-04/05`, `FN-04/05`) | `R1.1`, `R1.2`, `S1–S3` | `global-ingest-scheduler`, `city-ingest`, `portal-health-probe`, `listing_verifier` (`MOD-01->02`) | Obieg E2E: `API -> Hatchet -> Worker -> PG -> Redis SSE -> PWA`, zielone `N8` |
+| **`SL-04`** | Detal oferty, `sources[]`, historia cen, Triage, Shortlista, Porównywarka 2-kol. (`UC-05`, `FN-06`) | `R1.4`, `R1.5`, `R2.1`, `R2.2` | Brak (`0 RPM`) | Triage `1–5` + `mute_future`, `Wycofana`, Porównywarka `390×844` |
+| **`SL-05`** | Świadomy skan Live SSE + `CANCEL_NEWEST` + `delivery-dispatch` (`durable_task`, VAPID Push) (`UC-01/04`, `FN-01/04`) | `R3.4`, `R3.5`, `R4.2`, `R4.6` | `delivery-dispatch` (`GROUP_ROUND_ROBIN`, `aio_sleep_for`) + `pywebpush` | Live Stepper SSE (`flush_interval -1`), zielone `N8` i `N9` |
+| **`SL-06`** | Asystent Read-Only (`Instructor + LiteLLM`) + Raporty HTML/SMTP + Higiena Workspace (`UC-03/06/07`, `FN-03/07/08`) | `R1.3`, `R1.6`, `R4.1`, `R4.3`, `R4.4`, `R4.5`, `S4` | Synchroniczny `filter_assistant` (`0 RPM`, `StrictModel`) | Testy `N6`, `409_LAST_RECIPIENT`, `BR-05` |
+| **`SL-07`** | Panel `/admin` (`ROL-01`) + Wdrożenie OCI ARM64 (`Quadlet` + `pyinfra`) (`UC-08`, `FN-09`) | `A1.1`, `A1.2`, `A1.3`, `S5` | Monitoring `portal_health_checks` + produkcyjne `hatchet-bundle` | `403_ADMIN_ONLY`, `BR-11`, backup obu baz PG, wdrożenie OCI po Bramce H3 |
 
 ### 9.2 Deterministyczne testy bezpieczeństwa i NFR (`N5–N9`)
 

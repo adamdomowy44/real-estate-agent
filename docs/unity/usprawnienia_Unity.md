@@ -1,12 +1,13 @@
 # Usprawnienia ekosystemu Unity (`v0.1`): proces, narzędzia, śledzenie postępów
 
-> Data analizy: `2026-12-10` · Zakres: `CASE_LLM`, `MyFramework`, `hatchet-bundle`, `OpenPencil`, `real-estate-agent` (katalogi bez `.*` i `node_modules`) · Dokumenty bazowe: `Unity_new_app_guide_v01.md`, `case_llm_devops_v02.md`, `requrements_template_for_unity_app.md`.
+> Data analizy bazowej: `2026-12-10` · Ostatnia weryfikacja: `2026-12-10` · Zakres: `unity-platform` (`CASE_LLM`, `MyFramework`, `hatchet-bundle`, `OpenPencil`) i `real-estate-agent` (katalogi bez `.*` i `node_modules`) · Dokumenty bazowe: `Unity_new_app_guide_v01.md`, `case_llm_devops_v02.md`, `requrements_template_for_unity_app.md`.  
+> **Uwaga:** sekcje `1–7` dokumentują stan wyjściowy (**baseline**) przed wdrożeniem poprawek; aktualny, zweryfikowany stan wykonania znajduje się w **§8.4 i §9**.
 
 ## TL;DR
 
-Proces MDAE (F1–F6, bramki H1–H3) jest spójny koncepcyjnie, ale **nie jest odtwarzalny ani mierzalny**. Cała praca Dnia 0b leży poza kontrolą wersji, Reverse-Sync (F5) niszczy historię modelu, a postęp jest rozproszony w 4 ręcznie utrzymywanych miejscach bez jednego źródła prawdy. Pięć poprawek P0 (sekcja 2) usuwa te ryzyka przed `H1 APPROVE` dla `SL-01` i przed wygenerowaniem drugiej aplikacji; sekcja 5 podaje plan `U-01..U-20`.
+Proces MDAE (F1–F6, bramki H1–H3) był na starcie spójny koncepcyjnie, ale **nieodtwarzalny i niemierzalny**: praca Dnia 0b leżała poza kontrolą wersji, Reverse-Sync (F5) niszczył historię modelu, a postęp był rozproszony w 4 ręcznych miejscach. Większość poprawek `U-01..U-20` (w tym wszystkie szybkie regresje lokalne) została wdrożona w monorepo `unity-platform` (`v0.2.4`) i `real-estate-agent`, a wszystkie lokalne bramki CI (`docs:check`, `requirements:check`, `sensitive:check`, `status:check --strict`, `security:check`, `pytest`, `ruff`) przechodzą zielono — pełny bilans podają **§8.4 i §9**.
 
-## 1. Metoda i stan faktyczny
+## 1. Metoda i stan faktyczny (baseline przed poprawkami)
 
 ### 1.1 Co zweryfikowano wykonaniem (nie tylko lekturą)
 
@@ -74,8 +75,8 @@ Proces MDAE (F1–F6, bramki H1–H3) jest spójny koncepcyjnie, ale **nie jest 
 | 1 | Dokumenty procesu żyją w repo aplikacji, nie w szablonie ani platformie | `docs/unity/` jest w `real-estate-agent`; `template/` zawiera tylko `docs/arch/<slug>.case.json`; nowy projekt nie dostanie przewodnika ani szablonu wymagań |
 | 2 | Dwie kopie przewodnika, już rozjechane | `MyFramework/Unity_new_app_guide_v01.md` vs `real-estate-agent/docs/unity/unity_new_app_guide_v01.md` różnią się w 3 miejscach (m.in. zdanie o eksporcie, wzorzec wypełniony) |
 | 3 | Ścieżki: referencja ≠ szablon | szablon: `docs/arch/<slug>.case.json`; `real-estate-agent`: `docs/real-estate-agent/arch/…` zaszyte w `Taskfile.yml`, `ci.yml`, `AGENTS.md`; guide i skille wskazują `docs/arch/` |
-| 4 | Ścieżki bezwzględne | `Taskfile.yml:48,53` → `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\scripts\platform-up.ps1`; linki `file:///c:/GitHub/…` w całej dokumentacji; `powershell` wymusza Windows (CI Linux nie uruchomi `platform:*`) |
-| 5 | `OpenPencil` zamontowany tylko na jedną aplikację | `OpenPencil/compose.yaml`: `../../real-estate-agent/OpenPencil/exports:/workspace/exports`; Krok 4 przewodnika (`open_document /workspace/exports/<slug>.op`) nie zadziała dla nowej aplikacji |
+| 4 | Ścieżki bezwzględne | `Taskfile.yml:48,53` → `C:\GitHub\_space_Antigravity\hatchet-bundle\scripts\platform-up.ps1`; linki `file:///c:/GitHub/…` w całej dokumentacji; `powershell` wymusza Windows (CI Linux nie uruchomi `platform:*`) |
+| 5 | `OpenPencil` zamontowany tylko na jedną aplikację | `OpenPencil/compose.yaml`: `../real-estate-agent/OpenPencil/exports:/workspace/exports`; Krok 4 przewodnika (`open_document /workspace/exports/<slug>.op`) nie zadziała dla nowej aplikacji |
 | 6 | Martwe odwołania | `docs/frd_<slug>.md`, `docs/arch/architektura_<slug>.md`, `docs/delivery_tasks.md` w szablonie wymagań §1.3 i `doc_ref`; `.agentignore` wskazuje `docs/frd_real-estate-agent_v2.md`; reqs §5.1 cytuje `architektura_real-estate-agent.md`; wszystkie usunięte |
 | 7 | Szablon wymagań nie jest uniwersalny | 56 KB z wypełnioną treścią domeny (`Argon2id`, `PyJWT`, `N9` Push, `invite-only`); dwóch dostawców LLM wymaganych także dla aplikacji bez LLM; `N5–N9` zaczyna od `N5` (brak definicji `N1–N4`) |
 | 8 | Konwencja Multi-App nie jest wykonywana w kodzie | `register-app-tenant.ps1:68-75` emituje `HATCHET_APP_PREFIX`, `HATCHET_WORKER_POOL`, `HATCHET_RPM_LIMIT_KEY`; `config.py` nie ma tych pól; `hatchet_client.py:7-8` ma na stałe `portal-global-rpm` i `re-python-pool` (bez prefiksu `rea`). Generyczny szablon zawiera słowo domenowe `PORTAL_GLOBAL_RPM_LIMIT` (`compose.dev.yml.jinja`) |
@@ -323,60 +324,78 @@ Skala: `S` < 0,5 dnia · `M` 1–2 dni · `L` ≥ 3 dni (szacunki własne, bez d
 
 **Nazewnictwo:** `H1–H3` = bramki decyzyjne człowieka; `Q1–Qn` = bramki automatyczne. Jeden rejestr w `docs/unity`. To usuwa sprzeczność „5 bramek” (F5) vs „6 bramek” (`tools/tasks/ci.yml`).
 
-### 8.4 Status wdrożenia (2026-12-10)
+### 8.4 Zweryfikowany status wdrożenia (`2026-12-10`, pełna kolejność `U-01..U-20`)
 
-| Pozycja | Status | Zmiana |
+| Pozycja | Status | Zweryfikowany stan i realne braki |
 |---|---|---|
-| `U-13` prefiks w kodzie | ✅ wdrożone | `config.py` czyta `HATCHET_APP_PREFIX`/`HATCHET_WORKER_POOL`/`HATCHET_RPM_LIMIT_KEY`; `hatchet_client.py` bez stałych; event `scan:city:requested` prefiksowany; test zaktualizowany |
-| `U-03` okablowanie DEV | ✅ wdrożone | DEV domyślnie `DB_BACKEND=postgres`; `dev:up` uruchamia `alembic upgrade head`; test CRUD na PostgreSQL 16 PASS |
-| `ADR-Unity-001..003` | ✅ zapisane | `docs/unity/case_llm_devops_v02.md` §8 |
-| Szablon `MyFramework` | ✅ zsynchronizowany | `config.py.jinja`, `hatchet_client.py.jinja`, `worker_main.py.jinja`, `compose.dev.yml.jinja`, `.env.example.jinja` |
-| `U-05` SSoT postępu | ✅ wdrożone | `delivery/slices.yaml` + schema, `tools/status.py`, `task status`, `docs/STATUS.md`, `task gate:approve` (H1–H3) |
-| `U-07` bramki analizy | ✅ wdrożone | rejestr `UC/FN/BR/SCR/N/OPEN` + duplikaty + referencje `slices.yaml`; `check_sensitive_fields.py`; `--strict-structure` |
-| `U-09` przenośność | ✅ zaakceptowane | Windows-only `platform:up`; `doctor` cross-platform; `platform_up.py` tylko gdy Linux DEV |
-| `U-10` wersje/skany | ✅ wdrożone | `hatchet-lite` pin digest `sha256:6704…`; modele wymagane (`OPEN-02`), brak domyślnych; Trivy blokujący; Renovate; `uv.lock` |
-| `U-01` baseline | ✅ lokalnie | commity + tagi (`v0.2.0`, `v0.1.0`, `v0.8.6`) + `platform.lock`; `git init` dla `CASE_LLM`/`hatchet-bundle`/`OpenPencil`; **brak remote** |
-| `U-04` Reverse-Sync | ✅ wdrożone | `import_artifact(mode="merge_page", targetPageId)` w `CASE_LLM`; dopasowanie po `operationId`/nazwie klasy, zachowanie atrybutów procesowych, `status=removed`, `mergeReport`; test `mergePage.test.ts` |
-| `U-06` CI DB | ✅ N5 / ⚠️ N7 | `SL-01` F4a: modele SQLAlchemy, `AsyncSQLAlchemyRepository`, RLS (`set_config`), migracja `0001_identity_core`; `N5` PASS na PostgreSQL 16; `N7` partial (brak `/auth/register`); pełne `N7` po F4b (auth endpoints) |
-| `U-02` smoke szablonu | ⚠️ workflow | `.github/workflows/template-smoke.yml` gotowy; **nieuruchomiony (brak remote/CI)** |
-| `U-11` UX tokeny | ✅ wdrożone | jawne mounty per app; `real-estate-agent` legacy root; nowa app = linia w `compose.yaml`; tokeny/screen-map/48 pt |
-| `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` |
-| `U-19` stabilny JSON | ✅ wdrożone | sortowanie kluczy w `serializeDocumentToJson` + test |
-| `U-20` breaking changes | ✅ wdrożone | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 + mapowanie `BLAST` operationId → węzeł `P4` |
-| `U-14` jakość LLM | ✅ częściowo | `OPEN-02` zamknięte (`MOD-01` openai/gpt-4o-mini, `MOD-02` anthropic/claude-3-5-haiku-20241022); `trace_id`; golden set/replay; `LLM_BUDGET_USD_PER_WORKSPACE`; egzekwowanie budżetu/live eval później |
-| `U-15` F6 hardening | ⚠️ częściowo | backup <24h jako brama, `restore_drill.py`, worker smoke, expand/contract; **restore drill nieuruchomiony na OCI** |
-| `U-17` tenant/token | ⚠️ częściowo | fail-fast na `hatchet-net`; API PoC odroczone (brak potwierdzonych endpointów) |
-| `U-18` budżet wycinka | ✅ wdrożone | `SL-01` → `SL-01a`/`SL-01b`; `--strict` budżetowy w CI |
-| `U-08` monorepo | ✅ staged | `unity-platform` (subtree: `CASE_LLM`, `hatchet-bundle`, `OpenPencil`, `MyFramework`); ścieżki przepisane; oryginały jako backup; **wymaga aktualizacji ścieżki MCP**; `docs/unity` zostaje w aplikacji (U-08b) |
+| `ADR-Unity-001..003` | ✅ zapisane | `real-estate-agent/docs/unity/case_llm_devops_v02.md` §8 |
+| `U-01` baseline | ⚠️ częściowo | `unity-platform` (`main`, tagi `v0.2.0..v0.2.4`, `0` dirty) i `real-estate-agent` (`refactor/hatchet-migration`, tagi `day-0`, `v0.2.0`, `1` dirty: `db.json`); oryginały z katalogu głównego **usunięte**, `CASE_LLM/dist` zbudowany, `hatchet-bundle/.env` przeniesiony, `platform.lock` zaktualizowany (SHA MCP `190504…`, SHA SPA `029517…`, digest `hatchet-lite`, `unity_platform: v0.2.4`). **Braki:** brak remote; `.copier-answers.yml` nadal `_commit: v0.1.0` bez `app_prefix`/`include_*`, nie uruchomiono `copier update --pretend` |
+| `U-02` smoke szablonu | ⚠️ częściowo | `unity-platform/MyFramework/.github/workflows/template-smoke.yml` istnieje; `check_case_docs.py` przeniesiony do `{% if include_case_llm_mdae %}tools{% endif %}/` (sprzężenie z `include_taskfile` usunięte); test szablonu `:external-global-rpm` naprawiony. **Braki:** nieuruchomiony w CI (brak remote); testuje tylko `--defaults` (nie macierz ≥4 flag) |
+| `U-03` okablowanie DEV | ⚠️ częściowo | `real-estate-agent/infra/compose.dev.yml`: `env_file` (`required: false`), `APP_ENV=prototype`, `DB_BACKEND=postgres`, worker `healthcheck: disable`; `Taskfile.yml` `dev:up` → `dev:migrate`; CRUD na PostgreSQL 16 (`create 201`, `list 200`) zweryfikowany na Podman. **Braki:** brak testu pełnego `task dev:up` E2E z `worker` + `hatchet-net` (lokalnie brak `apps/api/.env`, `HATCHET_CLIENT_TOKEN` i wyłączony `:8888`); `template/.../compose.dev.yml.jinja` nadal ma `DB_BACKEND=tinydb` |
+| `U-04` Reverse-Sync | ✅ wdrożone | `import_artifact(mode="merge_page", targetPageId)` w `unity-platform/CASE_LLM/mcp/toolHandlers.ts` + `mergePage.test.ts`; `dist/case-llm-mcp.mjs` przebudowany; zaktualizowane `case_llm_mcp_guide.md`, `case_llm_devops_v02.md` i `real-estate-agent_user_guide.md` |
+| `U-05` SSoT postępu | ⚠️ częściowo | `delivery/slices.yaml` (8 wycinków: `SL-01a/b`, `SL-02..07`), `slices.schema.json`, `tools/status.py`, `tools/gate.py` (`task gate:approve`), `docs/STATUS.md` (`task status:check` PASS); z `requrements_real-estate-agent_for_unity_app.md` §9.1 i `case_llm_devops_v02.md` §6.2 usunięto ręczne kolumny statusu i wyrównano `SL-01a/b` z odesłaniem do `slices.yaml`. **Brak:** automatyczna projekcja `slices.yaml` → `*.case.json` |
+| `U-06` CI DB + RLS | ⚠️ częściowo | `U-06a` + `SL-01` F4a wdrożone: serwisy CI PostgreSQL 16 + Redis 7, `alembic/` + `0001_identity_core.py`, modele ORM + `AsyncSQLAlchemyRepository` (z koercją JSON→UUID/datetime/Decimal) + `workspace_session` RLS (`set_config`), markery `uc`/`nfr`, `N5` PASS na PostgreSQL 16, `N7` partial (brak `/auth/register`). **Braki (`U-06b`):** `trace_check` (markery `pytest` ↔ `case.json` `test_ids` ↔ `slices.yaml`), pełne `N7` (po `SL-01` F4b), `N6` (po `SL-06`) |
+| `U-07` bramki analizy | ⚠️ częściowo | `tools/check_requirements.py` (`UC=9, FN=12, BR=12, SCR=15, N=5, OPEN=3`, duplikaty, referencje `slices.yaml`), `tools/check_sensitive_fields.py` (`0` wycieków), `--strict-structure` w `tools/check_case_docs.py` oraz zsynchronizowana kopia w szablonie (wszystkie PASS). **Braki:** `check_case_docs.py` nadal sprawdza `Dlaczego/Co` składniowo (`"Co" in pdesc`), nadal dwie implementacje Tarjana (Python vs TS) |
+| `U-08` monorepo | ⚠️ częściowo | `unity-platform` utworzone przez `git subtree` (`CASE_LLM`, `hatchet-bundle`, `OpenPencil`, `MyFramework`), ścieżki przepisane, oryginały z katalogu głównego usunięte. **Braki (`U-08b`):** `docs/unity/` nadal w `real-estate-agent`, `Unity_new_app_guide_v01.md` nadal zdublowany (`unity-platform/MyFramework/` vs `real-estate-agent/docs/unity/`), linki `file:///c:/…` pozostały |
+| `U-09` przenośność | ✅ zaakceptowane | `UNITY_PLATFORM_DIR` sparametryzowany w `Taskfile.yml`; Windows-only dla `platform:up` zaakceptowane; `tools/doctor.py` stanowi wieloplatformową ścieżkę statusu (`platform_up.py` tylko przy wymogu Linux DEV) |
+| `U-10` wersje/skany | ✅ wdrożone | `hatchet-lite` przypięty digestem `sha256:6704fc99…` w `compose.yaml`, `.env.template`, README, Quadlet i `platform.lock`; `apps/api/uv.lock`, `renovate.json` (RE + MF), Trivy blokujący w `MyFramework/tools/tasks/ci.yml`, `task security:check` + Gate 9 (`pip-audit` + `npm audit --omit=dev --audit-level=high`, PASS) w `real-estate-agent`, usunięte domyślne modele w `config.py` |
+| `U-11` UX tokeny | ⚠️ częściowo | jawne mounty per app w `unity-platform/OpenPencil/compose.yaml` (`real-estate-agent` legacy root), `design-tokens.json`, `screen-map.json`, cel dotyku `48 × 48 pt` w `szablon-a-design.md`. **Braki:** brak walidacji `screen-map.json` w CI (trasy SvelteKit + `operationId` vs `openapi.json`) i brak wpięcia `design-tokens.json` do Tabler/generatora |
+| `U-12` testy web | ❌ nie wdrożone | `apps/web` nadal bez testów (`Playwright`, `axe-core`, 7 stanów UX, porównanie z `.op`) |
+| `U-13` prefiks w kodzie | ✅ wdrożone | `real-estate-agent`, szablon (`config.py.jinja`, `hatchet_client.py.jinja`, `worker_main.py.jinja`, `test_workflows_contracts.py.jinja`, skill `myframework-hatchet-bridge`) oraz `hatchet-bundle` (`register-app-tenant.ps1`, `README.md`) spójne na `external-global-rpm` i `EXTERNAL_GLOBAL_RPM_LIMIT` (`0` pozostałości `portal-global-rpm` w platformie) |
+| `U-14` jakość LLM | ⚠️ częściowo | `OPEN-02` zamknięte (`MOD-01=openai/gpt-4o-mini`, `MOD-02=anthropic/claude-3-5-haiku-20241022`), `trace_id` w `StrictInput`, golden set + replay schematu (`test_llm_golden.py`), pole `llm_budget_usd_per_workspace` (RE + szablon). **Braki:** egzekwowanie budżetu, live eval LLM, test iniekcji, propagacja `trace_id` do logów/SSE |
+| `U-15` F6 hardening | ⚠️ częściowo | bramka świeżego backupu `<24h` i worker smoke w `deploy_stack.py`, `restore_drill.py` + `vps:restore-drill`, polityka expand/contract w `case_llm_devops_v02.md`. **Braki:** wykonanie restore drill na OCI; pełne Quadlet/`pyinfra` nadal w `MyFramework/tools/infra/` zamiast w `MyFramework/template` (`include_oci_quadlet` generuje tylko `worker@.container.jinja`); polityka rollbacku schematu |
+| `U-16` doctor | ✅ wdrożone | `tools/doctor.py` + `task doctor` (narzędzia, `hatchet-net`, porty, `.env`/token, `platform.lock`, pin digestu `hatchet-lite`, mount OpenPencil). Drobny brak: nie weryfikuje SHA-256 `case-llm-mcp.mjs` z `platform.lock` |
+| `U-17` tenant/token | ⚠️ częściowo | `register-app-tenant.ps1` fail-fast przy braku `hatchet-net`. **Braki:** PoC API Hatchet (tworzenie tenanta/tokenu) i automatyzacja zmiany domyślnego hasła |
+| `U-18` budżet wycinka | ✅ wdrożone | `SL-01` → `SL-01a` (4 endpointy) + `SL-01b` (3); `status.py --check --strict` aktywny w `Taskfile.yml` i `.github/workflows/ci.yml` (PASS) |
+| `U-19` stabilny JSON | ⚠️ częściowo | sortowanie kluczy w `serializeDocumentToJson` + test `stableJson.test.ts`. **Braki:** ograniczenie `autoLayout` do nowych stron oraz narzędzie MCP do zapytań/agregatów po atrybutach |
+| `U-20` breaking changes | ⚠️ częściowo | `tools/openapi_diff.py` + `task contract:diff` + Gate 8 (`fetch-depth: 0`) + mapowanie `BLAST` (`operationId → węzeł P4`). **Braki:** pełny traversal `analyze_blast_radius` i komentarz na PR |
 
-## 9. Status: co pozostało (2026-12-10)
+## 9. Status: co pozostało (zweryfikowane `2026-12-10`)
 
-### 9.1 Otwarte pozycje
+### 9.1 Otwarte pozycje wymagające decyzji, środowiska lub kolejnego wycinka
 
 | ID | Pozostało | Blokada |
 |---|---|---|
-| `U-01` | remote + push; usunięcie oryginałów po przełączeniu MCP | brak URL remote; aktualizacja konfiguracji MCP |
-| `U-02` | uruchomienie `template-smoke` w CI | brak remote/CI |
-| `U-06b` | pełne `N7` (invite/login/reset/admin) + `N6` | `SL-01` F4b, `SL-06` |
-| `U-08b` | przeniesienie `docs/unity` do `unity-platform` | decyzja o linkach/agentach |
-| `U-12` | Playwright + axe + 7 stanów + visual regression | `npm install` + przeglądarki |
-| `U-14` | egzekwowanie budżetu kosztu + live eval LLM | decyzja budżetu; golden set to replay schematu |
-| `U-15` | restore drill na OCI | wymaga hosta OCI |
-| `U-17` | automatyzacja tenant/token przez API Hatchet | brak potwierdzonych endpointów API |
+| `U-01` | remote + push; aktualizacja `.copier-answers.yml` i `copier update --pretend` | brak URL remote |
+| `U-02` | uruchomienie `template-smoke` w CI + macierz ≥4 kombinacji flag | brak remote/CI |
+| `U-03` | pełny smoke `task dev:up` z `worker` + `hatchet-net`; `DB_BACKEND=postgres` w szablonie | brak `apps/api/.env` + `HATCHET_CLIENT_TOKEN` + uruchomionego `:8888` |
+| `U-05` | projekcja `slices.yaml` → `*.case.json` | decyzja o formacie nadpisywania atrybutów |
+| `U-06b` | `trace_check` (markery `pytest` ↔ `case.json` ↔ `slices.yaml`), pełne `N7` + `N6` | `SL-01` F4b (endpointy auth), `SL-06` |
+| `U-07` | semantyczne sprawdzenie `Dlaczego/Co` i jedna implementacja Tarjana (TS zamiast duplikatu Python) | publikacja artefaktu `CASE_LLM` |
+| `U-08b` | przeniesienie `docs/unity/` do `unity-platform`, usunięcie duplikatu przewodnika i linków `file:///c:/…` | decyzja o ścieżkach czytanych przez agentów |
+| `U-11` | walidacja `screen-map.json` w CI + wpięcie `design-tokens.json` do Tabler/generatora | po ekranach `SL-01a` |
+| `U-12` | `Playwright` + `axe-core` + 7 stanów UX + visual regression vs `.op` | `npm install` + przeglądarki |
+| `U-14` | egzekwowanie budżetu kosztu, live eval LLM, test iniekcji, propagacja `trace_id` do SSE | klucze/budżet live LLM + `SL-03` |
+| `U-15` | restore drill na OCI; pełne Quadlet/`pyinfra` w `MyFramework/template`; polityka rollbacku schematu | host OCI + porządki szablonu |
+| `U-17` | automatyzacja tenant/token przez API Hatchet + zmiana domyślnego hasła | brak potwierdzonych endpointów API Hatchet |
+| `U-19` | `autoLayout` tylko dla nowych stron + zapytania/agregaty MCP po atrybutach | rozwój `CASE_LLM` |
+| `U-20` | traversal `analyze_blast_radius` + komentarz na PR | remote/PR + integracja MCP |
 
-### 9.2 Kolejność
+### 9.2 Zweryfikowany wynik bramek (`2026-12-10`)
+
+| Bramka / Komponent | Wynik |
+|---|---|
+| `real-estate-agent`: `task docs:check` (`--strict-structure`) | `PASS` (7 stron, 152 węzły, `activePageId=page-0`, 0 cykli, 0 `doc_ref`, 100% Why/What) |
+| `real-estate-agent`: `task requirements:check` | `PASS` (8 wycinków; `UC=9`, `FN=12`, `BR=12`, `SCR=15`, `N=5`, `OPEN=3`) |
+| `real-estate-agent`: `task sensitive:check` | `PASS` (`0` pól wrażliwych w schematach `openapi.json`) |
+| `real-estate-agent`: `task status:check` (`--strict`) | `PASS` (`docs/STATUS.md` aktualny, `0` naruszeń budżetu; ostrzeżenia `OPEN-01`/`OPEN-03`) |
+| `real-estate-agent`: `task security:check` | `PASS` (`pip-audit`: `0` podatności; `npm audit --omit=dev --audit-level=high`: `0` podatności) |
+| `real-estate-agent`: `pytest` + `ruff` | `21 passed, 1 skipped` (`test_rls.py` bez `DATABASE_URL`; na PG 16 `N5` PASS), `ruff` clean |
+| `real-estate-agent`: `task doctor` | `FAIL (3)`: `:8888` zamknięty, brak `apps/api/.env`, pusty `HATCHET_CLIENT_TOKEN`; pozostałe `PASS` (w tym `hatchet-net`, digest pin `hatchet-lite`) |
+| `unity-platform/CASE_LLM` | `98` testów jednostkowych (w tym `mergePage.test.ts` i `stableJson.test.ts`), `dist/case-llm-mcp.mjs` zbudowany (`SHA-256: 190504ab…`) |
+
+### 9.3 Kolejność
 
 1. `U-01` remote + `U-02` CI.
-2. `SL-01` F4b → `U-06b` (`N7`).
-3. `U-12` testy web.
-4. `U-14` budżet/live eval, `U-17` API PoC.
-5. `U-08b` docs, `U-15` restore drill na OCI.
+2. `SL-01` F4b → `U-06b` (`N7` + `trace_check`) i pełny smoke `U-03` (`task dev:up`).
+3. `U-12` testy web + `U-11` walidacja `screen-map.json`.
+4. `U-14` budżet/live eval, `U-17` API PoC, `U-08b` konsolidacja `docs/unity/`, `U-15` restore drill na OCI.
 
 ## Źródła
 
-* `MyFramework/Unity_new_app_guide_v01.md`, `MyFramework/copier.yml`, `MyFramework/README.md`, `MyFramework/MyFramework_user_guide_v3.md`, `MyFramework/MyFramework_developer_guide_v3.md`
-* `MyFramework/template/**` (`Taskfile`, `ci.yml.jinja`, `compose.dev.yml.jinja`, skille `*.jinja`, `AGENTS.md.jinja`, starter `*.case.json.jinja`), `MyFramework/tools/**` (`Taskfile.yml`, `tasks/*.yml`, `infra/pyinfra/*`, `infra/quadlet/*`)
-* `real-estate-agent/docs/unity/*` (`case_llm_devops_v02.md`, `requrements_template_for_unity_app.md`, `unity_new_app_guide_v01.md`), `real-estate-agent/docs/real-estate-agent/*` (wymagania, podręcznik, `real-estate-agent.case.json`)
-* `real-estate-agent/{AGENTS.md,Taskfile.yml,.agentignore,.copier-answers.yml,.github/workflows/ci.yml,tools/check_case_docs.py,infra/*,apps/api/**,apps/web/**,OpenPencil/templates/*}`
-* `hatchet-bundle/{README.md,compose.yaml,.env.template,scripts/*.ps1,tailscale/serve.json,start-hatchet.log}` (zawartość `.env` sprawdzono wyłącznie pod kątem wartości domyślnej hasła)
-* `CASE_LLM/{case_llm_mcp_guide.md,package.json,mcp/toolHandlers.ts}`, `OpenPencil/{compose.yaml,user_openpencil_guide.md}`
+* `unity-platform/MyFramework/Unity_new_app_guide_v01.md`, `unity-platform/MyFramework/copier.yml`, `unity-platform/MyFramework/README.md`, `unity-platform/MyFramework/MyFramework_user_guide_v3.md`, `unity-platform/MyFramework/MyFramework_developer_guide_v3.md`
+* `unity-platform/MyFramework/template/**` (`Taskfile`, `ci.yml.jinja`, `compose.dev.yml.jinja`, skille `*.jinja`, `AGENTS.md.jinja`, starter `*.case.json.jinja`), `unity-platform/MyFramework/tools/**` (`Taskfile.yml`, `tasks/*.yml`, `infra/pyinfra/*`, `infra/quadlet/*`), `unity-platform/MyFramework/.github/workflows/template-smoke.yml`
+* `real-estate-agent/docs/unity/*` (`case_llm_devops_v02.md`, `requrements_template_for_unity_app.md`, `unity_new_app_guide_v01.md`), `real-estate-agent/docs/real-estate-agent/*` (wymagania, podręcznik, `real-estate-agent.case.json`), `real-estate-agent/docs/STATUS.md`, `real-estate-agent/delivery/*`
+* `real-estate-agent/{AGENTS.md,Taskfile.yml,.agentignore,.copier-answers.yml,.github/workflows/ci.yml,platform.lock,renovate.json,tools/*,infra/*,apps/api/**,apps/web/**,OpenPencil/**}`
+* `unity-platform/hatchet-bundle/{README.md,compose.yaml,.env.template,scripts/*.ps1,tailscale/serve.json}` (zawartość `.env` sprawdzono wyłącznie pod kątem obecności i domyślnego hasła w baseline)
+* `unity-platform/CASE_LLM/{case_llm_mcp_guide.md,package.json,mcp/toolHandlers.ts,src/codecs/jsonCodec.ts,tests/unit/*}`, `unity-platform/OpenPencil/{compose.yaml,user_openpencil_guide.md}`

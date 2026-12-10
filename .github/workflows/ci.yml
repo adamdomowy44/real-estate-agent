@@ -77,3 +77,7 @@ jobs:
         run: uv run --project apps/api python tools/check_sensitive_fields.py
       - name: Gate 8 — Breaking OpenAPI changes vs origin/main
         run: uv run --project apps/api python tools/openapi_diff.py --base-ref origin/main
+      - name: Gate 9 — Dependency vulnerability audit (pip-audit + npm audit)
+        run: |
+          uv run --directory apps/api --with pip-audit pip-audit --skip-editable
+          npm --prefix apps/web audit --omit=dev --audit-level=high
