@@ -6,7 +6,7 @@ components:
   case_llm:
     version: "0.2.0"
     mcp_bundle: "unity-platform/CASE_LLM/dist/case-llm-mcp.mjs"
-    mcp_bundle_sha256: "d1007a9481a5b099e494244df77ecc6385234c703be86b77895f87aaef9985ed"
+    mcp_bundle_sha256: "0fbab489926af17a99880df364f739cb36430f0f47e21cac4bd50b8475dbb729"
     spa_bundle_sha256: "0295171b19bb5e2ba6c27260009bd5ca8ad62403f95dfed60a796295ec9738d6"
   openpencil:
     image: "ghcr.io/zseven-w/openpencil-web:v0.8.6"
