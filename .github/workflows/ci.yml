@@ -68,7 +68,9 @@ jobs:
           npm run check
           npm run build
       - name: Gate 5 — CASE-LLM documentation & graph hygiene (docs:check)
-        run: python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root . --strict-structure
+        run: python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root . --strict-structure --min-desc-len 40
+      - name: Gate 5b — CASE-LLM docs gate unit tests
+        run: uv run --project apps/api --with pytest pytest tools/tests -q
       - name: Gate 6 — Requirements & progress SSoT
         run: |
           uv run --project apps/api python tools/check_requirements.py

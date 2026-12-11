@@ -1,0 +1,71 @@
+{
+  "page-1": {
+    "cycles": [],
+    "spof": [
+      "row-10",
+      "row-11",
+      "row-12",
+      "row-13",
+      "row-14",
+      "row-15",
+      "row-18",
+      "row-2",
+      "row-3",
+      "row-4",
+      "row-5",
+      "row-7"
+    ]
+  },
+  "page-2": {
+    "cycles": [],
+    "spof": [
+      "c4-api",
+      "c4-worker"
+    ]
+  },
+  "page-3": {
+    "cycles": [],
+    "spof": [
+      "ht-api-facade",
+      "ht-secret-hatchet",
+      "ht-worker"
+    ]
+  },
+  "page-4": {
+    "cycles": [],
+    "spof": [
+      "AuditFields",
+      "Invitation",
+      "StrictModel",
+      "User",
+      "Workspace",
+      "WorkspaceMember",
+      "WorkspaceRole"
+    ]
+  },
+  "page-5": {
+    "cycles": [],
+    "spof": [
+      "ErrorResponse",
+      "HTTPValidationError",
+      "ItemResponse",
+      "ItemStatus",
+      "ep-5",
+      "ep-7",
+      "ep-8",
+      "ep-9"
+    ]
+  },
+  "page-6": {
+    "cycles": [],
+    "spof": [
+      "sl01-entry-choice",
+      "sl01-reset-check",
+      "sl01-session-action"
+    ]
+  },
+  "page-0": {
+    "cycles": [],
+    "spof": []
+  }
+}

@@ -47,9 +47,25 @@ tasks:
       - uv run --directory apps/api python -m real_estate_agent.workflows.worker_main
 
   docs:check:
-    desc: Validate CASE-LLM model hygiene (Why/What descriptions, Mermaid fences, doc_ref, 0 SCC cycles, P0-P6)
+    desc: Validate CASE-LLM model hygiene (Why/What semantics, Mermaid fences, doc_ref, 0 SCC cycles, P0-P6)
     cmds:
-      - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../.. --strict-structure
+      - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../.. --strict-structure --min-desc-len 40
+
+  docs:test:
+    desc: Unit tests for the CASE-LLM docs gate (semantic Why/What rules)
+    dir: apps/api
+    cmds:
+      - uv run pytest ../../tools/tests -q
+
+  tools:sync:
+    desc: Copy the canonical CASE-LLM gate from the Unity platform template
+    cmds:
+      - uv run --project apps/api python tools/sync_case_docs.py
+
+  tools:sync:check:
+    desc: Fail when tools/check_case_docs.py drifts from the platform canon
+    cmds:
+      - uv run --project apps/api python tools/sync_case_docs.py --check
 
   status:
     desc: Generate docs/STATUS.md from delivery/slices.yaml and print summary
@@ -119,6 +135,7 @@ tasks:
       - task: test:api
       - task: test:web
       - task: docs:check
+      - task: docs:test
       - task: requirements:check
       - task: sensitive:check
       - task: status:check

@@ -88,11 +88,127 @@ def tarjan_scc_cycles(node_ids: list[str], edges: list[tuple[str, str]]) -> list
     return cycles
 
 
-def has_why_what(text: str) -> bool:
-    t = text.strip()
-    pl_ok = t.startswith("Dlaczego:") and " Co:" in t
-    en_ok = t.startswith("Why:") and " What:" in t
-    return pl_ok or en_ok
+WHY_LABELS = ("Dlaczego:", "Why:")
+WHAT_LABELS = ("Co:", "What:")
+
+
+def _normalize(text: str) -> str:
+    """Lowercase, strip punctuation/whitespace - used to detect label-only filler."""
+    return re.sub(r"[^0-9a-ząćęłńóśźż]", "", text.lower())
+
+
+def parse_why_what(text: str) -> tuple[str, str] | None:
+    """Split ``Dlaczego: <why> Co: <what>`` (or the English form) into its two parts."""
+    stripped = text.strip()
+    for why_label, what_label in (("Dlaczego:", "Co:"), ("Why:", "What:")):
+        if not stripped.startswith(why_label):
+            continue
+        marker = f" {what_label}"
+        idx = stripped.find(marker)
+        if idx == -1:
+            return None
+        why = stripped[len(why_label) : idx].strip()
+        what = stripped[idx + len(marker) :].strip()
+        return why, what
+    return None
+
+
+def table_rows(text: str) -> list[list[str]]:
+    """Return Markdown table rows as cell lists, skipping the ``|---|---|`` separator."""
+    rows: list[list[str]] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if cells and all(cell and set(cell) <= {"-", ":", " "} for cell in cells):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def descriptive_columns(header: list[str]) -> tuple[set[int], bool]:
+    """Return column indexes that carry prose, plus whether the header names Why/What."""
+    why_cols = {
+        index
+        for index, cell in enumerate(header)
+        if "dlaczego" in cell.lower() or cell.lower().startswith("why")
+    }
+    what_cols = {
+        index
+        for index, cell in enumerate(header)
+        if cell.lower().startswith("co ") or cell.lower() == "co" or cell.lower().startswith("what")
+    }
+    if why_cols and what_cols:
+        return why_cols | what_cols, True
+    # No explicit Why/What header: treat every column but the first (identifier) as prose.
+    return set(range(1, len(header))), False
+
+
+def validate_why_what_table(
+    text: str,
+    min_desc_len: int,
+    require_coverage: bool = False,
+    coverage_ratio: float = 1.0,
+    non_technical_nodes: int = 0,
+) -> list[str]:
+    """Validate the page Why/What table: a header, >=1 data row, no empty/thin cells."""
+    errors: list[str] = []
+    rows = table_rows(text)
+    if len(rows) < 2:
+        errors.append("Why/What table must contain at least one data row")
+        return errors
+
+    header = rows[0]
+    data_rows = rows[1:]
+    if not any(cell for cell in header):
+        errors.append("Why/What table header is empty")
+
+    prose_columns, has_why_what_header = descriptive_columns(header)
+    if not has_why_what_header:
+        errors.append("Why/What table header must name a 'Dlaczego' and a 'Co' column")
+
+    for index, cells in enumerate(data_rows, start=1):
+        if len(cells) < 2:
+            errors.append(f"Why/What row {index} has fewer than two columns")
+            continue
+        for column, cell in enumerate(cells):
+            position = column + 1
+            if not cell:
+                errors.append(f"Why/What row {index} column {position} is empty")
+            elif column in prose_columns and len(cell) < min_desc_len:
+                errors.append(
+                    f"Why/What row {index} column {position} is shorter than {min_desc_len} chars"
+                )
+
+    if require_coverage and non_technical_nodes:
+        needed = int(-(-non_technical_nodes * coverage_ratio // 1))
+        if len(data_rows) < needed:
+            errors.append(
+                f"Why/What table has {len(data_rows)} row(s) but page documents "
+                f"{non_technical_nodes} non-technical node(s) (required >= {needed})"
+            )
+
+    return errors
+
+
+def validate_node_description(text: str, label: str, min_desc_len: int) -> list[str]:
+    """Validate a node description: both parts present, long enough, not label-only filler."""
+    parsed = parse_why_what(text)
+    if parsed is None:
+        return ["must follow 'Dlaczego: ... Co: ...' (or 'Why: ... What: ...')"]
+
+    errors: list[str] = []
+    normalized_label = _normalize(label)
+    for part, name in zip(parsed, ("Dlaczego/Why", "Co/What"), strict=True):
+        if not part:
+            errors.append(f"{name} part is empty")
+            continue
+        if len(part) < min_desc_len:
+            errors.append(f"{name} part is shorter than {min_desc_len} chars")
+        if normalized_label and _normalize(part) == normalized_label:
+            errors.append(f"{name} part repeats the label only")
+    return errors
 
 
 def check_case_file(
@@ -100,6 +216,9 @@ def check_case_file(
     repo_root: Path,
     check_refs: bool = True,
     strict_structure: bool = False,
+    min_desc_len: int = 40,
+    require_coverage: bool = False,
+    coverage_ratio: float = 1.0,
 ) -> list[str]:
     errors: list[str] = []
     if not case_path.exists():
@@ -128,6 +247,9 @@ def check_case_file(
         edges = pg.get("edges", [])
 
         # 1. Page description checks
+        non_technical_nodes = sum(
+            1 for n in nodes if str(n.get("type", "")) not in {"note", "group"}
+        )
         if not pdesc.strip():
             errors.append(f"[{pid} {pname}] missing pages[].description")
         else:
@@ -136,13 +258,16 @@ def check_case_file(
                     f"[{pid} {pname}] pages[].description contains triple backticks "
                     "(breaks exported ## Diagram (Mermaid) fence)"
                 )
-            has_table = ("Dlaczego" in pdesc and "Co" in pdesc and "|---" in pdesc) or (
-                "Why" in pdesc and "What" in pdesc and "|---" in pdesc
-            )
-            if not has_table:
-                errors.append(
-                    f"[{pid} {pname}] pages[].description missing Why/What (Dlaczego/Co) Markdown table"
+            errors.extend(
+                f"[{pid} {pname}] {message}"
+                for message in validate_why_what_table(
+                    pdesc,
+                    min_desc_len=min_desc_len,
+                    require_coverage=require_coverage,
+                    coverage_ratio=coverage_ratio,
+                    non_technical_nodes=non_technical_nodes,
                 )
+            )
 
         # 2. Page guide note card check
         has_guide = any(
@@ -167,12 +292,13 @@ def check_case_file(
                 graph_node_ids.append(nid)
 
             ndesc = str(attrs.get("description", ""))
+            nlabel = str(n.get("label", ""))
             if not ndesc.strip():
                 errors.append(f"[{pid}] node '{nid}' has empty attributes.description")
-            elif not has_why_what(ndesc):
-                errors.append(
-                    f"[{pid}] node '{nid}' attributes.description must follow "
-                    "'Dlaczego: ... Co: ...' (or 'Why: ... What: ...')"
+            else:
+                errors.extend(
+                    f"[{pid}] node '{nid}' attributes.description {message}"
+                    for message in validate_node_description(ndesc, nlabel, min_desc_len)
                 )
 
             if check_refs and attrs.get("doc_ref"):
@@ -360,8 +486,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate CASE-LLM *.case.json documentation gate.")
     parser.add_argument(
         "case_file",
-        nargs="?",
-        default="docs/real-estate-agent/arch/real-estate-agent.case.json",
         help="Path to .case.json file (relative to repo root or absolute).",
     )
     parser.add_argument(
@@ -384,6 +508,23 @@ def main() -> int:
         action="store_true",
         help="Skip syntax-rigor validation of fenced ```mermaid blocks in Markdown files.",
     )
+    parser.add_argument(
+        "--min-desc-len",
+        type=int,
+        default=40,
+        help="Minimum length of a Dlaczego/Co (Why/What) part, in characters.",
+    )
+    parser.add_argument(
+        "--require-coverage",
+        action="store_true",
+        help="Fail when a page Why/What table has fewer rows than its non-technical nodes.",
+    )
+    parser.add_argument(
+        "--coverage-ratio",
+        type=float,
+        default=1.0,
+        help="Rows-per-node threshold used with --require-coverage (default 1.0).",
+    )
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
@@ -396,6 +537,9 @@ def main() -> int:
         repo_root,
         check_refs=not args.skip_doc_refs,
         strict_structure=args.strict_structure,
+        min_desc_len=args.min_desc_len,
+        require_coverage=args.require_coverage,
+        coverage_ratio=args.coverage_ratio,
     )
     mermaid_blocks = 0
     if not args.skip_mermaid_docs:
@@ -411,10 +555,14 @@ def main() -> int:
     data = json.loads(case_path.read_text(encoding="utf-8"))
     pages = data.get("pages", [])
     total_nodes = sum(len(p.get("nodes", [])) for p in pages)
+    total_rows = sum(
+        max(len(table_rows(str(p.get("description", "")))) - 1, 0) for p in pages
+    )
     print(
         f"CASE-LLM docs:check PASS: {case_path.name} "
         f"({len(pages)} pages, {total_nodes} nodes, activePageId={data.get('activePageId')}, "
-        f"0 cycles, 0 broken doc_refs, 100% Why/What, {mermaid_blocks} Mermaid MD blocks OK)"
+        f"0 cycles, 0 broken doc_refs, Why/What {total_rows} row(s) >= {args.min_desc_len} chars, "
+        f"{mermaid_blocks} Mermaid MD blocks OK)"
     )
     return 0
 

@@ -160,6 +160,10 @@ class CRUDRouter(APIRouter, Generic[CreateT, UpdateT, PatchT, ResponseT]):
                     if decimal_bounds is not None
                     else {}
                 )
+                if param_type is str:
+                    # NUL bytes are rejected by PostgreSQL text columns; fail fast with 422
+                    # instead of letting asyncpg raise DataError (HTTP 500).
+                    constraints["pattern"] = r"^[^\x00]*$"
                 fields[param_name] = (
                     param_type | None,
                     Field(default=None, description=desc, **constraints),
