@@ -1,12 +1,12 @@
 platform: unity
-updated: "2026-12-10"
+updated: "2026-12-11"
 components:
   unity_platform:
-    tag: "v0.2.4"
+    tag: "v0.2.11"
   case_llm:
     version: "0.2.0"
     mcp_bundle: "unity-platform/CASE_LLM/dist/case-llm-mcp.mjs"
-    mcp_bundle_sha256: "190504aba13f7549a7ab0d6e1141e06efb948d32e847367a740dd2245f4bae95"
+    mcp_bundle_sha256: "d1007a9481a5b099e494244df77ecc6385234c703be86b77895f87aaef9985ed"
     spa_bundle_sha256: "0295171b19bb5e2ba6c27260009bd5ca8ad62403f95dfed60a796295ec9738d6"
   openpencil:
     image: "ghcr.io/zseven-w/openpencil-web:v0.8.6"

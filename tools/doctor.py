@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -28,6 +29,43 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str] | None:
         return subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
+
+
+def mcp_bundle_check(lock_path: Path, platform_dir: Path) -> tuple[bool, str]:
+    """Compare ``dist/case-llm-mcp.mjs`` with ``platform.lock`` (U-16).
+
+    Returns ``(ok, detail)``; the detail names both hashes so a stale lock or an unbuilt
+    bundle is immediately actionable.
+    """
+    if not lock_path.exists():
+        return False, f"missing {lock_path}"
+    try:
+        import yaml
+
+        lock = yaml.safe_load(lock_path.read_text(encoding="utf-8")) or {}
+    except Exception as error:  # noqa: BLE001 - a corrupt lock must not crash preflight
+        return False, f"unreadable lock: {error}"
+
+    case_llm = (lock.get("components") or {}).get("case_llm") or {}
+    bundle_rel = str(case_llm.get("mcp_bundle") or "").strip()
+    expected = str(case_llm.get("mcp_bundle_sha256") or "").strip().lower()
+    if not bundle_rel or not expected:
+        return False, "platform.lock lacks components.case_llm.mcp_bundle(_sha256)"
+
+    candidates = [
+        platform_dir / bundle_rel,
+        platform_dir.parent / bundle_rel,
+    ]
+    if bundle_rel.startswith("unity-platform/"):
+        candidates.append(platform_dir / bundle_rel.split("/", 1)[1])
+    bundle = next((path for path in candidates if path.exists()), None)
+    if bundle is None:
+        return False, f"bundle not found: {bundle_rel}"
+
+    actual = hashlib.sha256(bundle.read_bytes()).hexdigest()
+    if actual == expected:
+        return True, "match"
+    return False, f"expected {expected[:12]}, got {actual[:12]}"
 
 
 def main() -> int:
@@ -67,6 +105,9 @@ def main() -> int:
 
     lock = ROOT / "platform.lock"
     add("platform.lock", lock.exists(), str(lock))
+
+    bundle_ok, bundle_detail = mcp_bundle_check(lock, PLATFORM_DIR)
+    add("MCP bundle SHA-256", bundle_ok, bundle_detail)
 
     compose = PLATFORM_DIR / "hatchet-bundle" / "compose.yaml"
     if compose.exists():
