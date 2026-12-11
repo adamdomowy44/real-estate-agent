@@ -95,21 +95,6 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/project_status.py --check
 
-  screens:check:
-    desc: Validate OpenPencil/screen-map.json routes, operationIds and the seven UX states (U-11)
-    cmds:
-      - uv run --project apps/api python tools/check_screen_map.py
-
-  tokens:check:
-    desc: Fail when apps/web/src/lib/theme/tokens.css drifts from design-tokens.json
-    cmds:
-      - uv run --project apps/api python tools/generate_tokens.py --check
-
-  tokens:sync:
-    desc: Regenerate tokens.css from OpenPencil/templates/design-tokens.json
-    cmds:
-      - uv run --project apps/api python tools/generate_tokens.py --write
-
   trace:check:
     desc: Verify every active slice test id has a pytest uc/nfr marker (U-06b)
     cmds:
@@ -129,6 +114,16 @@ tasks:
     desc: Regenerate tokens.css from OpenPencil/templates/design-tokens.json
     cmds:
       - uv run --project apps/api python tools/generate_tokens.py --write
+
+  eval:llm:
+    desc: Offline golden-set evaluation of structured LLM output (schema + exact match)
+    cmds:
+      - uv run --project apps/api python tools/eval_llm.py --check
+
+  eval:llm:live:
+    desc: Live golden-set evaluation against the configured provider (nightly, needs keys)
+    cmds:
+      - uv run --project apps/api python tools/eval_llm.py --live --report
 
   trace:check:slice:
     desc: Traceability gate scoped to one slice (SLICE=SL-01a)
@@ -190,6 +185,7 @@ tasks:
       - task: status:project:check
       - task: screens:check
       - task: tokens:check
+      - task: eval:llm
       - task: trace:check
       - task: security:check
 

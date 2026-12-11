@@ -9,6 +9,8 @@ from fastapi import Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, create_model
 
+from real_estate_agent.core.trace import current_trace_id
+
 EventType = Literal["created", "updated", "deleted", "heartbeat"]
 
 
@@ -58,6 +60,11 @@ def format_sse_frame(
     return "\n".join(lines) + "\n\n"
 
 
+def _trace_id_str() -> str | None:
+    trace_id = current_trace_id()
+    return str(trace_id) if trace_id else None
+
+
 def make_heartbeat_event(resource: str) -> dict[str, Any]:
     """Build a standard typed heartbeat envelope."""
     return {
@@ -67,6 +74,7 @@ def make_heartbeat_event(resource: str) -> dict[str, Any]:
         "timestamp": datetime.now(UTC).isoformat(),
         "data": None,
         "deleted_id": None,
+        "trace_id": _trace_id_str(),
     }
 
 

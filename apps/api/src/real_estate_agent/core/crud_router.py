@@ -26,6 +26,7 @@ from real_estate_agent.core.repository import (
     SortOrder,
     UniqueConstraintError,
 )
+from real_estate_agent.core.trace import current_trace_id
 
 CreateT = TypeVar("CreateT", bound=BaseModel)
 UpdateT = TypeVar("UpdateT", bound=BaseModel)
@@ -48,6 +49,11 @@ def _unwrap_optional(annotation: Any) -> Any:
         if len(args) == 1:
             return args[0]
     return annotation
+
+
+def _trace_id_str() -> str | None:
+    trace_id = current_trace_id()
+    return str(trace_id) if trace_id else None
 
 
 def _is_scalar(annotation: Any) -> bool:
@@ -235,6 +241,7 @@ class CRUDRouter(APIRouter, Generic[CreateT, UpdateT, PatchT, ResponseT]):
             "timestamp": datetime.now(UTC).isoformat(),
             "data": data,
             "deleted_id": str(deleted_id) if deleted_id is not None else None,
+            "trace_id": _trace_id_str(),
         }
 
     def _register_routes(self) -> None:

@@ -1,0 +1,33 @@
+name: LLM golden-set eval (nightly)
+
+# Live evaluation needs provider keys, so it runs on a schedule instead of every PR.
+# PRs still exercise the offline replay via `Gate 6d` (tools/eval_llm.py --check).
+
+on:
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-eval:
+    name: live exact-match >= 0.95
+    runs-on: ubuntu-latest
+    if: ${{ vars.LLM_EVAL_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,workflows,dev]"
+      - name: Live golden-set evaluation
+        working-directory: apps/api
+        env:
+          LLM_MAIN_MODEL: ${{ secrets.LLM_MAIN_MODEL }}
+          LLM_MAIN_API_KEY: ${{ secrets.LLM_MAIN_API_KEY }}
+          LLM_FB1_MODEL: ${{ secrets.LLM_FB1_MODEL }}
+          LLM_FB1_API_KEY: ${{ secrets.LLM_FB1_API_KEY }}
+          LLM_BUDGET_USD_PER_WORKSPACE: "1.00"
+        run: uv run python ../../tools/eval_llm.py --live --report --threshold 0.95

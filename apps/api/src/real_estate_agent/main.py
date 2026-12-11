@@ -18,6 +18,11 @@ from real_estate_agent.core.proto_middleware import (
     PROTO_EXPOSE_HEADERS,
     ScenarioMiddleware,
 )
+from real_estate_agent.core.trace import (
+    TRACE_HEADER,
+    TraceIdMiddleware,
+    configure_logging,
+)
 from real_estate_agent.schemas.items import ItemCreate, ItemPatch, ItemResponse
 
 
@@ -104,6 +109,11 @@ def create_app() -> FastAPI:
         generate_unique_id_function=custom_generate_unique_id,
     )
 
+    configure_logging()
+
+    # Outermost middleware: every response (including simulated 5xx) carries X-Trace-Id.
+    app.add_middleware(TraceIdMiddleware)
+
     # Register ScenarioMiddleware BEFORE CORSMiddleware (LIFO) so simulated errors carry CORS headers
     if settings.app_env == "prototype":
         app.add_middleware(ScenarioMiddleware, enabled=True)
@@ -113,7 +123,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_methods=["*"],
         allow_headers=["*", *PROTO_ALLOW_HEADERS],
-        expose_headers=list(PROTO_EXPOSE_HEADERS),
+        expose_headers=[*PROTO_EXPOSE_HEADERS, TRACE_HEADER],
     )
 
     @app.get("/health", tags=["System"], summary="Health probe")
