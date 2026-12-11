@@ -21,12 +21,15 @@ class ItemCreate(StrictModel):
     title: str = Field(
         min_length=2,
         max_length=120,
+        # PostgreSQL text columns reject NUL bytes; fail with 422 instead of a 500.
+        pattern=r"^[^\x00]+$",
         description="Public display title",
         examples=["Tabler Starter Kit"],
     )
     summary: str | None = Field(
         default=None,
         max_length=500,
+        pattern=r"^[^\x00]*$",
         description="Optional short description shown in cards and tables",
         examples=["Contract-first public web app scaffold"],
     )
@@ -49,8 +52,8 @@ class ItemCreate(StrictModel):
 
 class ItemPatch(StrictModel):
     slug: str | None = Field(default=None, pattern=r"^[a-z0-9-]{3,40}$")
-    title: str | None = Field(default=None, min_length=2, max_length=120)
-    summary: str | None = Field(default=None, max_length=500)
+    title: str | None = Field(default=None, min_length=2, max_length=120, pattern=r"^[^\x00]+$")
+    summary: str | None = Field(default=None, max_length=500, pattern=r"^[^\x00]*$")
     price: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
     status: ItemStatus | None = None
     featured: bool | None = None

@@ -157,9 +157,9 @@ tasks:
       - npm --prefix apps/web audit --omit=dev --audit-level=high
 
   contract:diff:
-    desc: Detect breaking OpenAPI changes vs origin/main
+    desc: Detect breaking OpenAPI changes vs the base branch (BASE_REF, default origin/master)
     cmds:
-      - uv run --project apps/api python tools/openapi_diff.py --base-ref origin/main
+      - uv run --project apps/api python tools/openapi_diff.py --base-ref {{.BASE_REF | default "origin/master"}}
 
   doctor:
     desc: Preflight check of the Unity DEV workbench (tools, ports, hatchet-net, token)

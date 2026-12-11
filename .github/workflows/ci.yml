@@ -118,9 +118,48 @@ jobs:
         run: uv run --project apps/api python tools/eval_llm.py --check
       - name: Gate 7 — Sensitive fields must not leak into OpenAPI
         run: uv run --project apps/api python tools/check_sensitive_fields.py
-      - name: Gate 8 — Breaking OpenAPI changes vs origin/main
-        run: uv run --project apps/api python tools/openapi_diff.py --base-ref origin/main
+      - name: Gate 8 — Breaking OpenAPI changes vs base branch
+        env:
+          BASE_BRANCH: ${{ github.base_ref || 'master' }}
+        run: |
+          git fetch --depth=1 origin "refs/heads/${BASE_BRANCH}:refs/remotes/origin/${BASE_BRANCH}"
+          uv run --project apps/api python tools/openapi_diff.py --base-ref "origin/${BASE_BRANCH}"
       - name: Gate 9 — Dependency vulnerability audit (pip-audit + npm audit)
         run: |
           uv run --directory apps/api --with pip-audit pip-audit --skip-editable
           npm --prefix apps/web audit --omit=dev --audit-level=high
+
+  contract-pr:
+    name: Contract diff + model blast radius
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v4
+      - name: Fetch base branch
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: git fetch --depth=1 origin "refs/heads/${BASE_BRANCH}:refs/remotes/origin/${BASE_BRANCH}"
+      - name: Diff and blast radius (fail-closed)
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: |
+          uv run --project apps/api python tools/openapi_diff.py \
+            --base-ref "origin/${BASE_BRANCH}" --format json --comment-file blast.md > blast.json
+      - name: Comment on the pull request (same repo only)
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment "${{ github.event.number }}" --body-file blast.md
+      - name: Upload blast report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blast-report
+          path: blast.json
+          retention-days: 7

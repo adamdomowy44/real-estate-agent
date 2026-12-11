@@ -71,6 +71,7 @@
             "anyOf": [
               {
                 "maxLength": 500,
+                "pattern": "^[^\\x00]*$",
                 "type": "string"
               },
               {
@@ -90,6 +91,7 @@
             ],
             "maxLength": 120,
             "minLength": 2,
+            "pattern": "^[^\\x00]+$",
             "title": "Title",
             "type": "string"
           }
@@ -221,6 +223,7 @@
             "anyOf": [
               {
                 "maxLength": 500,
+                "pattern": "^[^\\x00]*$",
                 "type": "string"
               },
               {
@@ -234,6 +237,7 @@
               {
                 "maxLength": 120,
                 "minLength": 2,
+                "pattern": "^[^\\x00]+$",
                 "type": "string"
               },
               {
@@ -291,6 +295,7 @@
             "anyOf": [
               {
                 "maxLength": 500,
+                "pattern": "^[^\\x00]*$",
                 "type": "string"
               },
               {
@@ -310,6 +315,7 @@
             ],
             "maxLength": 120,
             "minLength": 2,
+            "pattern": "^[^\\x00]+$",
             "title": "Title",
             "type": "string"
           },
