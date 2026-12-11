@@ -1,5 +1,6 @@
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,6 +41,14 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @field_validator("llm_budget_usd_per_workspace", mode="before")
+    @classmethod
+    def _empty_budget_to_none(cls, value: object) -> object:
+        """Treat an empty `.env` entry (`LLM_BUDGET_USD_PER_WORKSPACE=`) as unset."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 settings = Settings()
