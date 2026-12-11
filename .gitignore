@@ -27,3 +27,8 @@ apps/web/dist/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Playwright artefacts / E2E prototype DB
+apps/web/playwright-report/
+apps/web/test-results/
+apps/api/e2e_db.json

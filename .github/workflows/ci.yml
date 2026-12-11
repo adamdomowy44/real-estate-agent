@@ -7,6 +7,37 @@ on:
     branches: [main]
 
 jobs:
+  web-e2e:
+    name: Web E2E — 7 UX states, axe, touch targets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install prototype API (Playwright webServer)
+        working-directory: apps/api
+        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,dev]"
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+      - name: Install Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright suite
+        working-directory: apps/web
+        # Visual baselines are platform-specific (committed for win32); regenerate per-OS
+        # with `npm run test:e2e:update` before enabling them on Linux runners.
+        run: npx playwright test --grep-invert "visual regression"
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
   api-and-contract:
     runs-on: ubuntu-latest
     services:

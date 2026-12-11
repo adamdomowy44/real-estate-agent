@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
   import { onMount, tick } from 'svelte';
+  import { protoState } from '$lib/api/proto.svelte';
   import { parseFastApiError } from '$lib/api/errors';
   import {
     itemsApi,
@@ -55,7 +56,9 @@
   let formBannerError = $state<string | null>(null);
 
   const itemsQuery = createQuery(() => ({
-    queryKey: ['items', searchInput, statusFilter, sortField, sortOrder, pageIndex, pageSize],
+    // protoState.scenario is part of the key so the UX Scenario Bar refetches the list
+    // immediately (otherwise a prototype state change would need a manual refresh).
+    queryKey: ['items', protoState.scenario, searchInput, statusFilter, sortField, sortOrder, pageIndex, pageSize],
     queryFn: () =>
       itemsApi.list({
         title_like: searchInput,

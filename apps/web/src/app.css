@@ -19,3 +19,58 @@
 .pwa-safe-bottom {
   padding-bottom: calc(1rem + var(--app-safe-bottom)) !important;
 }
+
+/* --- WCAG AA contrast fixes (axe: color-contrast, serious) -------------------------------
+   Tabler's `-lt` badge variants and `.status-*` labels use light text on light surfaces
+   (ratio < 4.5:1). Darken the foreground only; backgrounds and layout stay untouched. */
+/* Every light badge variant is a 10% tint, so a near-black foreground is always >= 4.5:1. */
+.badge[class*="-lt"] {
+  color: #1f2937 !important;
+}
+
+.status.status-green {
+  color: #146c43 !important;
+}
+
+.status.status-red {
+  color: #8a1c14 !important;
+}
+
+.status.status-yellow {
+  color: #6b4e00 !important;
+}
+
+/* Alert variants suffer from the same tinted-background contrast issue. */
+.alert-danger {
+  color: #7a1710 !important;
+}
+
+.alert-warning {
+  color: #5c4300 !important;
+}
+
+.alert-success {
+  color: #12603a !important;
+}
+
+/* --- Touch targets: 48x48 on phones (Szablon A touchTargetPt = 48) ---------------------- */
+@media (max-width: 767.98px) {
+  .btn,
+  .btn-sm,
+  .form-control,
+  .form-select,
+  .navbar-brand,
+  .nav-link {
+    min-height: 48px;
+  }
+
+  .btn,
+  .btn-sm {
+    min-width: 48px;
+  }
+
+  .page-actions .btn {
+    padding-block: 0.5rem;
+  }
+}
+

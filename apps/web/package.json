@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "sync:api": "openapi-ts"
+    "sync:api": "openapi-ts",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test --update-snapshots"
   },
   "dependencies": {
     "@hey-api/client-fetch": "^0.8.0",
@@ -17,10 +19,13 @@
     "@tanstack/svelte-query": "^6.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@hey-api/openapi-ts": "^0.66.0",
+    "@playwright/test": "^1.66.0",
     "@sveltejs/adapter-auto": "^4.0.0",
     "@sveltejs/kit": "^2.17.0",
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@types/node": "^26.6.12",
     "sass": "^1.85.0",
     "svelte": "^5.25.0",
     "svelte-check": "^4.1.4",

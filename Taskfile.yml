@@ -34,6 +34,18 @@ tasks:
     cmds:
       - uv run alembic upgrade head
 
+  test:web:e2e:
+    desc: Playwright E2E — 7 UX states, axe a11y, 48x48 touch targets, visual regression
+    dir: apps/web
+    cmds:
+      - npx playwright test
+
+  test:web:e2e:update:
+    desc: Refresh Playwright visual baselines (first run / intentional UI change)
+    dir: apps/web
+    cmds:
+      - npx playwright test --update-snapshots
+
   test:web:
     desc: Type-check and SSR-build SvelteKit PWA
     dir: apps/web
