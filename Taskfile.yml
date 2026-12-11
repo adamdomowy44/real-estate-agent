@@ -187,6 +187,7 @@ tasks:
       - task: contract:check
       - task: test:api
       - task: test:web
+      - task: test:web:e2e
       - task: docs:check
       - task: docs:test
       - task: docs:links
