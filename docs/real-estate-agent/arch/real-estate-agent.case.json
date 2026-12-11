@@ -399,10 +399,11 @@
             "persona": "P2",
             "workspace_scope": "platform",
             "ui_app": "admin",
-            "implementation_status": "not_started",
-            "last_change": "SL-01:draft",
+            "implementation_status": "in_progress",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01",
-            "slice_id": "SL-01, SL-07"
+            "slice_id": "SL-01, SL-07",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -430,10 +431,11 @@
             "persona": "P1",
             "workspace_scope": "personal",
             "ui_app": "mobile",
-            "implementation_status": "not_started",
-            "last_change": "SL-01:draft",
+            "implementation_status": "in_progress",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01",
-            "slice_id": "SL-01, SL-02, SL-03, SL-04, SL-05, SL-06"
+            "slice_id": "SL-01, SL-02, SL-03, SL-04, SL-05, SL-06",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -552,10 +554,11 @@
             "actor_type": "system",
             "code": "SYS-01",
             "ui_app": "system",
-            "implementation_status": "n/a",
-            "last_change": "day-0:baseline",
+            "implementation_status": "not_started",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-05",
-            "slice_id": "SL-03, SL-05, SL-07"
+            "slice_id": "SL-03, SL-05, SL-07",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -581,10 +584,11 @@
             "actor_type": "system",
             "code": "SYS-02",
             "ui_app": "system",
-            "implementation_status": "n/a",
-            "last_change": "SL-01:draft",
+            "implementation_status": "in_progress",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01",
-            "slice_id": "SL-01, SL-05, SL-06"
+            "slice_id": "SL-01, SL-05, SL-06",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -610,10 +614,11 @@
             "actor_type": "system",
             "code": "SYS-03",
             "ui_app": "system",
-            "implementation_status": "n/a",
-            "last_change": "day-0:baseline",
+            "implementation_status": "not_started",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-06",
-            "slice_id": "SL-06"
+            "slice_id": "SL-06",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -697,10 +702,10 @@
             "ui_app": "both",
             "implementation_status": "in_progress",
             "slice_id": "SL-01, SL-05",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01",
             "nfr_flags": "invite_only, rls, pii_gdpr, httponly_jwt, pwa_standalone, vapid",
-            "slice_progress": "SL-01:h1_pending, SL-05:todo",
+            "slice_progress": "h1=pending h2=not_started h3=not_started",
             "test_ids": "N5, N7, N9"
           }
         },
@@ -733,11 +738,11 @@
             "ui_tasks": "T4.1, T4.2, T4.3",
             "ui_app": "mobile",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-02",
             "nfr_flags": "0_rpm, teryt_pg_trgm, city_quota, rls",
-            "slice_progress": "SL-02:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, N8, BR-03, BR-04"
           }
         },
@@ -770,11 +775,11 @@
             "ui_tasks": "T2.3",
             "ui_app": "mobile",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-06",
             "slice_id": "SL-06",
             "nfr_flags": "0_rpm, readonly_strict, rls",
-            "slice_progress": "SL-06:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, BR-05"
           }
         },
@@ -807,11 +812,11 @@
             "ui_tasks": "T4.4, T4.5",
             "ui_app": "mobile",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-03, SL-05",
             "nfr_flags": "rpm_20_cap, redis_coalescing, sse_last_event_id, quiet_r8",
-            "slice_progress": "SL-03:todo, SL-05:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, N7, N8, N9"
           }
         },
@@ -844,11 +849,11 @@
             "ui_tasks": "T2.1, T2.2, T2.4, T2.5, T3.1, T3.2",
             "ui_app": "mobile",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-03, SL-04",
             "nfr_flags": "0_rpm, slo_200ms, rls, touch_48px, wcag_aa",
-            "slice_progress": "SL-03:todo, SL-04:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, BR-08, BR-12"
           }
         },
@@ -881,11 +886,11 @@
             "ui_tasks": "T2.6, T5.3, T5.4",
             "ui_app": "mobile",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-06",
             "nfr_flags": "0_rpm, double_opt_in, smtp_uuid_only, rls",
-            "slice_progress": "SL-06:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, N9, BR-09"
           }
         },
@@ -918,11 +923,11 @@
             "ui_tasks": "T5.5",
             "ui_app": "mobile",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-06",
             "nfr_flags": "0_rpm, rls, zip_snapshot, destructive_confirm",
-            "slice_progress": "SL-06:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N6, BR-10"
           }
         },
@@ -955,11 +960,11 @@
             "ui_tasks": "T5b.1, T5b.2, T5b.3, T5b.4",
             "ui_app": "admin",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-07",
             "nfr_flags": "admin_only, privacy_no_notes, append_only_audit, pii_gdpr",
-            "slice_progress": "SL-07:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N7, N8, BR-11"
           }
         },
@@ -1061,10 +1066,10 @@
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "in_progress",
             "slice_id": "SL-01, SL-05",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01",
             "nfr_flags": "invite_only, rls, pii_gdpr, httponly_jwt, pwa_standalone, vapid",
-            "slice_progress": "SL-01:h1_pending, SL-05:todo",
+            "slice_progress": "h1=pending h2=not_started h3=not_started",
             "test_ids": "N5, N7, N9"
           }
         },
@@ -1099,11 +1104,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-02",
             "nfr_flags": "0_rpm, teryt_pg_trgm, city_quota, rls",
-            "slice_progress": "SL-02:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, N8, BR-03, BR-04"
           }
         },
@@ -1138,11 +1143,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-06",
             "nfr_flags": "0_rpm, readonly_strict, rls",
-            "slice_progress": "SL-06:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, BR-05"
           }
         },
@@ -1177,11 +1182,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-03, SL-05",
             "nfr_flags": "rpm_20_cap, redis_coalescing, sse_last_event_id, quiet_r8",
-            "slice_progress": "SL-03:todo, SL-05:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, N7, N8, N9"
           }
         },
@@ -1216,11 +1221,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-03",
             "nfr_flags": "0_rpm, slo_200ms, rls, touch_48px, wcag_aa",
-            "slice_progress": "SL-03:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, BR-08, BR-12"
           }
         },
@@ -1255,11 +1260,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-04",
             "nfr_flags": "0_rpm, slo_200ms, rls, touch_48px, wcag_aa",
-            "slice_progress": "SL-04:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, BR-08, BR-12"
           }
         },
@@ -1294,11 +1299,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-06",
             "nfr_flags": "0_rpm, double_opt_in, smtp_uuid_only, rls",
-            "slice_progress": "SL-06:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N5, N9, BR-09"
           }
         },
@@ -1333,11 +1338,11 @@
             "ui_app": "mobile",
             "ui_template": "template-a-bottom-tab",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-06",
             "nfr_flags": "0_rpm, rls, zip_snapshot, destructive_confirm",
-            "slice_progress": "SL-06:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N6, BR-10"
           }
         },
@@ -1372,11 +1377,11 @@
             "ui_app": "admin",
             "ui_template": "admin-shell",
             "implementation_status": "not_started",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
             "slice_id": "SL-07",
             "nfr_flags": "admin_only, privacy_no_notes, append_only_audit, pii_gdpr",
-            "slice_progress": "SL-07:todo",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started",
             "test_ids": "N7, N8, BR-11"
           }
         },
@@ -1519,10 +1524,11 @@
             "code": "SYS-04",
             "description": "Dlaczego: Zapewnia spójne nazewnictwo miast, dzielnic i ulic w całej Polsce (kluczowe dla dopasowywania ofert z 7 portali) i pilnuje limitu aktywnych miast w planie. Co: Usługa słowników TERYT ULIC oparta na PostgreSQL pg_trgm udostępniająca podpowiedzi prefiksowe (GET /geo/suggest, GET /geo/cities/{id}/districts).",
             "ui_app": "system",
-            "implementation_status": "n/a",
-            "last_change": "day-0:baseline",
+            "implementation_status": "not_started",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0",
-            "slice_id": "SL-02"
+            "slice_id": "SL-02",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         }
       ],
@@ -2191,8 +2197,9 @@
             "description": "Dlaczego: Udostępnia użytkownikom końcowym i operatorowi szybki, instalowalny interfejs mobilny bez prowizji sklepów i bez ryzyka rozjazdu typów z backendem. Co: Aplikacja PWA SvelteKit 2 + Svelte 5 + Tabler 1.7.5 (4 zakładki Szablon A + /admin) korzystająca z wygenerowanego SDK @hey-api/openapi-ts i strumieni SSE ResourceStream.",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:draft",
-            "releases": "day-0, SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "day-0, SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -2216,8 +2223,9 @@
             "description": "Dlaczego: Centralizuje egzekwowanie bezpieczeństwa (invite-only, RBAC, RLS) i kontraktu OpenAPI 3.1, oddzielając szybkie żądania synchroniczne od ciężkiej pracy w tle. Co: Fasada FastAPI + Pydantic v2 + CRUDRouter (domain_api_facade) obsługująca /auth/*, WorkspaceGuard, RLS workspace_id, wyzwalanie Hatchet gRPC (hatchet-net) oraz synchronicznego Asystenta Read-Only (0 RPM).",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:draft",
-            "releases": "day-0, SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "day-0, SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -2241,8 +2249,9 @@
             "description": "Dlaczego: Stanowi transakcyjne źródło prawdy domeny z gwarancją twardej izolacji między przestrzeniami (RLS) i szybkiego podpowiadania adresów TERYT bez degradacji przez kolejki workflowów. Co: Dedykowany PostgreSQL 16 (baza real_estate_agent) z indeksem pg_trgm, politykami RLS workspace_id i migracjami Alembic, fizycznie odseparowany od hatchet-postgres.",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:draft",
-            "releases": "day-0, SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "day-0, SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -2385,11 +2394,13 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Zapewnia trwałe planowanie cron, globalny limit <=15 RPM, coalescing duplikatów i sprawiedliwe kolejkowanie tysięcy tenantów bez pisania własnego brokera zadań. Co: Silnik Hatchet (Go, hatchet-lite) w platformie hatchet-bundle z prywatnym UI/REST :8888 (hatchet-tailscale, tylko ROL-01) i gRPC :7077 w sieci hatchet-net.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "layer": "orchestration",
             "releases": "day-0, SL-03, SL-05, SL-07",
             "slice_id": "SL-03, SL-05, SL-07",
-            "stack": "Hatchet Engine Go (hatchet-lite) + Tailscale sidecar"
+            "stack": "Hatchet Engine Go (hatchet-lite) + Tailscale sidecar",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2409,11 +2420,13 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Zapobiega wpływowi intensywnych zapytań kolejkowych SKIP LOCKED na wydajność i polityki RLS bazy domenowej real_estate_agent. Co: Dedykowana instancja PostgreSQL 16 (strefa UTC) w pakiecie hatchet-bundle przechowująca wyłącznie stan zadań i kolejek Hatchet.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "layer": "data",
             "releases": "day-0, SL-03, SL-05, SL-07",
             "slice_id": "SL-03, SL-05, SL-07",
-            "stack": "PostgreSQL 16 (hatchet-postgres)"
+            "stack": "PostgreSQL 16 (hatchet-postgres)",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2442,11 +2455,13 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Pozwala wykonywać czasochłonne skany, weryfikację LLM i wysyłkę powiadomień poza procesem HTTP oraz skalować moc obliczeniową poziomo (1..N replik). Co: Pula workerów Python (re-python-pool, wspólny obraz Containerfile.api) realizująca 4 workflowy Hatchet i współdzieląca repozytorium PostgreSQL oraz Redis SSE z API.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "layer": "worker",
             "releases": "day-0, SL-03, SL-05, SL-06, SL-07",
             "slice_id": "SL-03, SL-05, SL-06, SL-07",
-            "stack": "Python 3.12 + hatchet-sdk + Instructor + LiteLLM Router"
+            "stack": "Python 3.12 + hatchet-sdk + Instructor + LiteLLM Router",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         }
       ],
@@ -2644,10 +2659,12 @@
           "attributes": {
             "artifact": "C:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/compose.yaml",
             "description": "Dlaczego: Zapewnia trwałą kolejkę zadań, deklaratywne harmonogramy cron, globalny limit RPM i panel diagnostyczny dla operatora bez ręcznej implementacji brokera. Co: Silnik Hatchet (Go, hatchet-lite) w platformie hatchet-bundle udostępniający prywatny UI/REST :8888 (hatchet-tailscale, ROL-01) oraz gRPC :7077 w sieci hatchet-net z bazą hatchet-postgres.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-05",
             "slice_id": "SL-03, SL-05, SL-07",
-            "uid": "engine:hatchet-lite"
+            "uid": "engine:hatchet-lite",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2668,10 +2685,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/workflows/worker_main.py",
             "description": "Dlaczego: Pozwala niezależnie skalować przetwarzanie w tle (1..N replik ARM64) i centralnie rejestrować globalny limit portal-global-rpm (15/min) bez obciążania procesu API. Co: Pula workerów Python (re-python-pool ze wspólnego obrazu Containerfile.api) odbierająca zadania po gRPC hatchet:7077 w sieci hatchet-net.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-05",
             "slice_id": "SL-03, SL-05, SL-07",
-            "uid": "worker:re-python-pool"
+            "uid": "worker:re-python-pool",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2692,10 +2711,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/workflows/ingest_workflow.py",
             "description": "Dlaczego: Zapewnia automatyczne, cykliczne odświeżanie aktywnych miast bez ręcznej ingerencji użytkownika przy twardym poszanowaniu okna ciszy R8 (0 RPM). Co: Workflow cron Hatchet (on_crons) sprawdzający okno R8, pobierający należne pary (city_slug, property_type) wg priorytetu Hot/Warm/Cold i wyzwalający city-ingest przez aio_run_no_wait.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03",
             "slice_id": "SL-03",
-            "uid": "workflow:global-ingest-scheduler"
+            "uid": "workflow:global-ingest-scheduler",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2739,10 +2760,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/workflows/ingest_workflow.py",
             "description": "Dlaczego: Chroni przed blokadą portali (<=15 RPM), scala równoczesne skany tego samego miasta przez wielu tenantów w 1 pobranie i zwraca żeton przy awarii 0/7 portali (BR-06). Co: Główny DAG pobierania (scan:city:requested, RateLimit 15/min, CANCEL_NEWEST) realizujący tryby full_scan/preview/pre_sweep (BR-07), normalizację TERYT, Inverted Filter Matcher i publikację Redis SSE.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-05",
             "slice_id": "SL-03, SL-05",
-            "uid": "workflow:city-ingest"
+            "uid": "workflow:city-ingest",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2763,10 +2786,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/workflows/health_workflow.py",
             "description": "Dlaczego: Wykrywa niedostępność lub blokady poszczególnych portali zanim użytkownicy zużyją żetony na puste skany. Co: Harmonogram Hatchet (on_crons) wykonujący 7 równoległych sond kondycji portali i zapisujący statusy w portal_health_checks dla widoku /admin.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-07",
             "slice_id": "SL-03, SL-07",
-            "uid": "workflow:portal-health-probe"
+            "uid": "workflow:portal-health-probe",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2796,10 +2821,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/workflows/delivery_workflow.py",
             "description": "Dlaczego: Gwarantuje sprawiedliwe dostarczanie powiadomień dla tysięcy tenantów bez blokowania slotów workera podczas ciszy nocnej i automatycznie usuwa martwe subskrypcje Push (N9). Co: Trwały workflow @durable_task (GROUP_ROUND_ROBIN per workspace_id, ctx.aio_sleep_for) wysyłający Web Push VAPID (410 Gone -> revoked_at) oraz digesty SMTP.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-05, SL-06",
             "slice_id": "SL-05, SL-06",
-            "uid": "workflow:delivery-dispatch"
+            "uid": "workflow:delivery-dispatch",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2820,10 +2847,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/main.py",
             "description": "Dlaczego: Stanowi pojedynczy punkt wejścia HTTP/SSE pilnujący uprawnień i RLS, jednocześnie bez pośredniego HTTP wyzwalający orkiestrację Hatchet i dzielący repozytoria z workerem. Co: Fasada FastAPI (WorkspaceGuard, AsyncSQLAlchemyRepository, RedisStreamsEventBroker) wyzwalająca skany przez hatchet.event.aio_push i obsługująca synchroniczny filter_assistant.",
-            "last_change": "SL-01:draft",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01, SL-03, SL-05, SL-06",
             "slice_id": "SL-01, SL-03, SL-05, SL-06",
-            "uid": "service:domain_api_facade"
+            "uid": "service:domain_api_facade",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -2844,10 +2873,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/llm/listing_verifier.py",
             "description": "Dlaczego: Ujednolica nieustrukturyzowane opisy z 7 portali (piętro, winda, ulica, flagi jakości) przy koszcie dokładnie 1 wywołania na nową lub zmienioną ofertę. Co: Wersjonowany moduł Python (testowany w pytest) weryfikujący kandydatów w trybie full_scan i zwracający obiekt Pydantic v2 VerifiedListingResult StrictModel.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03",
             "slice_id": "SL-03",
-            "uid": "module:listing_verifier"
+            "uid": "module:listing_verifier",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2868,10 +2899,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/llm/filter_assistant.py",
             "description": "Dlaczego: Pozwala użytkownikom przekładać naturalny język i Prompt Chipy na precyzyjne filtry w 0 RPM bez ryzyka mutacji bazy ani uruchamiania skanów portali (BR-05). Co: Synchroniczny moduł Read-Only (UC-03, zero narzędzi systemowych) wywoływany przez POST /workspaces/{wsId}/assistant/parse-filters i zwracający FilterProposalStrictModel do 1-tap Zastosuj.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-06",
             "slice_id": "SL-06",
-            "uid": "module:filter_assistant"
+            "uid": "module:filter_assistant",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2892,10 +2925,12 @@
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/llm/gateway.py",
             "description": "Dlaczego: Wymusza deterministyczny schemat JSON bez dostępu modelu do powłoki/przeglądarki i chroni ciągłość działania przed błędami lub limitami jednego dostawcy LLM. Co: Jednolita brama Python łącząca Instructor (walidacja Pydantic v2 StrictModel + retry) z LiteLLM Router (automatyczny failover MOD-01 -> MOD-02 na 429/5xx/timeout).",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-06",
             "slice_id": "SL-03, SL-06",
-            "uid": "service:llm-gateway"
+            "uid": "service:llm-gateway",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2916,11 +2951,13 @@
           "attributes": {
             "artifact": "LLM_MAIN_MODEL",
             "description": "Dlaczego: Definiuje domyślny model o optymalnym stosunku jakości do kosztu dla codziennej weryfikacji ofert i Asystenta filtrów. Co: Podstawowy slot modelowy (MOD-01) skonfigurowany w LiteLLM Router i przypisany do głównego dostawcy provider:main.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-06",
             "rule": "MOD-01",
             "slice_id": "SL-03, SL-06",
-            "uid": "model:main"
+            "uid": "model:main",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2941,11 +2978,13 @@
           "attributes": {
             "artifact": "LLM_FB1_MODEL",
             "description": "Dlaczego: Zapewnia nieprzerwane działanie funkcji LLM w przypadku niedostępności, timeoutu lub przekroczenia limitów modelu głównego. Co: Zapasowy slot modelowy (MOD-02) w LiteLLM Router aktywowany automatycznie przy 429/5xx/timeout z MOD-01.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-06",
             "rule": "MOD-02",
             "slice_id": "SL-03, SL-06",
-            "uid": "model:fb1"
+            "uid": "model:fb1",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2966,10 +3005,12 @@
           "attributes": {
             "artifact": "provider:main",
             "description": "Dlaczego: Dostarcza mocy inferencji dla modelu głównego MOD-01 przy zachowaniu niezależności infrastrukturalnej od dostawcy zapasowego. Co: Zewnętrzne API głównego dostawcy LLM obsługujące slot model:main.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-06",
             "slice_id": "SL-03, SL-06",
-            "uid": "provider:main"
+            "uid": "provider:main",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -2990,10 +3031,12 @@
           "attributes": {
             "artifact": "provider:fb1",
             "description": "Dlaczego: Eliminuje pojedynczy punkt awarii po stronie jednego dostawcy chmurowego LLM (wymóg MOD-02). Co: Niezależne zewnętrzne API zapasowego dostawcy LLM obsługujące slot model:fb1 podczas automatycznego failoveru.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-06",
             "slice_id": "SL-03, SL-06",
-            "uid": "provider:fb1"
+            "uid": "provider:fb1",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -3014,10 +3057,12 @@
           "attributes": {
             "artifact": ".env (chmod 600)",
             "description": "Dlaczego: Uwierzytelnia komunikację gRPC w sieci hatchet-net i zapobiega wyciekowi poświadczeń do repozytorium lub obrazów OCI. Co: Sekret HATCHET_CLIENT_TOKEN przechowywany wyłącznie w pliku .env (chmod 600), używany przez rea-api i rea-worker do połączenia z Hatchet Engine.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-05",
             "slice_id": "SL-03, SL-05",
-            "uid": "secret:HATCHET_CLIENT_TOKEN"
+            "uid": "secret:HATCHET_CLIENT_TOKEN",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         },
         {
@@ -3038,10 +3083,12 @@
           "attributes": {
             "artifact": ".env (chmod 600)",
             "description": "Dlaczego: Chroni płatne klucze API dostawców LLM przed zapisaniem w kodzie lub Git oraz pozwala rotować je bez przebudowy obrazu. Co: Zmienne środowiskowe LLM_MAIN_API_KEY i LLM_FB1_API_KEY w pliku .env (chmod 600), odczytywane wyłącznie po nazwie przez LiteLLM Router.",
-            "last_change": "day-0:baseline",
+            "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-06",
             "slice_id": "SL-03, SL-06",
-            "uid": "secret:LLM_PROVIDER_KEYS"
+            "uid": "secret:LLM_PROVIDER_KEYS",
+            "implementation_status": "not_started",
+            "slice_progress": "h1=not_started h2=not_started h3=not_started"
           }
         }
       ],
@@ -3417,8 +3464,9 @@
             "description": "Dlaczego: Reprezentuje tożsamość użytkownika w modelu invite-only i umożliwia natychmiastową revokację wszystkich sesji PyJWT (reset hasła, logout-all, dezaktywacja RODO) oraz rozdział roli globalnej ROL-01. Co: Encja DB <<entity>> przechowująca unikalny email, hash pwdlib[argon2], token_version, is_active i is_platform_admin.",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3452,8 +3500,9 @@
             "description": "Dlaczego: Wyznacza twardą granicę izolacji multi-tenant (polityki PostgreSQL RLS workspace_id) oraz zarządza 30-dniowym oknem retencji RODO. Co: Encja DB <<entity>> przestrzeni roboczej (kind: personal w MVP lub shared w Fazie 2, slug, anonymize_after).",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3485,8 +3534,9 @@
             "description": "Dlaczego: Wiąże użytkownika z konkretną przestrzenią roboczą i określa jego uprawnienia lokalne (Owner/Member/Viewer) niezależnie od globalnej flagi admina. Co: Encja DB <<entity>> członkostwa (workspace_id, user_id, WorkspaceRole, notification_prefs) dziedzicząca po AuditFields.",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3521,8 +3571,9 @@
             "description": "Dlaczego: Egzekwuje zamknięty dostęp invite-only (brak publicznego /register, N7) i obsługuje zarówno aktywację nowego Ownera w MVP (workspace_id=None), jak i dołączanie członków w Fazie 2. Co: Encja DB <<entity>> jednorazowego zaproszenia (72h TTL, SHA-256 token_hash, status, HTTP 410 po wygaśnięciu lub użyciu).",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3552,8 +3603,9 @@
             "description": "Dlaczego: Pozwala użytkownikowi bezpiecznie odzyskać dostęp bez przechowywania jawnego tokenu w bazie i bez narażania kont na wielokrotne użycie linku. Co: Encja DB <<entity>> jednorazowego tokenu resetu hasła (30 min TTL, SHA-256 token_hash, used_at).",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3580,8 +3632,9 @@
             "description": "Dlaczego: Zapobiega literówkom i niejednoznaczności uprawnień wewnątrz Workspace (oddzielając role przestrzeni od globalnej roli PlatformAdmin ROL-01). Co: Enumeracja ról członkostwa w przestrzeni: OWNER (Faza 1), MEMBER i VIEWER (Faza 2).",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:draft",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3609,8 +3662,9 @@
             "description": "Dlaczego: Zapewnia spójne sterowanie maszyną stanów zaproszeń i jednoznaczne zwracanie HTTP 410 dla tokenów nieaktywnych. Co: Enumeracja statusów zaproszenia: pending, accepted, revoked, expired.",
             "slice_id": "SL-01",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:draft",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3665,9 +3719,10 @@
             "business_rules": "BR-09",
             "description": "Dlaczego: Gwarantuje od momentu aktywacji konta istnienie pierwszego, zweryfikowanego i chronionego odbiorcy raportów e-mail (reguła BR-09 — nie można usunąć ostatniego odbiorcy). Co: Encja DB <<entity>> (RLS workspace_id, unikalność (workspace_id, email)) tworzona atomowo w SL-01 podczas POST /auth/accept-invite z is_protected=true i verified_at=now().",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01, SL-06"
+            "slice_id": "SL-01, SL-06",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3694,9 +3749,10 @@
           "attributes": {
             "description": "Dlaczego: Pozwala ekranowi SCR-01 wyświetlić zaproszonemu użytkownikowi kontekst zaproszenia przed ustawieniem hasła bez ujawniania hasha tokenu. Co: Kontrakt odpowiedzi <<dto>> (StrictModel) dla GET /auth/invite/{token} zawierający bezpieczny podgląd zaproszenia bez token_hash.",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3722,9 +3778,10 @@
           "attributes": {
             "description": "Dlaczego: Wymusza ścisłą walidację siły hasła (HTTP 422) zanim backend otworzy atomową transakcję utworzenia konta i przestrzeni. Co: Kontrakt żądania <<dto>> (StrictModel) dla POST /auth/accept-invite z jednorazowym tokenem, hasłem i nazwą wyświetlaną.",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3749,9 +3806,10 @@
           "attributes": {
             "description": "Dlaczego: Ujednolica walidację danych logowania i wspiera zwracanie jednolitego HTTP 401 bez enumeracji istniejących kont. Co: Kontrakt żądania <<dto>> (StrictModel) dla POST /auth/login przekazujący email i hasło do weryfikacji przez pwdlib[argon2].",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3775,9 +3833,10 @@
           "attributes": {
             "description": "Dlaczego: Inicjuje wysyłkę linku resetu hasła przy zachowaniu ochrony przed enumeracją adresów e-mail (endpoint zawsze zwraca HTTP 200). Co: Kontrakt żądania <<dto>> (StrictModel) dla POST /auth/password-reset/request przyjmujący adres email.",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3802,9 +3861,10 @@
           "attributes": {
             "description": "Dlaczego: Egzekwuje poprawność nowego hasła (422) i obecność jednorazowego tokenu 30m przed atomową zmianą hasła i inkrementacją token_version++. Co: Kontrakt żądania <<dto>> (StrictModel) dla POST /auth/password-reset/confirm zawierający token resetu oraz nowe hasło.",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -3835,9 +3895,10 @@
           "attributes": {
             "description": "Dlaczego: Dostarcza frontendowi PWA i AdminShell kontekst zalogowanego użytkownika oraz aktywnej przestrzeni bez ryzyka wycieku password_hash ani token_version. Co: Kontrakt odpowiedzi <<dto>> (StrictModel) dla GET /auth/me z profilem użytkownika, flagą roli globalnej i bieżącym Workspace.",
             "implementation_status": "in_progress",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         }
       ],
@@ -4919,9 +4980,11 @@
           "showAttributes": false,
           "attributes": {
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "description": "Dlaczego: Wyznacza jedyny formalny punkt wejścia do maszyny przepływów bezpieczeństwa SL-01 na diagramie aktywności UML 2.5. Co: Węzeł początkowy wszystkich żądań uwierzytelniania (/auth/*) oraz ochrony tras /admin."
+            "description": "Dlaczego: Wyznacza jedyny formalny punkt wejścia do maszyny przepływów bezpieczeństwa SL-01 na diagramie aktywności UML 2.5. Co: Węzeł początkowy wszystkich żądań uwierzytelniania (/auth/*) oraz ochrony tras /admin.",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -4952,8 +5015,10 @@
           "attributes": {
             "description": "Dlaczego: Pozwala zweryfikować ważność linku zaproszeniowego przed wyświetleniem formularza hasła bez ujawniania wrażliwego token_hash. Co: Wywołanie GET /auth/invite/{token} liczące SHA-256(token), sprawdzające status=pending i 72h TTL oraz zwracające InvitePreviewResponse.",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -4975,8 +5040,10 @@
           "attributes": {
             "description": "Dlaczego: Natychmiast odcina przeterminowane, odwołane lub już wykorzystane linki, zanim użytkownik wypełni formularz aktywacji. Co: Bramka decyzyjna sprawdzająca istnienie zaproszenia ze statusem pending i expires_at > now (72h TTL).",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -4998,8 +5065,10 @@
           "attributes": {
             "description": "Dlaczego: Jednoznacznie informuje klienta i ekran SCR-01, że link bezpowrotnie wygasł lub został użyty i trzeba poprosić ROL-01 o nowy. Co: Odpowiedź błędu HTTP 410 Gone kończąca ścieżkę dla nieważnego tokenu zaproszenia.",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5021,8 +5090,10 @@
           "attributes": {
             "description": "Dlaczego: Odrzuca słabe hasła i niepoprawny JSON przed otwarciem transakcji bazodanowej, oszczędzając blokady PostgreSQL. Co: Przesłanie formularza SCR-01 jako AcceptInviteRequest StrictModel do POST /auth/accept-invite i wstępna walidacja hasła.",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5081,8 +5152,10 @@
           "attributes": {
             "description": "Dlaczego: Gwarantuje niepodzielność (albo powstaje pełne, sprawne konto z przestrzenią i chronionym odbiorcą e-mail BR-09, albo transakcja się wycofuje bez osieroconych wierszy). Co: Jedna atomowa transakcja PG: hash pwdlib[argon2] + User(tv=1) + nowy Personal Workspace (gdy workspace_id=None w MVP) + WorkspaceMember + EmailRecipient(is_protected=true, BR-09) + Invitation(accepted).",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5104,8 +5177,10 @@
           "attributes": {
             "description": "Dlaczego: Zapewnia odporną na XSS sesję współpracującą natywnie ze SvelteKit SSR oraz strumieniami EventSource SSE i podatną na natychmiastową revokację przez claim tv. Co: Wystawienie podpisanego tokenu PyJWT (sub, ws_id, is_admin, tv=User.token_version) w cookie HttpOnly; Secure; SameSite=Lax.",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5127,8 +5202,10 @@
           "attributes": {
             "description": "Dlaczego: Kieruje zwykłego użytkownika (Ownera) bezpośrednio do głównego pulpitu ofert bez eksponowania tras operatorskich. Co: Przekierowanie ROL-02 do /offers (4-zakładkowy shell PWA, Szablon A).",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5150,8 +5227,10 @@
           "attributes": {
             "slice_id": "SL-01",
             "description": "Dlaczego: Zamyka wszystkie 4 pasy i ścieżki błędów w jednym deterministycznym stanie końcowym bez cykli i wiszących gałęzi. Co: Węzeł końcowy przepływu SL-01 (przekierowanie ROL-01/ROL-02, odpowiedź 200/204 lub obsłużony błąd 401/403/410/422).",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5182,8 +5261,10 @@
           "attributes": {
             "description": "Dlaczego: Uwierzytelnia istniejących użytkowników przy jednoczesnym blokowaniu kont dezaktywowanych w ramach retencji RODO. Co: Endpoint POST /auth/login (LoginRequest StrictModel) weryfikujący email, hash pwdlib[argon2] oraz User.is_active=true.",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5205,8 +5286,10 @@
           "attributes": {
             "description": "Dlaczego: Pozwala użytkownikowi bezpiecznie zakończyć sesję na bieżącym urządzeniu lub (przez tv++) natychmiast wylogować wszystkie urządzenia. Co: Endpoint POST /auth/logout czyszczący cookie HttpOnly (oraz opcjonalnie inkrementujący User.token_version++) i zwracający HTTP 204 No Content.",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5228,8 +5311,10 @@
           "attributes": {
             "description": "Dlaczego: Dostarcza aplikacji kontekst zalogowanego użytkownika przy jednoczesnym zapięciu izolacji PostgreSQL RLS dla bieżącego żądania (N5). Co: Endpoint GET /auth/me ustawiający SET LOCAL app.current_workspace_id = claims.ws_id i zwracający AuthMeResponse (HTTP 200).",
             "slice_id": "SL-01",
-            "last_change": "SL-01:h1-modify",
-            "releases": "SL-01"
+            "last_change": "2026-12-10:in_progress",
+            "releases": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5361,9 +5446,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Wymusza niezmiennik N7 (brak publicznej ścieżki /auth/register) i jawnie rozdziela dozwolone operacje uwierzytelniania. Co: Główna bramka wyboru kierująca żądanie do jednego z 4 pasów /auth/*.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5383,9 +5470,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Zatrzymuje słabe hasła zanim serwer zablokuje wiersz zaproszenia w PostgreSQL. Co: Bramka walidacji AcceptInviteRequest StrictModel i minimalnej złożoności hasła (rozwidlenie OK vs HTTP 422).",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5405,9 +5494,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Daje użytkownikowi natychmiastową, dostępną informację o niespełnionych wymaganiach hasła bez utraty wprowadzonych danych. Co: Odpowiedź HTTP 422 ValidationError parsowana w SCR-01 przez parseFastApiError() z przeniesieniem fokusu na błędne pole (T1.2).",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5427,9 +5518,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Eliminuje wyścig podwójnego wysłania formularza (double-submit) oraz użycia zaproszenia odwołanego między GET a POST. Co: Blokada wiersza w transakcji PG: SELECT Invitation FOR UPDATE WHERE token_hash=SHA-256(token) AND status=pending AND expires_at > now.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5449,9 +5542,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Weryfikuje pod aktywną blokadą wiersza FOR UPDATE, że zaproszenie nie zostało zużyte ani odwołane w trakcie trwania żądania. Co: Bramka decyzyjna sprawdzająca status=pending i 72h TTL wewnątrz transakcji PG.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5471,9 +5566,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Bezpiecznie wycofuje transakcję w sytuacji wyścigu lub wygaśnięcia linku między GET a POST, zapobiegając utworzeniu duplikatu konta. Co: Rollback transakcji PG i zwrot odpowiedzi HTTP 410 Gone.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5493,9 +5590,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Egzekwuje poprawność hasła oraz natychmiastowe blokowanie kont wyłączonych w procedurze RODO (is_active=false). Co: Bramka decyzyjna weryfikująca zgodność hasła z hashem Argon2 i aktywność konta User.is_active=true.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5515,9 +5614,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Chroni prywatność użytkowników przed zgadywaniem istniejących adresów e-mail (brak enumeracji kont). Co: Jednolita odpowiedź HTTP 401 Unauthorized zwracana dla błędnego hasła, nieznanego e-maila lub konta is_active=false.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5537,9 +5638,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Kieruje operatora i zwykłego użytkownika od razu do właściwego interfejsu po uwierzytelnieniu (FRD 6.1). Co: Bramka rozgałęziająca na podstawie User.is_platform_admin: ROL-01 -> /admin vs ROL-02 -> /offers.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5559,9 +5662,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Zapewnia operatorowi platformy bezpośredni dostęp do narzędzi administracyjnych po zalogowaniu. Co: Przekierowanie ROL-01 (PlatformAdmin) do /admin (AdminShell).",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5590,9 +5695,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Inicjuje bezpieczne odzyskiwanie hasła z ochroną przed nadużyciem poczty (rate-limit) i bez przechowywania jawnego tokenu w bazie. Co: Etap 1 (POST /auth/password-reset/request): sprawdzenie limitu zapytań, zapis PasswordResetToken (SHA-256, 30 min TTL) dla aktywnego Usera i wysyłka linku przez SMTP SYS-02 (EVT-06).",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5612,9 +5719,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Uniemożliwia atakującemu sprawdzanie, które adresy e-mail mają konto w aplikacji (ochrona przed enumeracją). Co: Odpowiedź HTTP 200 OK zwracana zawsze niezależnie od istnienia konta.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5634,9 +5743,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Atomowo waliduje nowe hasło i jednorazowy token resetu 30m pod blokadą FOR UPDATE, wykluczając podwójne użycie linku. Co: Etap 2 (POST /auth/password-reset/confirm): walidacja PasswordResetConfirmRequest StrictModel (422) oraz transakcja PG SELECT PasswordResetToken FOR UPDATE (SHA-256, used_at IS NULL, expires_at > now).",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5656,9 +5767,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Rozdziela ścieżkę błędu przeterminowanego/użytego tokenu (410) od błędu walidacji nowego hasła (422) przed zapisem zmian. Co: Bramka decyzyjna weryfikująca ważność tokenu 30m (unused) oraz spełnienie polityki hasła StrictModel.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5678,9 +5791,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Odrzuca wygasłe (>30 min) lub już zużyte linki resetu, zmuszając do wygenerowania świeżego tokenu. Co: Rollback transakcji PG i zwrot HTTP 410 Gone.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5700,9 +5815,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Nie dopuszcza do ustawienia zbyt słabego nowego hasła podczas resetu. Co: Odpowiedź HTTP 422 ValidationError przy naruszeniu polityki siły hasła StrictModel.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5731,9 +5848,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Gwarantuje, że zmiana hasła natychmiast unieważnia wszystkie dotychczasowe sesje PyJWT na innych urządzeniach i trwale zamyka zużyty token. Co: Commit transakcji PG aktualizującej User.password_hash (pwdlib[argon2]), inkrementującej User.token_version++ i ustawiającej PasswordResetToken.used_at=now(), kończący się HTTP 200 i przekierowaniem na /login.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5762,9 +5881,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Stanowi centralną bramę uwierzytelniania każdego chronionego żądania, egzekwującą natychmiastową revokację po resecie hasła lub dezaktywacji RODO. Co: Middleware WorkspaceGuard weryfikujące podpis PyJWT, exp, User.is_active=true oraz zgodność claims.tv == User.token_version.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5784,9 +5905,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Oddziela żądania z aktywną, niezrewokowaną sesją od żądań wymagających ponownego zalogowania. Co: Bramka decyzyjna sprawdzająca ważność cookie PyJWT, is_active=true i zgodność token_version.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5806,9 +5929,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Bezpiecznie wymusza ponowne logowanie po wygaśnięciu lub unieważnieniu sesji, zachowując docelowy adres powrotu użytkownika. Co: Odpowiedź HTTP 401 i przekierowanie do /login?next={current_url} (FRD UC-01 1b).",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5828,9 +5953,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Pozwala na jednej przejrzystej ścieżce pokazać wszystkie trzy operacje chronione sesją w wycinku SL-01. Co: Router rozdzielający uwierzytelnione żądania sesyjne na GET /auth/me, POST /auth/logout oraz wejście na chronione trasy /admin.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5850,9 +5977,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Twardo oddziela panel operatorski od użytkowników biznesowych (ROL-02) zgodnie z testami bezpieczeństwa N5/N7. Co: Bramka autoryzacji /admin sprawdzająca flagę User.is_platform_admin == true.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5872,9 +6001,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Zapobiega eskalacji uprawnień zwykłego Ownera do funkcji administracyjnych platformy (testy N5/N7). Co: Natychmiastowa odpowiedź HTTP 403_ADMIN_ONLY dla próby dostępu ROL-02 do /admin.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         },
         {
@@ -5894,9 +6025,11 @@
           "showAttributes": false,
           "attributes": {
             "description": "Dlaczego: Potwierdza pozytywną autoryzację operatora platformy do panelu administracyjnego. Co: Odpowiedź HTTP 200 przyznająca ROL-01 dostęp do AdminShell /admin.",
-            "last_change": "SL-01:h1-modify",
+            "last_change": "2026-12-10:in_progress",
             "releases": "SL-01",
-            "slice_id": "SL-01"
+            "slice_id": "SL-01",
+            "implementation_status": "in_progress",
+            "slice_progress": "h1=pending h2=not_started h3=not_started"
           }
         }
       ],

@@ -68,14 +68,20 @@ tasks:
       - uv run --project apps/api python tools/sync_case_docs.py --check
 
   status:
-    desc: Generate docs/STATUS.md from delivery/slices.yaml and print summary
+    desc: Render docs/STATUS.md and project slice status into the CASE-LLM model (U-05)
     cmds:
       - uv run --project apps/api python tools/status.py
+      - uv run --project apps/api python tools/project_status.py --write
 
   status:check:
     desc: Fail if docs/STATUS.md is stale or a Slice Budget is exceeded
     cmds:
       - uv run --project apps/api python tools/status.py --check --strict
+
+  status:project:check:
+    desc: Fail if the CASE-LLM model drifts from delivery/slices.yaml (U-05)
+    cmds:
+      - uv run --project apps/api python tools/project_status.py --check
 
   trace:check:
     desc: Verify every active slice test id has a pytest uc/nfr marker (U-06b)
@@ -139,6 +145,7 @@ tasks:
       - task: requirements:check
       - task: sensitive:check
       - task: status:check
+      - task: status:project:check
       - task: trace:check
       - task: security:check
 
