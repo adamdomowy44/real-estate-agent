@@ -12,7 +12,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-real_estate_agent}
       POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_dev_only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -57,7 +57,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-prototype}
       DB_BACKEND: ${DB_BACKEND:-postgres}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
       REDIS_URL: redis://redis:6379/0
       CORS_ORIGINS: http://localhost:8080,http://localhost:5173
     ports:
@@ -83,7 +83,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-prototype}
       DB_BACKEND: ${DB_BACKEND:-postgres}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-changeme_dev_only}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:-real_estate_agent}
       REDIS_URL: redis://redis:6379/0
     # The shared API image defines HEALTHCHECK on :8000/health; the worker serves no HTTP.
     healthcheck:
