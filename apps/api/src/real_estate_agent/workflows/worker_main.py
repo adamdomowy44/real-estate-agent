@@ -1,4 +1,4 @@
-"""Entrypoint for the Hatchet Python Worker Pool container (`re-python-pool`)."""
+"""Entrypoint for the Hatchet Python Worker Pool container (`HATCHET_WORKER_POOL`)."""
 
 import asyncio
 from typing import Any

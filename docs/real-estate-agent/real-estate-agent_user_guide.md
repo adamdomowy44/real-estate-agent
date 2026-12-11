@@ -40,7 +40,7 @@ flowchart LR
 | **HLD: Zakres, Aktorzy, UC, Moduły, Przepływy** | `docs/real-estate-agent/arch/real-estate-agent.case.json` (`P1`, `P2`, `P5`, `P6+`) | MCP `case-llm` (`apply_patch`, `analyze_blast_radius`, `run_diagnostics`) | `export_view(format="llm_context")`, `mermaid`, `markdown`, `bpmn_xml` |
 | **Model Danych, Encje, Metody API (Kontrakt)** | `apps/api/src/real_estate_agent/schemas/*.py` (Pydantic v2 `StrictModel`) + routery FastAPI | Python / FastAPI / Alembic | `openapi.json` (`tools/export_openapi.py`), `apps/web/src/client/` (`openapi-ts`), `Schemathesis`, strony `P3` i `P4` (**Reverse-Sync**) |
 | **Makieta UX i 5 stanów UI (`S1–S5`)** | `OpenPencil/exports/real-estate-ui.op` | MCP `openpencil-live` (`insert_node`, `lint_document`, `get_screenshot`) | Widoki `apps/web/src/routes/*` (Svelte 5 + Tabler 1.7.5) |
-| **Orkiestracja Workflowów i Brama LLM** | `apps/api/src/real_estate_agent/workflows/*.py` + `llm/*.py` | `hatchet-sdk`, `instructor`, `litellm`, `pytest` | Rejestracja workflowów i `RateLimit` w `hatchet-bundle` (`:8888`) przez pulę `re-python-pool` |
+| **Orkiestracja Workflowów i Brama LLM** | `apps/api/src/real_estate_agent/workflows/*.py` + `llm/*.py` | `hatchet-sdk`, `instructor`, `litellm`, `pytest` | Rejestracja workflowów i `RateLimit` w `hatchet-bundle` (`:8888`) przez pulę `rea-python-pool` |
 | **Topologia DEV / OCI** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle/compose.yaml`, `infra/compose.dev.yml`, `infra/Containerfile.*`, `infra/quadlet/`, `infra/pyinfra/` | Podman Compose / Quadlet / `pyinfra` | Obrazy OCI (`linux/amd64` / `linux/arm64`) na sieci `hatchet-net` + Tailscale |
 
 ---
@@ -82,7 +82,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 2. `P2: Scope & Runtime C4` (`page-2`, profil `c4`) — kontenery runtime (`Caddy`, `Web`, `API`, `Python Worker Pool`, `PostgreSQL 16`, `Redis 7`, `Hatchet Engine` + `hatchet-postgres` w `hatchet-bundle`, portale, LLM, Push/SMTP).
 3. `P3: Domain Pydantic` (`page-4`, profil `class_diagram`) — encje, atrybuty i relacje z `apps/api/src/real_estate_agent/schemas/` oraz szkic encji IAM dla `SL-01`.
 4. `P4: API OpenAPI` (`page-5`, profil `openapi`) — endpointy, metody i schematy z `real-estate-agent/openapi.json`.
-5. `P5: Hatchet Orchestration Topology` (`page-3`, profil `component`) — topologia runtime orkiestracji Hatchet (`Hatchet Engine`, `worker:re-python-pool`, 4 workflowy, `service:llm-gateway` `Instructor + LiteLLM Router`, dostawcy `MOD-01/02`, sekrety).
+5. `P5: Hatchet Orchestration Topology` (`page-3`, profil `component`) — topologia runtime orkiestracji Hatchet (`Hatchet Engine`, `worker:rea-python-pool`, 4 workflowy, `service:llm-gateway` `Instructor + LiteLLM Router`, dostawcy `MOD-01/02`, sekrety).
 6. `P6: flow-sl01-auth` (`page-6`, profil `activity`) — przepływ aktywacji `invite-only`, sesji `PyJWT`, logowania, resetu hasła i wylogowania dla `SL-01` (kolejne strony `P7+` w profilu `activity` dodawane przyrostowo w `SL-03`/`SL-05`).
 
 **Standard samo-dokumentowania (`A + B + C1` + eksport `Markdown (ADR/Wiki)` — obowiązkowy na `P0..Pn`):**
@@ -287,7 +287,7 @@ curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8888/
 * Silnik korzysta z odseparowanej instancji `hatchet-postgres` (tabele kolejkowe `SKIP LOCKED` izolowane od bazy domenowej `real_estate_agent`).
 * Po pierwszym starcie wygeneruj token klienta `HATCHET_CLIENT_TOKEN` w Dashboardzie (`Settings → API Tokens`) i wpisz go w lokalnym pliku `.env` (nigdy nie commituj `.env`).
 
-**Lokalne uruchomienie i weryfikacja `Python Worker Pool` (`re-python-pool`):**
+**Lokalne uruchomienie i weryfikacja `Python Worker Pool` (`rea-python-pool`):**
 ```powershell
 # Uruchomienie workera z rejestracją limitu portal-global-rpm (15/min) i workflowów
 task worker:dev
@@ -354,7 +354,7 @@ Zgodnie z `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agen
 2. **Obrazy `linux/arm64`:** lokalny Windows Podman buduje domyślnie `linux/amd64`; pod OCI Ampere A1 buduj z `--platform linux/arm64` (lub w CI ARM64) i taguj `vX.Y.Z-<gitsha>`.
 3. **Warstwa platformowa (`hatchet-bundle`):** wdrożenie Rootless Podman Quadlet (`hatchet-postgres`, `hatchet`, `hatchet-tailscale` wystawiający `:8888` wyłącznie przez Tailscale Serve, sieć `hatchet-net.network`).
 4. **Warstwa aplikacyjna (`real-estate-agent`):** wdrożenie Rootless Podman Quadlet (`caddy`, `web`, `api`, `worker` `1..N`, `postgres`, `redis` podpiętych do `hatchet-net.network`) przez `pyinfra` + migracja `alembic upgrade head`.
-5. **Weryfikacja post-deploy:** sprawdzenie rejestracji puli `re-python-pool`, limitu `portal-global-rpm = 15/min` w Hatchet UI oraz smoke-test HTTPS/SSE przez Caddy → po `PASS` zaktualizuj `implementation_status="done"` w `CASE-LLM`.
+5. **Weryfikacja post-deploy:** sprawdzenie rejestracji puli `rea-python-pool`, limitu `portal-global-rpm = 15/min` w Hatchet UI oraz smoke-test HTTPS/SSE przez Caddy → po `PASS` zaktualizuj `implementation_status="done"` w `CASE-LLM`.
 
 ---
 

@@ -60,7 +60,7 @@ unity_app:
   hatchet:
     tenant_dev: "real-estate-agent-dev"
     tenant_prod: "real-estate-agent-prod"
-    worker_pool_name: "re-python-pool"
+    worker_pool_name: "rea-python-pool"
     global_rate_limit_key: "portal-global-rpm" # prefiks multi-app docelowo: rea:portal-global-rpm
     global_rpm_limit: 15
     event_namespace_prefix: "scan:"
@@ -113,7 +113,7 @@ unity_app:
 | **`P2`** | `page-2` | `P2: Scope & Runtime C4` | `c4` | `LR` | Granice kontenerów, sieci `hatchet-net` i izolacja 2 baz PostgreSQL | `real-estate-agent` (6 kontenerów), `hatchet-bundle` (2 kontenery), 3 integracje zewnętrzne | Kontekst |
 | **`P3`** | `page-4` | `P3: Domain Pydantic` | `class_diagram` | `TD` | Spójność schematu DB i ochrona przed wyciekiem pól wrażliwych (`password_hash`, `token_hash`) | Encje `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`), enumeracje, starter `Item*` | **Tak** |
 | **`P4`** | `page-5` | `P4: API OpenAPI` | `openapi` | `LR` | Eliminacja rozjazdu dokumentacji z faktycznie wdrożonym serwerem API | Projekcja bieżącego `openapi.json` (starter `/health` + `/items*` → Reverse-Sync F5) | Auto F5 |
-| **`P5`** | `page-3` | `P5: Hatchet Orchestration Topology` | `component` | `LR` | Skalowanie `1000+` tenantów w limicie `<=15 RPM`, bezstratna dostawa i failover LLM | `17` węzłów: `Hatchet Engine`, `re-python-pool`, 4 workflowy, `Instructor + LiteLLM`, sekrety `.env` | Kontekst |
+| **`P5`** | `page-3` | `P5: Hatchet Orchestration Topology` | `component` | `LR` | Skalowanie `1000+` tenantów w limicie `<=15 RPM`, bezstratna dostawa i failover LLM | `17` węzłów: `Hatchet Engine`, `rea-python-pool`, 4 workflowy, `Instructor + LiteLLM`, sekrety `.env` | Kontekst |
 | **`P6`** | `page-6` | `P6: flow-sl01-auth` | `activity` | `TD` | Weryfikacja bezpieczeństwa `invite-only`, blokad `FOR UPDATE`, `BR-09` i revokacji sesji | `41` węzłów, `50` krawędzi: 4 pasy `/auth/*`, błędy `401/403/410/422`, `token_version++` | **Tak** |
 | *`P7–P8`* | *(plan)* | `P7: flow-sl03-hatchet-ingest`, `P8: flow-sl05-scan-delivery` | `activity` | `TD` | Szczegółowe DAG dla orkiestracji skanowania i trwałej dostawy powiadomień | Dodawane przyrostowo w F1 dla `SL-03` i `SL-05` | — |
 
@@ -135,7 +135,7 @@ unity_app:
 
 | ID / Kod | Etykieta | Warstwa | `Dlaczego` | `Co` | `releases` |
 |---|---|---|---|---|---|
-| `row-6` / `SYS-01` | `SYS-01 Hatchet Worker Pool (7 Portali <=15 RPM) + Weryfikator LLM + Redis` | `hatchet-bundle` + `apps/api/workflows` | Przejmuje ciężkie pozyskiwanie i weryfikację w tle, pilnując globalnego `<=15 RPM` i deduplikacji między tenantami | Pula `re-python-pool` (`1..N` ARM64): skan 7 portali per miasto (`CANCEL_NEWEST`), normalizacja TERYT, weryfikacja LLM `1x/oferta` (`MOD-01 -> MOD-02`), Inverted Filter Matcher, Redis 7 SSE | `day-0, SL-03, SL-05` |
+| `row-6` / `SYS-01` | `SYS-01 Hatchet Worker Pool (7 Portali <=15 RPM) + Weryfikator LLM + Redis` | `hatchet-bundle` + `apps/api/workflows` | Przejmuje ciężkie pozyskiwanie i weryfikację w tle, pilnując globalnego `<=15 RPM` i deduplikacji między tenantami | Pula `rea-python-pool` (`1..N` ARM64): skan 7 portali per miasto (`CANCEL_NEWEST`), normalizacja TERYT, weryfikacja LLM `1x/oferta` (`MOD-01 -> MOD-02`), Inverted Filter Matcher, Redis 7 SSE | `day-0, SL-03, SL-05` |
 | `row-7` / `SYS-02` | `SYS-02 Serwer Powiadomień Web Push VAPID / SMTP` | `apps/api` + kanały zewn. | Zapewnia niezawodne dostarczanie alertów oraz wiadomości bezpieczeństwa poza otwartą aplikacją | Web Push VAPID (deep-link, cisza nocna, `Instant/Digest`, `410 Gone`), raporty HTML (`render_report.py`), linki zaproszeń/double opt-in/resetu, test SMTP | `day-0, SL-01` |
 | `row-8` / `SYS-03` | `SYS-03 Asystent Kryteriow Read-Only (Instructor + LiteLLM)` | `apps/api/llm` | Przyspiesza budowanie złożonych filtrów językiem naturalnym w `0 RPM` bez mutacji stanu ani skanowania (`BR-05`) | `module:filter_assistant` przez `service:llm-gateway` (`Instructor StrictModel` + `LiteLLM Router`): zamienia Prompt Chipy / tekst w propozycję filtrów i liczy dopasowania w PostgreSQL | `day-0, SL-06` |
 | `row-9` / `SYS-04` | `SYS-04 Usługa Słowników TERYT ULIC` | `apps/api` + `PostgreSQL pg_trgm` | Zapewnia spójne nazewnictwo miast/dzielnic/ulic w całej Polsce i pilnuje limitu aktywnych miast w planie | Indeks prefiksowy `Miasto -> Dzielnica -> Ulica` (`GET /geo/suggest`, `GET /geo/cities/{id}/districts`) oparty na `pg_trgm` | `day-0` |
@@ -239,7 +239,7 @@ unity_app:
 | `c4-caddy` | `Caddy Reverse Proxy` | `real-estate-agent` (`edge`) | Caddy 2 (`Auto-TLS`) | Publiczne `80/443` (DEV `:8080`); **nigdy `:8888`/`:7077`** | Zapewnia HTTPS (wymagane przez PWA/Push), bezbuforowe SSE i odcięcie portów Hatchet | Reverse proxy z `flush_interval -1` dla `^/api/.+/events$` |
 | `c4-web` | `MyFramework Web PWA` | `real-estate-agent` (`frontend`) | SvelteKit 2 + Svelte 5 + Tabler 1.7.5 | Tylko `internal` (`:3000`) | Lekki, instalowalny interfejs mobilny z typowaniem OpenAPI | 4-zakładkowe PWA (Szablon A) + `/admin`, SDK `@hey-api/openapi-ts`, `ResourceStream` SSE |
 | `c4-api` | `MyFramework API (domain_api_facade)` | `real-estate-agent` (`backend`) | FastAPI + Pydantic v2 + `CRUDRouter` | `internal` + `hatchet-net` (`:8000`) | Centralizuje autoryzację, RLS i OpenAPI, oddzielając szybkie żądania od pracy w tle | `/auth/*`, `WorkspaceGuard`, RLS `workspace_id`, gRPC push do Hatchet, Asystent Read-Only `0 RPM` |
-| `c4-worker` | `Python Worker Pool (re-python-pool, 1..N ARM64)` | `real-estate-agent` (`worker`) | Python 3.12 + `hatchet-sdk` (`Containerfile.api`) | `internal` + `hatchet-net` | Odciąża HTTP od skanowania/LLM/dostawy i skaluje wykonawców poziomo (`1..N`) | Wykonuje 4 workflowy Hatchet, współdzieli `AsyncSQLAlchemyRepository` i `RedisStreamsEventBroker` z `c4-api` |
+| `c4-worker` | `Python Worker Pool (rea-python-pool, 1..N ARM64)` | `real-estate-agent` (`worker`) | Python 3.12 + `hatchet-sdk` (`Containerfile.api`) | `internal` + `hatchet-net` | Odciąża HTTP od skanowania/LLM/dostawy i skaluje wykonawców poziomo (`1..N`) | Wykonuje 4 workflowy Hatchet, współdzieli `AsyncSQLAlchemyRepository` i `RedisStreamsEventBroker` z `c4-api` |
 | `c4-pg` | `PostgreSQL 16` | `real-estate-agent` (`data`) | `postgres:16-alpine` (`pg_trgm`, RLS, Alembic) | Tylko `internal` (`:5432`) | Transakcyjne SSoT domeny z izolacją tenantów i indeksem ulic, odseparowane od kolejek Hatchet | Baza `real_estate_agent` z politykami RLS i indeksami GIN `pg_trgm` |
 | `c4-redis` | `Redis 7 Streams (SSE)` | `real-estate-agent` (`data`) | `redis:7-alpine` (`--appendonly yes`) | Tylko `internal` (`:6379`) | Natychmiastowe aktualizacje na żywo bez utraty zdarzeń po zerwaniu zasięgu | Strumienie `events:workspace:{wsId}` (`Last-Event-ID`) i lekkie metryki |
 | `c4-hatchet` | `Hatchet Engine (hatchet-bundle: UI :8888 Tailscale, gRPC :7077)` | `hatchet-bundle` (`platform`) | `hatchet-lite` Go (`linux/arm64`) | UI `:8888` Tailscale/localhost; gRPC `:7077` `hatchet-net` | Trwałe crony, globalny limit `<=15 RPM`, coalescing i `@durable_task` bez własnego brokera | Silnik orkiestracji w `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` |
@@ -340,7 +340,7 @@ unity_app:
 ### 6.1 Połączenie z `hatchet-bundle`
 
 * **Platforma:** `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`hatchet-lite` UI `:8888` przez `hatchet-tailscale`/localhost + gRPC `:7077` w `hatchet-net`, dedykowany `hatchet-postgres` w `UTC`).
-* **Pula workerów:** `worker:re-python-pool` (`1..N` replik ARM64 ze wspólnego obrazu `infra/Containerfile.api`), rejestrująca globalny limit `portal-global-rpm = 15/min`.
+* **Pula workerów:** `worker:rea-python-pool` (`1..N` replik ARM64 ze wspólnego obrazu `infra/Containerfile.api`), rejestrująca globalny limit `portal-global-rpm = 15/min`.
 
 ### 6.2 Cztery workflowy `Hatchet` (`ht-wf-*`)
 

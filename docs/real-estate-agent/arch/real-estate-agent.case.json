@@ -173,9 +173,9 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Pokazuje jak system obsługuje skanowanie 7 portali w limicie <=15 RPM, izolację tenantów i failover LLM bez blokowania API. Co: Odnośnik TOC (crossReference) do strony P5 z 17 węzłami topologii Hatchet (hatchet-bundle, re-python-pool, 4 workflowy, Instructor + LiteLLM Router, sekrety .env).",
+        "description": "Dlaczego: Pokazuje jak system obsługuje skanowanie 7 portali w limicie <=15 RPM, izolację tenantów i failover LLM bez blokowania API. Co: Odnośnik TOC (crossReference) do strony P5 z 17 węzłami topologii Hatchet (hatchet-bundle, rea-python-pool, 4 workflowy, Instructor + LiteLLM Router, sekrety .env).",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
-        "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:re-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
+        "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
         "last_change": "day-0:baseline",
         "page_code": "P5",
         "releases": "day-0, SL-03, SL-05, SL-06",
@@ -1145,7 +1145,7 @@
           "attributes": {
             "actor_type": "system",
             "code": "SYS-01",
-            "description": "Dlaczego: Przejmuje ciężkie pozyskiwanie i weryfikację ofert w tle, pilnując globalnego limitu <=15 RPM oraz deduplikacji zapytań między wszystkimi tenantami. Co: Pula workerów Hatchet (re-python-pool, 1..N ARM64) pobierająca 7 portali na poziomie miasta, normalizująca ulice TERYT, uruchamiająca weryfikację LLM 1x/oferta (MOD-01 -> MOD-02), dopasowująca filtry w PostgreSQL i publikująca zdarzenia Redis SSE.",
+            "description": "Dlaczego: Przejmuje ciężkie pozyskiwanie i weryfikację ofert w tle, pilnując globalnego limitu <=15 RPM oraz deduplikacji zapytań między wszystkimi tenantami. Co: Pula workerów Hatchet (rea-python-pool, 1..N ARM64) pobierająca 7 portali na poziomie miasta, normalizująca ulice TERYT, uruchamiająca weryfikację LLM 1x/oferta (MOD-01 -> MOD-02), dopasowująca filtry w PostgreSQL i publikująca zdarzenia Redis SSE.",
             "implementation_status": "not_started",
             "last_change": "2026-12-10:not_started",
             "phase": "MVP",
@@ -2563,7 +2563,7 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Pozwala wykonywać czasochłonne skany, weryfikację LLM i wysyłkę powiadomień poza procesem HTTP oraz skalować moc obliczeniową poziomo (1..N replik). Co: Pula workerów Python (re-python-pool, wspólny obraz Containerfile.api) realizująca 4 workflowy Hatchet i współdzieląca repozytorium PostgreSQL oraz Redis SSE z API.",
+            "description": "Dlaczego: Pozwala wykonywać czasochłonne skany, weryfikację LLM i wysyłkę powiadomień poza procesem HTTP oraz skalować moc obliczeniową poziomo (1..N replik). Co: Pula workerów Python (rea-python-pool, wspólny obraz Containerfile.api) realizująca 4 workflowy Hatchet i współdzieląca repozytorium PostgreSQL oraz Redis SSE z API.",
             "implementation_status": "not_started",
             "last_change": "2026-12-10:not_started",
             "layer": "worker",
@@ -2582,7 +2582,7 @@
             }
           ],
           "id": "c4-worker",
-          "label": "Python Worker Pool (re-python-pool, 1..N ARM64)",
+          "label": "Python Worker Pool (rea-python-pool, 1..N ARM64)",
           "parentId": null,
           "position": {
             "x": 1148,
@@ -2777,16 +2777,16 @@
       "nodes": [
         {
           "attributes": {
-            "description": "Dlaczego: Wyjaśnia recenzentowi, po co w systemie istnieje warstwa Hatchet, pula workerów i brama Instructor + LiteLLM Router oraz jak chronią limit <=15 RPM przy 1000+ tenantach. Co: Karta legendy strony P5 spinająca 16 węzłów grafowych (Hatchet Engine, re-python-pool, 4 workflowy, moduły LLM, failover MOD-01/02 i sekrety .env).",
+            "description": "Dlaczego: Wyjaśnia recenzentowi, po co w systemie istnieje warstwa Hatchet, pula workerów i brama Instructor + LiteLLM Router oraz jak chronią limit <=15 RPM przy 1000+ tenantach. Co: Karta legendy strony P5 spinająca 16 węzłów grafowych (Hatchet Engine, rea-python-pool, 4 workflowy, moduły LLM, failover MOD-01/02 i sekrety .env).",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
-            "how_to_read": "Read left to right: MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:re-python-pool -> 4 workflows (scheduler, city-ingest <=15 RPM, health, delivery durable_task) -> listing_verifier / filter_assistant -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on activity pages P7/P8.",
+            "how_to_read": "Read left to right: MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows (scheduler, city-ingest <=15 RPM, health, delivery durable_task) -> listing_verifier / filter_assistant -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on activity pages P7/P8.",
             "last_change": "day-0:baseline",
             "page_code": "P5",
             "releases": "day-0, SL-03, SL-05, SL-06",
             "role": "page-guide"
           },
           "id": "note-guide-p5",
-          "label": "Przewodnik P5 (Hatchet Multi-Tenant): hatchet-bundle + re-python-pool + 4 workflowy + Instructor/LiteLLM MOD-02",
+          "label": "Przewodnik P5 (Hatchet Multi-Tenant): hatchet-bundle + rea-python-pool + 4 workflowy + Instructor/LiteLLM MOD-02",
           "parentId": null,
           "position": {
             "x": 12,
@@ -2838,16 +2838,16 @@
         {
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/workflows/worker_main.py",
-            "description": "Dlaczego: Pozwala niezależnie skalować przetwarzanie w tle (1..N replik ARM64) i centralnie rejestrować globalny limit portal-global-rpm (15/min) bez obciążania procesu API. Co: Pula workerów Python (re-python-pool ze wspólnego obrazu Containerfile.api) odbierająca zadania po gRPC hatchet:7077 w sieci hatchet-net.",
+            "description": "Dlaczego: Pozwala niezależnie skalować przetwarzanie w tle (1..N replik ARM64) i centralnie rejestrować globalny limit portal-global-rpm (15/min) bez obciążania procesu API. Co: Pula workerów Python (rea-python-pool ze wspólnego obrazu Containerfile.api) odbierająca zadania po gRPC hatchet:7077 w sieci hatchet-net.",
             "implementation_status": "not_started",
             "last_change": "2026-12-10:not_started",
             "releases": "day-0, SL-03, SL-05",
             "slice_id": "SL-03, SL-05, SL-07",
             "slice_progress": "h1=not_started h2=not_started h3=not_started",
-            "uid": "worker:re-python-pool"
+            "uid": "worker:rea-python-pool"
           },
           "id": "ht-worker",
-          "label": "worker:re-python-pool (1..N replik ARM64)",
+          "label": "worker:rea-python-pool (1..N replik ARM64)",
           "parentId": null,
           "position": {
             "x": 800,
@@ -6609,9 +6609,9 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Pokazuje jak system obsługuje skanowanie 7 portali w limicie <=15 RPM, izolację tenantów i failover LLM bez blokowania API. Co: Odnośnik TOC (crossReference) do strony P5 z 17 węzłami topologii Hatchet (hatchet-bundle, re-python-pool, 4 workflowy, Instructor + LiteLLM Router, sekrety .env).",
+            "description": "Dlaczego: Pokazuje jak system obsługuje skanowanie 7 portali w limicie <=15 RPM, izolację tenantów i failover LLM bez blokowania API. Co: Odnośnik TOC (crossReference) do strony P5 z 17 węzłami topologii Hatchet (hatchet-bundle, rea-python-pool, 4 workflowy, Instructor + LiteLLM Router, sekrety .env).",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
-            "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:re-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
+            "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
             "last_change": "day-0:baseline",
             "page_code": "P5",
             "releases": "day-0, SL-03, SL-05, SL-06",
