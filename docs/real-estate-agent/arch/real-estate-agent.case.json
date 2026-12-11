@@ -1,7 +1,7 @@
 {
   "activePageId": "page-0",
   "coordinateSpace": "relative",
-  "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierająca) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`SL-01` H1 + `Hatchet` / `hatchet-bundle`)\n\n### Cel i zakres strony\nSamodzielny punkt wejścia i **spis treści (TOC)** całego 7-stronicowego modelu architektonicznego `real-estate-agent.case.json` w standardzie samo-dokumentowania **`A + B + C1`**, zaprojektowany tak, aby po eksporcie `Markdown (ADR/Wiki)` lub otwarciu w GUI `CASE-LLM` (`http://127.0.0.1:4173/`) każda osoba (nietechniczna i techniczna) w 60 sekund zrozumiała **po co istnieje** każda strona modelu i **co zawiera**.\n\n### Po co jest każdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co zawiera / robi) |\n|---|---|---|\n| **`note-guide-p0`** | Zapewnia osobie otwierającej model natychmiastową instrukcję nawigacji, filtrowania i reguł edycji SSoT | Opisuje kolejność czytania `P1–P6`, obsługę `FilterPanel`, `Heatmap`, snapshotów `Ctrl+Alt+S` oraz zakaz ręcznej edycji JSON |\n| **`p0-card-p1` (`P1`)** | Umożliwia rozliczalność biznesową i audyt RBAC przed kodowaniem | Wskazuje macierz RTM (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`), reguły dostępu i podział MVP vs Faza 2 |\n| **`p0-card-p2` (`P2`)** | Pokazuje granice sieciowe i fizyczną izolację pakietów runtime przed wdrożeniem | Wskazuje mapę C4 kontenerów `real-estate-agent`, `hatchet-bundle` (`hatchet-net`) i 3 integracji zewnętrznych |\n| **`p0-card-p3` (`P3`)** | Chroni przed wyciekiem pól wrażliwych (`password_hash`, `token_hash`) i niejednoznacznością schematu bazy | Wskazuje encje bazodanowe `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`) oraz starter `Item*` |\n| **`p0-card-p4` (`P4`)** | Eliminuje rozjazd między dokumentacją a faktycznie wdrożonym serwerem API | Wskazuje deterministyczną projekcję aktualnego `openapi.json` odświeżaną automatycznie w Reverse-Sync (F5) |\n| **`p0-card-p5` (`P5`)** | Umożliwia bezpieczną skalowalność `1000+` tenantów bez przekraczania `<=15 RPM` i bez utraty powiadomień | Wskazuje topologię `Hatchet` (`hatchet-bundle`), pulę `re-python-pool`, 4 workflowy, `Instructor + LiteLLM Router` i sekrety `.env` |\n| **`p0-card-p6` (`P6`)** | Pozwala zweryfikować na Bramce H1 bezpieczeństwo `invite-only`, brak wyścigów i revokację sesji przed napisaniem kodu | Wskazuje 4-pasowy diagram aktywności UML 2.5 `/auth/*` (`401/403/410/422`, `FOR UPDATE`, `BR-09`, `token_version++`) |\n\n### Jak korzystać z modelu i eksportu `Markdown (ADR/Wiki)`\n- **W GUI `CASE-LLM` (`http://127.0.0.1:4173/`):** kliknij dowolną kartę `p0-card-p1..p6` (nawigacja `crossReferences`) lub zakładkę strony; używaj `FilterPanel` (`~ zawiera`, `+ Sąsiedzi 1-hop/2-hop`), `Analiza → Heatmap` oraz `Ctrl+Alt+S` (`*.snapshot.json`).\n- **Eksport dokumentacji (`ADR/Wiki`):** wybierz `Plik ▾ → Eksport → Markdown (ADR/Wiki)` na wybranej stronie (albo wywołaj MCP `export_view(format=\"markdown\")`) — plik zapisuje się z numerem i nazwą strony (`_NN-nazwa-strony.md`).\n- **Reguła SSoT:** nigdy nie edytuj `.case.json` ręcznie — wszystkie zmiany wprowadzaj wyłącznie przez MCP `case-llm` z `expectedRevision`.\n\n### Powiązane dokumenty SSoT\n- `AGENTS.md` · `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `docs/real-estate-agent/real-estate-agent_user_guide.md`",
+  "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierajaca) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`SL-01` H1 + `C4 Component` + `Hatchet` / `hatchet-bundle`)\n\n### Cel i zakres strony\nSamodzielny punkt wejscia i **spis tresci (TOC)** calego 7-stronicowego modelu architektonicznego `real-estate-agent.case.json` w standardzie samo-dokumentowania **`A + B + C1`**, zaprojektowany tak, aby po eksporcie `Markdown (ADR/Wiki)` lub otwarciu w GUI `CASE-LLM` (`http://127.0.0.1:4173/`) kazda osoba (nietechniczna i techniczna) w 60 sekund zrozumiala **po co istnieje** kazda strona modelu i **co zawiera**.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co zawiera / robi) |\n|---|---|---|\n| **`note-guide-p0`** | Zapewnia osobie otwierajacej model natychmiastowa instrukcje nawigacji, filtrowania i regul edycji SSoT | Opisuje kolejnosc czytania `P1-P6`, obsluge `FilterPanel`, `Heatmap`, snapshotow `Ctrl+Alt+S` oraz zakaz recznej edycji JSON |\n| **`p0-card-p1` (`P1`)** | Umozliwia rozliczalnosc biznesowa i audyt RBAC przed kodowaniem | Wskazuje macierz RTM (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`), reguly dostepu i podzial MVP vs Faza 2 |\n| **`p0-card-p2` (`P2`)** | Pokazuje granice sieciowe i fizyczna izolacje pakietow runtime przed wdrozeniem | Wskazuje mape C4 kontenerow `real-estate-agent`, `hatchet-bundle` (`hatchet-net`) i 3 integracji zewnetrznych |\n| **`p0-card-p3` (`P3`)** | Chroni przed wyciekiem pol wrazliwych (`password_hash`, `token_hash`) i niejednoznacznoscia schematu bazy | Wskazuje encje bazodanowe `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`) oraz starter `Item*` |\n| **`p0-card-p4` (`P4`)** | Eliminuje rozjazd miedzy dokumentacja a faktycznie wdrożonym serwerem API | Wskazuje deterministyczna projekcje aktualnego `openapi.json` odswiezana automatycznie w Reverse-Sync (F5) |\n| **`p0-card-p5` (`P5`)** | Zapewnia pelny widok C4 Component technicznych modulow aplikacji i bezpiecznej skalowalnosci `<=15 RPM` | Wskazuje 4 grupy (25 komponentow): `Web PWA` (`apps/web`), `Backend API` (`apps/api` + budzet LLM), `Hatchet Orchestration` i `LLM Gateway` (`MOD-01/02`) |\n| **`p0-card-p6` (`P6`)** | Pozwala zweryfikowac na Bramce H1 bezpieczenstwo `invite-only`, brak wyscigow i revokacje sesji przed napisaniem kodu | Wskazuje 4-pasowy diagram aktywnosci UML 2.5 `/auth/*` (`401/403/410/422`, `FOR UPDATE`, `BR-09`, `token_version++`) |\n\n### Jak korzystac z modelu i eksportu `Markdown (ADR/Wiki)`\n- **W GUI `CASE-LLM` (`http://127.0.0.1:4173/`):** kliknij dowolna karte `p0-card-p1..p6` (nawigacja `crossReferences`) lub zakladke strony; uzywaj `FilterPanel` (`~ zawiera`, `+ Sasiedzi 1-hop/2-hop`), `Analiza -> Heatmap` oraz `Ctrl+Alt+S` (`*.snapshot.json`).\n- **Eksport dokumentacji (`ADR/Wiki`):** wybierz `Plik -> Eksport -> Markdown (ADR/Wiki)` na wybranej stronie (albo wywolaj MCP `export_view(format=\"markdown\")`) — plik zapisuje sie z numerem i nazwa strony (`_NN-nazwa-strony.md`).\n- **Regula SSoT:** nigdy nie edytuj `.case.json` recznie — wszystkie zmiany wprowadzaj wylacznie przez MCP `case-llm` z `expectedRevision`.\n\n### Powiazane dokumenty SSoT\n- `AGENTS.md` · `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `docs/real-estate-agent/real-estate-agent_user_guide.md`",
   "diagramProfile": "component",
   "direction": "LR",
   "edges": [],
@@ -173,10 +173,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Pokazuje jak system obsługuje skanowanie 7 portali w limicie <=15 RPM, izolację tenantów i failover LLM bez blokowania API. Co: Odnośnik TOC (crossReference) do strony P5 z 17 węzłami topologii Hatchet (hatchet-bundle, rea-python-pool, 4 workflowy, Instructor + LiteLLM Router, sekrety .env).",
+        "description": "Dlaczego: Zapewnia pelny widok C4 Component technicznych modulow aplikacji (Web PWA, Backend API, Hatchet Orchestration, LLM Gateway) do analizy zaleznosci i blast radius. Co: Odnosnik TOC (crossReference) do strony P5 obejmujacej 4 grupy i 25 komponentow technicznych (SvelteKit/SDK/SSE/SW, FastAPI/Guard/Schemas/Repo/Events/Budget, Hatchet Engine/Worker/4 workflowy, Instructor + LiteLLM MOD-01/02 i sekrety .env).",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
         "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
-        "last_change": "day-0:baseline",
+        "last_change": "day-0:c4-component",
         "page_code": "P5",
         "releases": "day-0, SL-03, SL-05, SL-06",
         "role": "page-toc-card",
@@ -192,7 +192,7 @@
         }
       ],
       "id": "p0-card-p5",
-      "label": "5) P5: Hatchet Orchestration Topology — hatchet-bundle, worker pool 1..N, limit <=15 RPM i Instructor/LiteLLM",
+      "label": "5) P5: C4 Component - System & Orchestration — Moduly Web PWA, Backend API, Hatchet i LLM Gateway",
       "parentId": null,
       "position": {
         "x": 338,
@@ -2319,6 +2319,15 @@
             "slice_progress": "h1=pending h2=not_started h3=not_started",
             "stack": "SvelteKit 2 + Svelte 5 + Tabler 1.7.5"
           },
+          "crossReferences": [
+            {
+              "attributeKey": "c4_components",
+              "id": "xref-1",
+              "note": "P5: komponenty wewnetrzne Web PWA (comp-web-ui)",
+              "targetNodeId": "comp-web-ui",
+              "targetPageId": "page-3"
+            }
+          ],
           "id": "c4-web",
           "label": "MyFramework Web PWA",
           "parentId": null,
@@ -2345,6 +2354,15 @@
             "slice_progress": "h1=pending h2=not_started h3=not_started",
             "stack": "FastAPI + Pydantic v2 + CRUDRouter"
           },
+          "crossReferences": [
+            {
+              "attributeKey": "c4_components",
+              "id": "xref-1",
+              "note": "P5: komponenty wewnetrzne Backend API (ht-api-facade)",
+              "targetNodeId": "ht-api-facade",
+              "targetPageId": "page-3"
+            }
+          ],
           "id": "c4-api",
           "label": "MyFramework API (domain_api_facade)",
           "parentId": null,
@@ -2599,7 +2617,7 @@
       ]
     },
     {
-      "description": "> **Strona:** `P5: Hatchet Orchestration Topology` (`page-3`) · **Profil:** `component` (`LR`) · **Status:** Aktualna topologia orkiestracji (`17` własnych węzłów: `16` grafowych + `note-guide-p5`)\n\n### Cel i zakres strony\nSzczegółowa topologia runtime warstwy orkiestracji **Hatchet** (`hatchet-bundle`), puli workerów Python (`re-python-pool`), 4 workflowów domenowych, bramy **`Instructor + LiteLLM Router`** oraz sekretów `.env` (`chmod 600`) — wyjaśnia **po co istnieje każdy element** w architekturze multi-tenant (`1000+` użytkowników).\n\n### Po co jest każdy element (`Dlaczego` / `Co`)\n| Element (`P5`) | Dlaczego (po co istnieje) | Co (co robi / gwarantuje) |\n|---|---|---|\n| **`ht-api-facade`** | Oddziela krótkie żądania HTTP użytkowników od ciężkich zadań tła i utrzymuje jeden spójny dostęp do PostgreSQL/Redis | FastAPI `domain_api_facade` wyzwalający skany przez `hatchet.event.aio_push` i synchronicznie wywołujący Read-Only `filter_assistant` |\n| **`ht-engine`** | Zapewnia trwałe kolejki, harmonogramy cron, globalne limity RPM i obserwowalność wykonań bez ręcznego budowania brokera | Silnik Go `hatchet-lite` w `hatchet-bundle`: prywatny panel `:8888` (`hatchet-tailscale`, tylko `ROL-01`) i gRPC `:7077` w `hatchet-net` |\n| **`ht-worker`** | Pozwala poziomo skalować wykonawców (`1..N` replik ARM64) i egzekwować globalny limit `portal-global-rpm <=15/min` poza API | Pula workerów Python `re-python-pool` (wspólny obraz `Containerfile.api`) wykonująca wszystkie 4 workflowy domenowe |\n| **`ht-wf-scheduler`** | Automatyzuje cykliczne odświeżanie miast wg priorytetu `Hot/Warm/Cold` i twardo pilnuje okna ciszy `R8` (`0 RPM`) | Workflow `on_crons` (`*/15 * * * *`) odczytujący należne pary `(city_slug, property_type)` i wyzwalający `city-ingest` przez `aio_run_no_wait` |\n| **`ht-wf-city-ingest`** | Chroni portale przed przekroczeniem `<=15 RPM` i łączy równoczesne skany tego samego miasta przez wielu tenantów w 1 pobranie | Główny DAG pobierania (`RateLimit <=15/min`, `CANCEL_NEWEST`, tryby `full_scan`/`preview`/`pre_sweep`, zwrot żetonu przy `0/7`, TERYT `street_norm`, Inverted Filter Matcher, Redis SSE) |\n| **`ht-wf-health`** | Wykrywa awarie lub blokady po stronie portali zanim użytkownicy stracą żetony skanowania | Harmonogram `on_crons` uruchamiający 7 równoległych sond i zapisujący wyniki do `portal_health_checks` dla `/admin` |\n| **`ht-wf-delivery`** | Zapobiega blokowaniu innych tenantów przez powolne wysyłki i pozwala spać w ciszy nocnej przy `0` zajętych slotach workera | Trwały workflow `@durable_task` (`GROUP_ROUND_ROBIN` per `workspace_id`, `ctx.aio_sleep_for`) wysyłający Web Push VAPID (`410 Gone -> revoked_at`) i SMTP |\n| **`ht-prompt-verify`** | Redukuje koszt LLM do 1 wywołania na nową/zmienioną ofertę i eliminuje niepoprawny JSON z odpowiedzi modelu | Wersjonowany moduł Python (`listing_verifier`, testowany w `pytest`) zwracający `VerifiedListingResult` (`StrictModel`) |\n| **`ht-prompt-assist`** | Umożliwia filtrowanie językiem naturalnym w `0 RPM` bez ryzyka niezamierzonej mutacji stanu ani uruchamiania skanów | Synchroniczny moduł Read-Only (`filter_assistant`, `POST /workspaces/{wsId}/assistant/parse-filters`) zwracający `FilterProposalStrictModel` do 1-tap `Zastosuj` |\n| **`ht-llm-gw`** | Izoluje kod domenowy od zmian API dostawców LLM, wymusza brak narzędzi OS/browser oraz zapewnia automatyczny failover | Brama `Instructor` (walidacja `Pydantic v2 StrictModel` + retry) + `LiteLLM Router` (`MOD-01 -> MOD-02` na `429`/`5xx`/timeout) |\n| **`ht-model-main` / `ht-prov-main`** | Optymalizuje codzienny koszt i jakość ekstrakcji ofert oraz propozycji filtrów | Główny slot modelu `MOD-01` i jego niezależny zewnętrzny dostawca API |\n| **`ht-model-fb` / `ht-prov-fb`** | Zapobiega zatrzymaniu weryfikacji ofert i Asystenta podczas awarii lub limitu RPM dostawcy głównego | Zapasowy slot modelu `MOD-02` u odrębnego zewnętrznego dostawcy uruchamiany automatycznie przy błędzie `MOD-01` |\n| **`ht-secret-hatchet` / `ht-secret-llm`** | Zapobiegają wyciekowi tokenów i kluczy API do repozytorium Git i obrazów kontenerów | Plik `.env` (`chmod 600`) dostarczający `HATCHET_CLIENT_TOKEN` oraz `LLM_MAIN_API_KEY` / `LLM_FB1_API_KEY` wyłącznie po nazwach zmiennych |\n\n### Jak czytać diagram i sekcję `Diagram (Mermaid)`\n- Kierunek `LR`: `MyFramework API → Hatchet Engine (hatchet-net :7077) → worker:re-python-pool → 4 workflowy → moduły LLM → Instructor/LiteLLM → model:main / model:fb1 → niezależni dostawcy (provider:main / provider:fb1)`.\n- Powiązania z zewnętrznymi kontenerami (`c4-hatchet-pg`, `c4-pg`, `c4-redis`, `c4-portals`, `c4-notify`) zamodelowano jako `crossReferences` do `P2`.\n- Szczegółowe przepływy krok-po-kroku (DAG `activity`) powstają na dedykowanych stronach `P7: flow-sl03-hatchet-ingest` (`SL-03`) i `P8: flow-sl05-scan-delivery` (`SL-05`).\n\n### Powiązane dokumenty SSoT\n- `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§6) · `.agents/skills/myframework-hatchet-bridge/SKILL.md` · `apps/api/src/real_estate_agent/workflows/` · `apps/api/src/real_estate_agent/llm/`",
+      "description": "> **Strona:** `P5: C4 Component - System & Orchestration` (`page-3`) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`Web PWA` + `Backend API` + `Hatchet` + `LLM Gateway`)\n\n### Cel i zakres strony\nPelny widok **C4 Component** technicznych modulow aplikacji `real-estate-agent` pogrupowanych w 4 warstwy (`Web PWA`, `Backend API`, `Hatchet Orchestration`, `LLM Gateway`). Pozwala przeanalizowac zaleznosci miedzy komponentami, `blast radius` zmian w kodzie oraz izolacje `<=15 RPM`, budzetu LLM (`U-14`) i failoveru `MOD-01 -> MOD-02` bez cykli SCC.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co robi / zawiera) |\n|---|---|---|\n| **`note-guide-p5`** | Wyjasnia uklad 4 grup komponentow i kierunek zaleznosci DAG na stronie P5 | Karta legendy strony P5 z instrukcja czytania i odnosnikami SSoT |\n| **`grp-web`** | Wyznacza granice komponentow frontendu Mobile-First PWA (`apps/web`) | Grupuje `comp-web-ui`, `comp-web-sdk`, `comp-web-sse` i `comp-web-sw` |\n| **`comp-web-ui`** | Dostarcza interfejs Mobile-First PWA (Szablon A + `/admin`) z 7 stanami UX | Widoki SvelteKit 2 + Svelte 5 + Tabler 1.7.5, `toasts.svelte.ts`, `UxScenarioBar` |\n| **`comp-web-sdk`** | Eliminuje dryft kontraktu HTTP miedzy frontendem a backendem | Wygenerowany klient `@hey-api/openapi-ts` (`src/client/`) + `errors.ts` + `proto.svelte.ts` |\n| **`comp-web-sse`** | Zapewnia aktualizacje na zywo bez pollingu i ze wznowieniem po rozlaczeniu | Klient `ResourceStream` (`sse.svelte.ts`) z `Last-Event-ID` |\n| **`comp-web-sw`** | Umozliwia instalacje PWA i odbior Web Push VAPID bez psucia wywolan API | `service-worker.ts` z regula bypass dla `/api/*` i SSE |\n| **`grp-api`** | Wyznacza granice komponentow backendu FastAPI (`apps/api`) | Grupuje `ht-api-facade`, `comp-api-guard`, `comp-api-schemas`, `comp-api-repo`, `comp-api-events`, `comp-llm-budget` |\n| **`ht-api-facade`** | Stanowi jedyny punkt wejscia HTTP dla PWA i `/admin` | Aplikacja FastAPI (`main.py`, `CRUDRouter`) wystawiajaca `/auth/*`, `/geo/*`, `/workspaces/{wsId}/*`, `/push/*`, `/admin/*` |\n| **`comp-api-guard`** | Egzekwuje bezpieczenstwo multi-tenant RLS, revokacje `token_version` i korelacje logow | `WorkspaceGuard`, `trace.py`, `ScenarioMiddleware` (wylacznie `APP_ENV=prototype`) |\n| **`comp-api-schemas`** | Stanowi wykonywalne zrodlo prawdy OpenAPI 3.1 i chroni przed wyciekiem pol wrazliwych | Modele Pydantic v2 (`StrictModel`, `AuditFields`, `ErrorResponse`) w `schemas/` |\n| **`comp-api-repo`** | Oddziela logike od bazy danych i egzekwuje izolacje wierszy PG 16 RLS | `AsyncSQLAlchemyRepository`, `TinyDBRepository`, `db/models.py`, `db/session.py`, migracje Alembic |\n| **`comp-api-events`** | Rozglasza postep skanow, dopasowania i alerty budzetu do PWA bez blokowania workerow | `EventBroker` / `RedisStreamsEventBroker` (`core/events.py`, `Last-Event-ID`) |\n| **`comp-llm-budget`** | Wymusza twardy limit dzienny kosztu LLM per `workspace_id` (`U-14`) | `assert_budget`, `record_usage`, `SqlUsageStore` (`llm_usage`) i zdarzenie `llm.budget_exceeded` |\n| **`grp-hatchet`** | Wyznacza granice warstwy orkiestracji asynchronicznej (`hatchet-bundle` + `workflows/`) | Grupuje silnik Hatchet, pule workerow, 4 workflowy i sekret klienta |\n| **`ht-engine`** | Zapewnia trwala kolejke zadan, harmonogramy cron i globalny limit RPM | Silnik Hatchet (`hatchet-lite`) w `hatchet-bundle` (UI `:8888`, gRPC `:7077` w `hatchet-net`) |\n| **`ht-worker`** | Skaluje przetwarzanie asynchroniczne i odciaza kontener API | Pula workerow Python `worker:rea-python-pool` (`1..N` replik ARM64) |\n| **`ht-wf-scheduler`** | Steruje periodycznym skanowaniem z poszanowaniem ciszy nocnej R8 (`0 RPM`) | Workflow `global-ingest-scheduler` (`on_crons`) uruchamiajacy fan-out miast |\n| **`ht-wf-city-ingest`** | Chroni portale przed przeciazeniem (`<=15 RPM`) i deduplikuje skany miast | Workflow `city-ingest` (`RateLimit`, `CANCEL_NEWEST`), upsert PG i Inverted Filter Matcher |\n| **`ht-wf-health`** | Monitoruje dostepnosc 7 portali niezaleznie od skanow uzytkownikow | Workflow `portal-health-probe` (`on_crons`) |\n| **`ht-wf-delivery`** | Gwarantuje sprawiedliwe i trwale doreczenie alertow w strefach ciszy | Workflow `delivery-dispatch` (`durable_task`, `GROUP_ROUND_ROBIN`, `aio_sleep_for`) |\n| **`ht-secret-hatchet`** | Autoryzuje polaczenia gRPC z silnikiem Hatchet bez hardkodowania sekretow | `HATCHET_CLIENT_TOKEN` w `.env` (`chmod 600`) |\n| **`grp-llm`** | Wyznacza granice bramy modeli jezykowych i failoveru `MOD-01 -> MOD-02` | Grupuje moduly promptow, brame LLM, modele, dostawcow i klucze `.env` |\n| **`ht-prompt-verify`** | Strukturyzuje atrybuty ofert (`1x/oferta` w `full_scan`) bez narzedzi OS/browser | `listing_verifier` (`VerifiedListingResult StrictModel`, allowlista `quality_flags`) |\n| **`ht-prompt-assist`** | Zamienia opis w jezyku naturalnym na propozycje filtrow (`0 RPM` Read-Only) | `filter_assistant` (`FilterProposalStrictModel`, sanityzacja `explanation_pl`) |\n| **`ht-llm-gw`** | Zapewnia spojna walidacje Pydantic, budzet i automatyczny failover modeli | `service:llm-gateway` (`Instructor + LiteLLM Router`, `structured_call`) |\n| **`ht-model-main` / `ht-model-fb`** | Eliminuje pojedynczy punkt awarii dostawcy LLM (`MOD-01 -> MOD-02`) | Sloty `re-primary` i `re-fallback` z retry i przelaczeniem przy `429/5xx/timeout` |\n| **`ht-prov-main` / `ht-prov-fb`** | Separuje ryzyko limitow i awarii miedzy dwoch roznych dostawcow LLM | Zewnetrzne API dostawcow (`provider:main`, `provider:fb1 distinct`) |\n| **`ht-secret-llm`** | Chroni klucze API dostawcow LLM przed wyciekiem do repozytorium | `LLM_MAIN_API_KEY` i `LLM_FB1_API_KEY` referencjonowane przez nazwe zmiennej `.env` (`chmod 600`) |\n\n### Jak czytac diagram i sekcje Diagram (Mermaid)\n- **Kierunek `LR`:** od lewej `Web PWA` -> `Backend API` -> `Hatchet Orchestration` -> `LLM Gateway`.\n- **Czysty DAG (`0` cykli SCC):** krawedzie wskazuja kierunek zaleznosci/wywolania; wspoldzielone warstwy (`comp-api-repo`, `comp-api-events`) sa wezlami docelowymi zarowno dla API, jak i dla workerow Hatchet oraz bramy budzetu LLM.\n- **Filtrowanie `FilterPanel`:** `releases ~ SL-01` (zakres IAM/PWA), `releases ~ SL-03` (ingest + LLM + budzet), `artifact ~ apps/web` (komponenty frontendu).\n\n### Powiazane dokumenty SSoT\n- `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `docs/unity/case_llm_devops_v02.md` · `.agents/skills/myframework-hatchet-bridge/SKILL.md`",
       "diagramProfile": "component",
       "direction": "LR",
       "edges": [
@@ -2770,27 +2788,139 @@
           "relationType": "association",
           "source": "ht-prov-fb",
           "target": "ht-secret-llm"
+        },
+        {
+          "attributes": {},
+          "id": "edge-22",
+          "label": "calls typed SDK (7 stanow UX)",
+          "relationType": "sync_arrow",
+          "source": "comp-web-ui",
+          "target": "comp-web-sdk"
+        },
+        {
+          "attributes": {},
+          "id": "edge-23",
+          "label": "subscribes live status & matches",
+          "relationType": "async_arrow",
+          "source": "comp-web-ui",
+          "target": "comp-web-sse"
+        },
+        {
+          "attributes": {},
+          "id": "edge-24",
+          "label": "registers PWA & Push VAPID",
+          "relationType": "association",
+          "source": "comp-web-ui",
+          "target": "comp-web-sw"
+        },
+        {
+          "attributes": {},
+          "id": "edge-25",
+          "label": "HTTPS REST /api/* (JWT + JSON)",
+          "relationType": "sync_arrow",
+          "source": "comp-web-sdk",
+          "target": "ht-api-facade"
+        },
+        {
+          "attributes": {},
+          "id": "edge-26",
+          "label": "SSE /api/.+/events (Last-Event-ID)",
+          "relationType": "async_arrow",
+          "source": "comp-web-sse",
+          "target": "comp-api-events"
+        },
+        {
+          "attributes": {},
+          "id": "edge-27",
+          "label": "authz WorkspaceGuard + RLS + trace_id",
+          "relationType": "sync_arrow",
+          "source": "ht-api-facade",
+          "target": "comp-api-guard"
+        },
+        {
+          "attributes": {},
+          "id": "edge-28",
+          "label": "validates StrictModel DTOs (OpenAPI 3.1)",
+          "relationType": "sync_arrow",
+          "source": "ht-api-facade",
+          "target": "comp-api-schemas"
+        },
+        {
+          "attributes": {},
+          "id": "edge-29",
+          "label": "CRUD + RLS queries (PG 16 / TinyDB)",
+          "relationType": "sync_arrow",
+          "source": "ht-api-facade",
+          "target": "comp-api-repo"
+        },
+        {
+          "attributes": {},
+          "id": "edge-30",
+          "label": "streams & publishes SSE events",
+          "relationType": "async_arrow",
+          "source": "ht-api-facade",
+          "target": "comp-api-events"
+        },
+        {
+          "attributes": {},
+          "id": "edge-31",
+          "label": "shared PG upsert + Inverted Filter Matcher",
+          "relationType": "sync_arrow",
+          "source": "ht-wf-city-ingest",
+          "target": "comp-api-repo"
+        },
+        {
+          "attributes": {},
+          "id": "edge-32",
+          "label": "publishes scan stage & match SSE",
+          "relationType": "async_arrow",
+          "source": "ht-wf-city-ingest",
+          "target": "comp-api-events"
+        },
+        {
+          "attributes": {},
+          "id": "edge-33",
+          "label": "assert_budget + record_usage (U-14)",
+          "relationType": "sync_arrow",
+          "source": "ht-llm-gw",
+          "target": "comp-llm-budget"
+        },
+        {
+          "attributes": {},
+          "id": "edge-34",
+          "label": "persists llm_usage ledger (PG 16)",
+          "relationType": "sync_arrow",
+          "source": "comp-llm-budget",
+          "target": "comp-api-repo"
+        },
+        {
+          "attributes": {},
+          "id": "edge-35",
+          "label": "emits llm.budget_exceeded SSE",
+          "relationType": "async_arrow",
+          "source": "comp-llm-budget",
+          "target": "comp-api-events"
         }
       ],
       "id": "page-3",
-      "name": "P5: Hatchet Orchestration Topology",
+      "name": "P5: C4 Component - System & Orchestration",
       "nodes": [
         {
           "attributes": {
-            "description": "Dlaczego: Wyjaśnia recenzentowi, po co w systemie istnieje warstwa Hatchet, pula workerów i brama Instructor + LiteLLM Router oraz jak chronią limit <=15 RPM przy 1000+ tenantach. Co: Karta legendy strony P5 spinająca 16 węzłów grafowych (Hatchet Engine, rea-python-pool, 4 workflowy, moduły LLM, failover MOD-01/02 i sekrety .env).",
+            "description": "Dlaczego: Zapewnia kompletny widok C4 Component calego systemu real-estate-agent (Web PWA, Backend API, Hatchet Orchestration i LLM Gateway) na jednej stronie z gwarancja 0 cykli SCC. Co: Karta legendy strony P5 spinajaca 4 grupy i 25 komponentow technicznych wraz z powiazaniami crossReferences do kontenerow na P2.",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
-            "how_to_read": "Read left to right: MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows (scheduler, city-ingest <=15 RPM, health, delivery durable_task) -> listing_verifier / filter_assistant -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on activity pages P7/P8.",
-            "last_change": "day-0:baseline",
+            "how_to_read": "Read left to right across 4 groups: Web PWA (apps/web) -> Backend API (apps/api) -> Hatchet Orchestration (workflows/) -> LLM Gateway (llm/). All edges form a pure DAG (0 SCC cycles); sinks are Guard, Schemas, Repositories, EventBroker, Service Worker, and .env secrets.",
+            "last_change": "day-0:c4-component",
             "page_code": "P5",
             "releases": "day-0, SL-03, SL-05, SL-06",
             "role": "page-guide"
           },
           "id": "note-guide-p5",
-          "label": "Przewodnik P5 (Hatchet Multi-Tenant): hatchet-bundle + rea-python-pool + 4 workflowy + Instructor/LiteLLM MOD-02",
+          "label": "Przewodnik P5 (C4 Component): Web PWA + Backend API + Hatchet Orchestration + LLM Gateway (4 grupy, 25 komponentow)",
           "parentId": null,
           "position": {
-            "x": 12,
-            "y": 212
+            "x": 410,
+            "y": 970
           },
           "showAttributes": false,
           "size": {
@@ -2822,10 +2952,10 @@
           ],
           "id": "ht-engine",
           "label": "Hatchet Engine (hatchet-bundle: UI :8888, gRPC :7077)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 518,
-            "y": 276
+            "x": 28,
+            "y": 125
           },
           "showAttributes": false,
           "size": {
@@ -2848,10 +2978,10 @@
           },
           "id": "ht-worker",
           "label": "worker:rea-python-pool (1..N replik ARM64)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 800,
-            "y": 256
+            "x": 244,
+            "y": 75
           },
           "showAttributes": false,
           "size": {
@@ -2874,10 +3004,10 @@
           },
           "id": "ht-wf-scheduler",
           "label": "workflow:global-ingest-scheduler (on_crons + R8)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 1082,
-            "y": 450
+            "x": 490,
+            "y": 168
           },
           "showAttributes": false,
           "size": {
@@ -2923,14 +3053,14 @@
           ],
           "id": "ht-wf-city-ingest",
           "label": "workflow:city-ingest (RateLimit 15 RPM, CANCEL_NEWEST)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 1364,
-            "y": 435
+            "x": 706,
+            "y": 169
           },
           "showAttributes": false,
           "size": {
-            "height": 92,
+            "height": 136,
             "width": 196
           },
           "stereotype": "workflow",
@@ -2949,10 +3079,10 @@
           },
           "id": "ht-wf-health",
           "label": "workflow:portal-health-probe (on_crons, 7 portali)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 1082,
-            "y": 235
+            "x": 490,
+            "y": 56
           },
           "showAttributes": false,
           "size": {
@@ -2984,10 +3114,10 @@
           ],
           "id": "ht-wf-delivery",
           "label": "workflow:delivery-dispatch (durable_task, GROUP_ROUND_ROBIN)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 1646,
-            "y": 306
+            "x": 922,
+            "y": 261
           },
           "showAttributes": false,
           "size": {
@@ -3000,24 +3130,24 @@
         {
           "attributes": {
             "artifact": "apps/api/src/real_estate_agent/main.py",
-            "description": "Dlaczego: Stanowi pojedynczy punkt wejścia HTTP/SSE pilnujący uprawnień i RLS, jednocześnie bez pośredniego HTTP wyzwalający orkiestrację Hatchet i dzielący repozytoria z workerem. Co: Fasada FastAPI (WorkspaceGuard, AsyncSQLAlchemyRepository, RedisStreamsEventBroker) wyzwalająca skany przez hatchet.event.aio_push i obsługująca synchroniczny filter_assistant.",
+            "description": "Dlaczego: Stanowi jedyny punkt wejscia HTTP dla PWA i administracji /admin, separujac kontrakt REST/SSE od zadan asynchronicznych Hatchet. Co: Aplikacja FastAPI (main.py, CRUDRouter) wystawiajaca grupy tras /auth/*, /geo/*, /workspaces/{wsId}/*, /push/* i /admin/*.",
             "implementation_status": "in_progress",
-            "last_change": "2026-12-10:in_progress",
+            "last_change": "day-0:c4-component",
             "releases": "day-0, SL-01, SL-03, SL-05, SL-06",
             "slice_id": "SL-01, SL-03, SL-05, SL-06",
             "slice_progress": "h1=pending h2=not_started h3=not_started",
             "uid": "service:domain_api_facade"
           },
           "id": "ht-api-facade",
-          "label": "MyFramework API (FastAPI + WorkspaceGuard + Redis SSE)",
-          "parentId": null,
+          "label": "api:routers-facade (FastAPI + CRUDRouter v2)",
+          "parentId": "grp-api",
           "position": {
-            "x": 236,
-            "y": 68
+            "x": 28,
+            "y": 129
           },
           "showAttributes": false,
           "size": {
-            "height": 92,
+            "height": 214,
             "width": 196
           },
           "stereotype": "service",
@@ -3036,10 +3166,10 @@
           },
           "id": "ht-prompt-verify",
           "label": "module:listing_verifier (VerifiedListingResult StrictModel)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 1646,
-            "y": 450
+            "x": 28,
+            "y": 71
           },
           "showAttributes": false,
           "size": {
@@ -3062,10 +3192,10 @@
           },
           "id": "ht-prompt-assist",
           "label": "module:filter_assistant (Read-Only 0 RPM, StrictModel)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 800,
-            "y": 12
+            "x": 28,
+            "y": 183
           },
           "showAttributes": false,
           "size": {
@@ -3088,10 +3218,10 @@
           },
           "id": "ht-llm-gw",
           "label": "service:llm-gateway (Instructor + LiteLLM Router)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 1928,
-            "y": 435
+            "x": 244,
+            "y": 87
           },
           "showAttributes": false,
           "size": {
@@ -3115,10 +3245,10 @@
           },
           "id": "ht-model-main",
           "label": "model:main (MOD-01)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 2210,
-            "y": 435
+            "x": 460,
+            "y": 71
           },
           "showAttributes": false,
           "size": {
@@ -3142,10 +3272,10 @@
           },
           "id": "ht-model-fb",
           "label": "model:fb1 (MOD-02)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 2492,
-            "y": 306
+            "x": 676,
+            "y": 56
           },
           "showAttributes": false,
           "size": {
@@ -3168,10 +3298,10 @@
           },
           "id": "ht-prov-main",
           "label": "provider:main (distinct)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 2774,
-            "y": 450
+            "x": 892,
+            "y": 168
           },
           "showAttributes": false,
           "size": {
@@ -3194,10 +3324,10 @@
           },
           "id": "ht-prov-fb",
           "label": "provider:fb1 (distinct)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 2774,
-            "y": 306
+            "x": 892,
+            "y": 56
           },
           "showAttributes": false,
           "size": {
@@ -3220,10 +3350,10 @@
           },
           "id": "ht-secret-hatchet",
           "label": "secret:HATCHET_CLIENT_TOKEN (.env 600)",
-          "parentId": null,
+          "parentId": "grp-hatchet",
           "position": {
-            "x": 1082,
-            "y": 91
+            "x": 490,
+            "y": 334
           },
           "showAttributes": false,
           "size": {
@@ -3246,10 +3376,10 @@
           },
           "id": "ht-secret-llm",
           "label": "secret:LLM_PROVIDER_KEYS (.env 600)",
-          "parentId": null,
+          "parentId": "grp-llm",
           "position": {
-            "x": 3056,
-            "y": 435
+            "x": 1108,
+            "y": 71
           },
           "showAttributes": false,
           "size": {
@@ -3257,6 +3387,302 @@
             "width": 196
           },
           "stereotype": "secret",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "description": "Dlaczego: Wydziela granice komponentow frontendu Mobile-First PWA (apps/web) w widoku C4 Component. Co: Grupuje warstwe widokow SvelteKit/Tabler, wygenerowany SDK OpenAPI, klienta strumieni SSE oraz Service Worker.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01"
+          },
+          "id": "grp-web",
+          "label": "Web PWA (apps/web)",
+          "parentId": null,
+          "position": {
+            "x": 715,
+            "y": 12
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 400,
+            "width": 478
+          },
+          "type": "group"
+        },
+        {
+          "attributes": {
+            "description": "Dlaczego: Wydziela granice komponentow backendu FastAPI (apps/api) w widoku C4 Component. Co: Grupuje fasade routingu, straznikow bezpieczenstwa/RLS, schematy Pydantic, warstwe repozytoriow PG/TinyDB, broker SSE i bramke budzetu LLM.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01"
+          },
+          "id": "grp-api",
+          "label": "Backend API (apps/api)",
+          "parentId": null,
+          "position": {
+            "x": 1289,
+            "y": 302
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 587,
+            "width": 498
+          },
+          "type": "group"
+        },
+        {
+          "attributes": {
+            "description": "Dlaczego: Wydziela granice warstwy orkiestracji asynchronicznej Hatchet (hatchet-bundle + workflows/). Co: Grupuje silnik Hatchet, pule workerow rea-python-pool, 4 workflowy domenowe oraz sekret klienta gRPC.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-03, SL-05"
+          },
+          "id": "grp-hatchet",
+          "label": "Hatchet Orchestration (workflows/)",
+          "parentId": null,
+          "position": {
+            "x": 47,
+            "y": 464
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 454,
+            "width": 1146
+          },
+          "type": "group"
+        },
+        {
+          "attributes": {
+            "description": "Dlaczego: Wydziela granice bramy modeli jezykowych (llm/) i polityki failoveru dwoch dostawcow. Co: Grupuje moduly listing_verifier i filter_assistant, brame Instructor + LiteLLM Router, sloty MOD-01/MOD-02, dostawcow i klucze .env.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-03, SL-06"
+          },
+          "id": "grp-llm",
+          "label": "LLM Gateway (llm/)",
+          "parentId": null,
+          "position": {
+            "x": 1883,
+            "y": 129
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 303,
+            "width": 1332
+          },
+          "type": "group"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/web/src/routes/+layout.svelte",
+            "description": "Dlaczego: Dostarcza interfejs Mobile-First PWA (Szablon A + /admin) z obsluga 7 stanow UX i celami dotykowymi >=48x48 px. Co: Widoki SvelteKit 2 + Svelte 5 + Tabler 1.7.5, store powiadomien (toasts.svelte.ts) oraz pasek scenariuszy prototypu (UxScenarioBar).",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01"
+          },
+          "id": "comp-web-ui",
+          "label": "web:svelte-tabler-ui (SvelteKit 2 + Svelte 5 + Tabler)",
+          "parentId": "grp-web",
+          "position": {
+            "x": 28,
+            "y": 79
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/web/src/lib/api/errors.ts",
+            "description": "Dlaczego: Eliminuje reczne zapytania fetch i dryft kontraktu HTTP miedzy frontendem a backendem. Co: Generowany deterministycznie klient TypeScript (@hey-api/openapi-ts w src/client/) oraz obsluga bledow 401/403/409/422 (errors.ts) i naglowkow prototypu (proto.svelte.ts).",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01"
+          },
+          "id": "comp-web-sdk",
+          "label": "web:openapi-sdk (@hey-api/openapi-ts + errors)",
+          "parentId": "grp-web",
+          "position": {
+            "x": 254,
+            "y": 56
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/web/src/lib/api/sse.svelte.ts",
+            "description": "Dlaczego: Umozliwia podglad postepu skanow i dopasowan na zywo bez odpytywania (pollingu) i ze wznowieniem po rozlaczeniu. Co: Klient ResourceStream subskrybujacy strumien SSE /api/.../events z naglowkiem Last-Event-ID i stanem Offline/Reconnecting.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-04, SL-05"
+          },
+          "id": "comp-web-sse",
+          "label": "web:resource-stream (SSE Last-Event-ID)",
+          "parentId": "grp-web",
+          "position": {
+            "x": 254,
+            "y": 168
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/web/src/service-worker.ts",
+            "description": "Dlaczego: Zapewnia instalowalnosc PWA, buforowanie zasobow statycznych i odbieranie powiadomien Web Push VAPID bez psucia danych na zywo. Co: Service Worker z twarda regula bypass dla /api/* i strumieni SSE.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01, SL-05"
+          },
+          "id": "comp-web-sw",
+          "label": "web:service-worker (PWA + Push, bypass /api/*)",
+          "parentId": "grp-web",
+          "position": {
+            "x": 254,
+            "y": 280
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/api/src/real_estate_agent/core/trace.py",
+            "description": "Dlaczego: Egzekwuje bezpieczenstwo multi-tenant (workspace_id RLS), natychmiastowa revokacje sesji (token_version) i korelacje logow przed wykonaniem logiki domenowej. Co: Warstwa straznikow i middleware (WorkspaceGuard, trace_id, ScenarioMiddleware wylacznie w APP_ENV=prototype).",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01"
+          },
+          "id": "comp-api-guard",
+          "label": "api:guard-middleware (WorkspaceGuard + Trace + Proto)",
+          "parentId": "grp-api",
+          "position": {
+            "x": 274,
+            "y": 190
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/api/src/real_estate_agent/schemas/base.py",
+            "description": "Dlaczego: Stanowi jedyne wykonywalne zrodlo prawdy dla kontraktu HTTP (OpenAPI 3.1) i chroni przed wyciekiem pol wrazliwych do DTO. Co: Modele Pydantic v2 (StrictModel, AuditFields, ErrorResponse) eksportowane deterministycznie przez export_openapi.py.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01"
+          },
+          "id": "comp-api-schemas",
+          "label": "api:pydantic-schemas (StrictModel -> OpenAPI 3.1)",
+          "parentId": "grp-api",
+          "position": {
+            "x": 274,
+            "y": 78
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/api/src/real_estate_agent/repositories/sqlalchemy_repo.py",
+            "description": "Dlaczego: Oddziela logike HTTP i workflowow od szczegolow bazy danych oraz zapewnia izolacje wierszy (PostgreSQL 16 RLS) i migracje Alembic. Co: Repozytoria AsyncSQLAlchemyRepository (PROD) i TinyDBRepository (prototype), modele SQLAlchemy 2.0 i sesje PG.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-01, SL-03"
+          },
+          "crossReferences": [
+            {
+              "attributeKey": "p2_pg_db",
+              "id": "xref-1",
+              "note": "[P2] PostgreSQL 16 (real_estate_agent RLS + pg_trgm)",
+              "targetNodeId": "c4-pg",
+              "targetPageId": "page-2"
+            }
+          ],
+          "id": "comp-api-repo",
+          "label": "api:repositories-db (SQLAlchemy RLS + TinyDB + Alembic)",
+          "parentId": "grp-api",
+          "position": {
+            "x": 274,
+            "y": 459
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/api/src/real_estate_agent/core/events.py",
+            "description": "Dlaczego: Rozglasza postep skanow, dopasowania ofert i alerty budzetu do podlaczonych klientow PWA bez blokowania workerow. Co: EventBroker i RedisStreamsEventBroker obslugujacy strumienie SSE z wznawianiem Last-Event-ID.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-04, SL-05"
+          },
+          "crossReferences": [
+            {
+              "attributeKey": "p2_redis_sse",
+              "id": "xref-1",
+              "note": "[P2] Redis 7 Streams (SSE Last-Event-ID)",
+              "targetNodeId": "c4-redis",
+              "targetPageId": "page-2"
+            }
+          ],
+          "id": "comp-api-events",
+          "label": "api:event-broker (Redis Streams SSE)",
+          "parentId": "grp-api",
+          "position": {
+            "x": 274,
+            "y": 303
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 136,
+            "width": 196
+          },
+          "stereotype": "component",
+          "type": "rectangle"
+        },
+        {
+          "attributes": {
+            "artifact": "apps/api/src/real_estate_agent/llm/budget.py",
+            "description": "Dlaczego: Wymusza twardy limit dzienny kosztu LLM per workspace_id (U-14) przed kazdym wywolaniem modelu i emituje zdarzenie llm.budget_exceeded. Co: Brama assert_budget / record_usage z rejestrem SqlUsageStore (tabela llm_usage) i MemoryUsageStore dla testow.",
+            "last_change": "day-0:c4-component",
+            "releases": "day-0, SL-03, SL-06"
+          },
+          "id": "comp-llm-budget",
+          "label": "llm:budget-gate (assert_budget + llm_usage)",
+          "parentId": "grp-api",
+          "position": {
+            "x": 28,
+            "y": 467
+          },
+          "showAttributes": false,
+          "size": {
+            "height": 92,
+            "width": 196
+          },
+          "stereotype": "component",
           "type": "rectangle"
         }
       ]
@@ -6435,7 +6861,7 @@
       ]
     },
     {
-      "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierająca) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`SL-01` H1 + `Hatchet` / `hatchet-bundle`)\n\n### Cel i zakres strony\nSamodzielny punkt wejścia i **spis treści (TOC)** całego 7-stronicowego modelu architektonicznego `real-estate-agent.case.json` w standardzie samo-dokumentowania **`A + B + C1`**, zaprojektowany tak, aby po eksporcie `Markdown (ADR/Wiki)` lub otwarciu w GUI `CASE-LLM` (`http://127.0.0.1:4173/`) każda osoba (nietechniczna i techniczna) w 60 sekund zrozumiała **po co istnieje** każda strona modelu i **co zawiera**.\n\n### Po co jest każdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co zawiera / robi) |\n|---|---|---|\n| **`note-guide-p0`** | Zapewnia osobie otwierającej model natychmiastową instrukcję nawigacji, filtrowania i reguł edycji SSoT | Opisuje kolejność czytania `P1–P6`, obsługę `FilterPanel`, `Heatmap`, snapshotów `Ctrl+Alt+S` oraz zakaz ręcznej edycji JSON |\n| **`p0-card-p1` (`P1`)** | Umożliwia rozliczalność biznesową i audyt RBAC przed kodowaniem | Wskazuje macierz RTM (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`), reguły dostępu i podział MVP vs Faza 2 |\n| **`p0-card-p2` (`P2`)** | Pokazuje granice sieciowe i fizyczną izolację pakietów runtime przed wdrożeniem | Wskazuje mapę C4 kontenerów `real-estate-agent`, `hatchet-bundle` (`hatchet-net`) i 3 integracji zewnętrznych |\n| **`p0-card-p3` (`P3`)** | Chroni przed wyciekiem pól wrażliwych (`password_hash`, `token_hash`) i niejednoznacznością schematu bazy | Wskazuje encje bazodanowe `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`) oraz starter `Item*` |\n| **`p0-card-p4` (`P4`)** | Eliminuje rozjazd między dokumentacją a faktycznie wdrożonym serwerem API | Wskazuje deterministyczną projekcję aktualnego `openapi.json` odświeżaną automatycznie w Reverse-Sync (F5) |\n| **`p0-card-p5` (`P5`)** | Umożliwia bezpieczną skalowalność `1000+` tenantów bez przekraczania `<=15 RPM` i bez utraty powiadomień | Wskazuje topologię `Hatchet` (`hatchet-bundle`), pulę `re-python-pool`, 4 workflowy, `Instructor + LiteLLM Router` i sekrety `.env` |\n| **`p0-card-p6` (`P6`)** | Pozwala zweryfikować na Bramce H1 bezpieczeństwo `invite-only`, brak wyścigów i revokację sesji przed napisaniem kodu | Wskazuje 4-pasowy diagram aktywności UML 2.5 `/auth/*` (`401/403/410/422`, `FOR UPDATE`, `BR-09`, `token_version++`) |\n\n### Jak korzystać z modelu i eksportu `Markdown (ADR/Wiki)`\n- **W GUI `CASE-LLM` (`http://127.0.0.1:4173/`):** kliknij dowolną kartę `p0-card-p1..p6` (nawigacja `crossReferences`) lub zakładkę strony; używaj `FilterPanel` (`~ zawiera`, `+ Sąsiedzi 1-hop/2-hop`), `Analiza → Heatmap` oraz `Ctrl+Alt+S` (`*.snapshot.json`).\n- **Eksport dokumentacji (`ADR/Wiki`):** wybierz `Plik ▾ → Eksport → Markdown (ADR/Wiki)` na wybranej stronie (albo wywołaj MCP `export_view(format=\"markdown\")`) — plik zapisuje się z numerem i nazwą strony (`_NN-nazwa-strony.md`).\n- **Reguła SSoT:** nigdy nie edytuj `.case.json` ręcznie — wszystkie zmiany wprowadzaj wyłącznie przez MCP `case-llm` z `expectedRevision`.\n\n### Powiązane dokumenty SSoT\n- `AGENTS.md` · `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `docs/real-estate-agent/real-estate-agent_user_guide.md`",
+      "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierajaca) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`SL-01` H1 + `C4 Component` + `Hatchet` / `hatchet-bundle`)\n\n### Cel i zakres strony\nSamodzielny punkt wejscia i **spis tresci (TOC)** calego 7-stronicowego modelu architektonicznego `real-estate-agent.case.json` w standardzie samo-dokumentowania **`A + B + C1`**, zaprojektowany tak, aby po eksporcie `Markdown (ADR/Wiki)` lub otwarciu w GUI `CASE-LLM` (`http://127.0.0.1:4173/`) kazda osoba (nietechniczna i techniczna) w 60 sekund zrozumiala **po co istnieje** kazda strona modelu i **co zawiera**.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co zawiera / robi) |\n|---|---|---|\n| **`note-guide-p0`** | Zapewnia osobie otwierajacej model natychmiastowa instrukcje nawigacji, filtrowania i regul edycji SSoT | Opisuje kolejnosc czytania `P1-P6`, obsluge `FilterPanel`, `Heatmap`, snapshotow `Ctrl+Alt+S` oraz zakaz recznej edycji JSON |\n| **`p0-card-p1` (`P1`)** | Umozliwia rozliczalnosc biznesowa i audyt RBAC przed kodowaniem | Wskazuje macierz RTM (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`), reguly dostepu i podzial MVP vs Faza 2 |\n| **`p0-card-p2` (`P2`)** | Pokazuje granice sieciowe i fizyczna izolacje pakietow runtime przed wdrozeniem | Wskazuje mape C4 kontenerow `real-estate-agent`, `hatchet-bundle` (`hatchet-net`) i 3 integracji zewnetrznych |\n| **`p0-card-p3` (`P3`)** | Chroni przed wyciekiem pol wrazliwych (`password_hash`, `token_hash`) i niejednoznacznoscia schematu bazy | Wskazuje encje bazodanowe `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`) oraz starter `Item*` |\n| **`p0-card-p4` (`P4`)** | Eliminuje rozjazd miedzy dokumentacja a faktycznie wdrożonym serwerem API | Wskazuje deterministyczna projekcje aktualnego `openapi.json` odswiezana automatycznie w Reverse-Sync (F5) |\n| **`p0-card-p5` (`P5`)** | Zapewnia pelny widok C4 Component technicznych modulow aplikacji i bezpiecznej skalowalnosci `<=15 RPM` | Wskazuje 4 grupy (25 komponentow): `Web PWA` (`apps/web`), `Backend API` (`apps/api` + budzet LLM), `Hatchet Orchestration` i `LLM Gateway` (`MOD-01/02`) |\n| **`p0-card-p6` (`P6`)** | Pozwala zweryfikowac na Bramce H1 bezpieczenstwo `invite-only`, brak wyscigow i revokacje sesji przed napisaniem kodu | Wskazuje 4-pasowy diagram aktywnosci UML 2.5 `/auth/*` (`401/403/410/422`, `FOR UPDATE`, `BR-09`, `token_version++`) |\n\n### Jak korzystac z modelu i eksportu `Markdown (ADR/Wiki)`\n- **W GUI `CASE-LLM` (`http://127.0.0.1:4173/`):** kliknij dowolna karte `p0-card-p1..p6` (nawigacja `crossReferences`) lub zakladke strony; uzywaj `FilterPanel` (`~ zawiera`, `+ Sasiedzi 1-hop/2-hop`), `Analiza -> Heatmap` oraz `Ctrl+Alt+S` (`*.snapshot.json`).\n- **Eksport dokumentacji (`ADR/Wiki`):** wybierz `Plik -> Eksport -> Markdown (ADR/Wiki)` na wybranej stronie (albo wywolaj MCP `export_view(format=\"markdown\")`) — plik zapisuje sie z numerem i nazwa strony (`_NN-nazwa-strony.md`).\n- **Regula SSoT:** nigdy nie edytuj `.case.json` recznie — wszystkie zmiany wprowadzaj wylacznie przez MCP `case-llm` z `expectedRevision`.\n\n### Powiazane dokumenty SSoT\n- `AGENTS.md` · `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `docs/real-estate-agent/real-estate-agent_user_guide.md`",
       "diagramProfile": "component",
       "direction": "LR",
       "edges": [],
@@ -6609,10 +7035,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Pokazuje jak system obsługuje skanowanie 7 portali w limicie <=15 RPM, izolację tenantów i failover LLM bez blokowania API. Co: Odnośnik TOC (crossReference) do strony P5 z 17 węzłami topologii Hatchet (hatchet-bundle, rea-python-pool, 4 workflowy, Instructor + LiteLLM Router, sekrety .env).",
+            "description": "Dlaczego: Zapewnia pelny widok C4 Component technicznych modulow aplikacji (Web PWA, Backend API, Hatchet Orchestration, LLM Gateway) do analizy zaleznosci i blast radius. Co: Odnosnik TOC (crossReference) do strony P5 obejmujacej 4 grupy i 25 komponentow technicznych (SvelteKit/SDK/SSE/SW, FastAPI/Guard/Schemas/Repo/Events/Budget, Hatchet Engine/Worker/4 workflowy, Instructor + LiteLLM MOD-01/02 i sekrety .env).",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
             "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
-            "last_change": "day-0:baseline",
+            "last_change": "day-0:c4-component",
             "page_code": "P5",
             "releases": "day-0, SL-03, SL-05, SL-06",
             "role": "page-toc-card",
@@ -6628,7 +7054,7 @@
             }
           ],
           "id": "p0-card-p5",
-          "label": "5) P5: Hatchet Orchestration Topology — hatchet-bundle, worker pool 1..N, limit <=15 RPM i Instructor/LiteLLM",
+          "label": "5) P5: C4 Component - System & Orchestration — Moduly Web PWA, Backend API, Hatchet i LLM Gateway",
           "parentId": null,
           "position": {
             "x": 338,
