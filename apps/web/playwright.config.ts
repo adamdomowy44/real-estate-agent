@@ -11,7 +11,7 @@ const API_PORT = 8011;
  * `reuseExistingServer` keeps local runs fast when `task dev:up` already serves both.
  */
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests',
   // Single worker: Vite compiles modules on demand, parallel cold starts made the state
   // assertions race the first compilation.
   fullyParallel: false,

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
   import { onMount } from 'svelte';
+  import '$lib/theme/tokens.css';
   import '../app.css';
   import { APP_CONFIG } from '$lib/config';
   import ToastHost from '$lib/components/ToastHost.svelte';

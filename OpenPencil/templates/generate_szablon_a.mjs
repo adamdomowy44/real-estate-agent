@@ -36,9 +36,16 @@ const outPath = path.resolve(
 );
 const cfg = JSON.parse(fs.readFileSync(paramsPath, "utf8"));
 
-const FONT = cfg.brand?.font_family || "Inter";
-const PRIMARY_LIGHT = cfg.brand?.primary_light || "#0F62FE";
-const PRIMARY_DARK = cfg.brand?.primary_dark || "#4589FF";
+// Szablon A design tokens are the single source of truth (colours, typography, touch size).
+const tokensPath = cli.tokens
+  ? path.resolve(cli.tokens)
+  : path.join(__dirname, "design-tokens.json");
+const tokens = JSON.parse(fs.readFileSync(tokensPath, "utf8"));
+
+const FONT = tokens.typography?.fontFamily || cfg.brand?.font_family || "Inter";
+const PRIMARY_LIGHT = tokens.colors?.primary?.light || cfg.brand?.primary_light || "#0F62FE";
+const PRIMARY_DARK = tokens.colors?.primary?.dark || cfg.brand?.primary_dark || "#4589FF";
+const TOUCH = Number(tokens.touchTargetPt) || 48;
 
 let seq = 0;
 const uid = (p) => `${p}${++seq}`;
@@ -184,8 +191,8 @@ function iconButton(name, iconName, { color = "$text", bg = "$surface-variant", 
     type: "frame",
     id: uid("b"),
     name,
-    width: 44,
-    height: 44,
+    width: TOUCH,
+    height: TOUCH,
     layout: "horizontal",
     justifyContent: "center",
     alignItems: "center",
@@ -467,7 +474,7 @@ function buildTopBarBack(prefix, title, backLabel, rightNode = null) {
         id: uid("b"),
         name: `${prefix}/TopAppBar/BackBtn`,
         width: "fit_content",
-        height: 44,
+        height: TOUCH,
         layout: "horizontal",
         gap: 4,
         padding: [0, 8, 0, 0],
@@ -495,8 +502,8 @@ function buildTopBarBack(prefix, title, backLabel, rightNode = null) {
         type: "frame",
         id: uid("f"),
         name: `${prefix}/TopAppBar/Spacer`,
-        width: 44,
-        height: 44,
+        width: TOUCH,
+        height: TOUCH,
         layout: "horizontal",
         fill: [],
         children: [],
@@ -908,7 +915,7 @@ const screenA2 = makeScreen(1, "A2_Lista", "/zadania", [
         id: uid("f"),
         name: "TabBar/A2_Lista/SearchField",
         width: "fill_container",
-        height: 44,
+        height: TOUCH,
         layout: "horizontal",
         gap: 10,
         padding: [0, 14],
@@ -1108,7 +1115,7 @@ const screenA4 = makeScreen(3, "A4_Edycja", "/edycja", [
         id: uid("b"),
         name: "TabBar/A4_Edycja/CancelBtn",
         width: "fit_content",
-        height: 44,
+        height: TOUCH,
         layout: "horizontal",
         alignItems: "center",
         fill: [],
@@ -1127,7 +1134,7 @@ const screenA4 = makeScreen(3, "A4_Edycja", "/edycja", [
         id: uid("b"),
         name: "TabBar/A4_Edycja/SaveBtn",
         width: "fit_content",
-        height: 44,
+        height: TOUCH,
         layout: "horizontal",
         alignItems: "center",
         fill: [],
@@ -1165,7 +1172,7 @@ const screenA4 = makeScreen(3, "A4_Edycja", "/edycja", [
             id: uid("in"),
             name: "TabBar/A4_Edycja/InputTitle",
             width: "fill_container",
-            height: 44,
+            height: TOUCH,
             placeholder: "Wpisz tytuł zlecenia",
             value: "Przegląd pompy ciepła — bud. B",
             cornerRadius: 8,
@@ -1178,7 +1185,7 @@ const screenA4 = makeScreen(3, "A4_Edycja", "/edycja", [
             id: uid("sel"),
             name: "TabBar/A4_Edycja/SelectStatus",
             width: "fill_container",
-            height: 44,
+            height: TOUCH,
             placeholder: "Wybierz status",
             value: "in_progress",
             options: [
@@ -1196,7 +1203,7 @@ const screenA4 = makeScreen(3, "A4_Edycja", "/edycja", [
             id: uid("in"),
             name: "TabBar/A4_Edycja/InputDueError",
             width: "fill_container",
-            height: 44,
+            height: TOUCH,
             placeholder: "RRRR-MM-DD HH:MM",
             value: "",
             cornerRadius: 8,
@@ -1257,7 +1264,7 @@ const screenA4 = makeScreen(3, "A4_Edycja", "/edycja", [
             id: uid("f"),
             name: "TabBar/A4_Edycja/SignRow",
             width: "fill_container",
-            height: 44,
+            height: TOUCH,
             layout: "horizontal",
             justifyContent: "space_between",
             alignItems: "center",
@@ -1728,7 +1735,7 @@ const screenA7b = makeScreen(7, "A7b_StanLadowania", "/stany-ladowanie", [
         id: uid("r"),
         name: "TabBar/A7b_StanLadowania/SkelSearch",
         width: "fill_container",
-        height: 44,
+        height: TOUCH,
         cornerRadius: 12,
         fill: solid("$skeleton-base"),
       },

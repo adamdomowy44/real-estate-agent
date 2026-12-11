@@ -32,3 +32,6 @@ Thumbs.db
 apps/web/playwright-report/
 apps/web/test-results/
 apps/api/e2e_db.json
+
+# Regenerable OpenPencil export (node OpenPencil/templates/generate_szablon_a.mjs)
+OpenPencil/exports/szablon-a-bottom-tab.op
