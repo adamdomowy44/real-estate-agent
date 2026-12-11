@@ -73,6 +73,8 @@ jobs:
         run: |
           uv run --project apps/api python tools/check_requirements.py
           uv run --project apps/api python tools/status.py --check --strict
+      - name: Gate 6b — Test traceability (slice tests vs pytest markers)
+        run: uv run --project apps/api python tools/trace_check.py
       - name: Gate 7 — Sensitive fields must not leak into OpenAPI
         run: uv run --project apps/api python tools/check_sensitive_fields.py
       - name: Gate 8 — Breaking OpenAPI changes vs origin/main

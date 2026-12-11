@@ -14,7 +14,7 @@ from sqlalchemy import delete, select, text
 from real_estate_agent.db.models import User, Workspace, WorkspaceMember
 from real_estate_agent.db.session import get_sessionmaker, workspace_session
 
-pytestmark = pytest.mark.nfr
+pytestmark = pytest.mark.nfr("N5")
 
 
 def _db_available() -> bool:

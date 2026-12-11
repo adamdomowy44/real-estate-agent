@@ -1,5 +1,9 @@
 version: 1
 updated: "2026-12-10"
+# N/D ids required by a slice that is not implemented yet. Traceability treats them as
+# deferred (skip with reason) instead of a coverage gap; see tools/trace_check.py.
+test_blockers:
+  N6: [SL-06]
 slices:
   - id: SL-01a
     title: "Auth invite-only: invite preview, accept, login, me"

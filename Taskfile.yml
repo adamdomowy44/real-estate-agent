@@ -61,6 +61,16 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/status.py --check --strict
 
+  trace:check:
+    desc: Verify every active slice test id has a pytest uc/nfr marker (U-06b)
+    cmds:
+      - uv run --project apps/api python tools/trace_check.py
+
+  trace:check:slice:
+    desc: Traceability gate scoped to one slice (SLICE=SL-01a)
+    cmds:
+      - uv run --project apps/api python tools/trace_check.py --slice {{.SLICE}}
+
   gate:approve:
     desc: Record a human gate decision (SLICE, GATE, STATUS, BY, REVISION, COMMENT)
     cmds:
@@ -112,6 +122,7 @@ tasks:
       - task: requirements:check
       - task: sensitive:check
       - task: status:check
+      - task: trace:check
       - task: security:check
 
   dev:up:

@@ -31,7 +31,8 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 | Backend lint | `cd apps/api; uv run ruff check .` |
 | Export OpenAPI 3.1 from FastAPI | `task contract:export` (`tools/export_openapi.py`; alias `npm run export:api`) |
 | Regenerate TS SDK from OpenAPI | `task contract:sync` (`apps/web/src/client/`) |
-| Full local CI gates (Taskfile) | `task ci` (`contract:check` + `test:api` + `test:web` + `docs:check` + `requirements:check` + `sensitive:check` + `status:check` + `security:check`) |
+| Full local CI gates (Taskfile) | `task ci` (`contract:check` + `test:api` + `test:web` + `docs:check` + `requirements:check` + `sensitive:check` + `status:check` + `trace:check` + `security:check`) |
+| Test traceability (slice tests → pytest markers) | `task trace:check` · `task trace:check:slice SLICE=SL-01a` (`tools/trace_check.py`) |
 | CASE_LLM docs gate (`Dlaczego / Co`) | `task docs:check` (`--strict-structure`, 7 stron/152 węzły/`activePageId=page-0`) |
 | Slice progress SSoT (`delivery/slices.yaml`) | `task status` (render `docs/STATUS.md`) · `task status:check --strict` · `task gate:approve SLICE=… GATE=h1\|h2\|h3 STATUS=… BY=… REVISION=… COMMENT=…` |
 | Requirements & sensitive fields | `task requirements:check` · `task sensitive:check` |

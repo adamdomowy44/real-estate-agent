@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from real_estate_agent.main import create_app
 
-pytestmark = pytest.mark.nfr
+pytestmark = pytest.mark.nfr("N7")
 
 
 def test_n7_no_public_register_route() -> None:
