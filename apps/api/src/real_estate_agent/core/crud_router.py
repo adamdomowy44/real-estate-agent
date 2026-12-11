@@ -54,6 +54,14 @@ def _is_scalar(annotation: Any) -> bool:
     return isinstance(annotation, type) and issubclass(annotation, SCALAR_TYPES)
 
 
+def _metadata_value(metadata: Any, attr: str) -> Any:
+    """Return the first constraint value (e.g. `max_digits`) from Pydantic field metadata."""
+    for item in metadata or ():
+        if hasattr(item, attr):
+            return getattr(item, attr)
+    return None
+
+
 class CRUDRouter(APIRouter, Generic[CreateT, UpdateT, PatchT, ResponseT]):
     """Async, storage-agnostic FastAPI CRUD router factory with OpenAPI 3.1 queries and SSE."""
 
@@ -114,8 +122,16 @@ class CRUDRouter(APIRouter, Generic[CreateT, UpdateT, PatchT, ResponseT]):
                 continue
 
             sortable.append(name)
+            decimal_bounds: tuple[Decimal, Decimal] | None = None
             if issubclass(base_type, Decimal):
                 decimal_fields.add(name)
+                max_digits = _metadata_value(info.metadata, "max_digits")
+                decimal_places = _metadata_value(info.metadata, "decimal_places")
+                if max_digits is not None and decimal_places is not None:
+                    bound = Decimal(10) ** (max_digits - decimal_places) - Decimal(10) ** (
+                        -decimal_places
+                    )
+                    decimal_bounds = (-bound, bound)
             elif issubclass(base_type, datetime):
                 datetime_fields.add(name)
 
@@ -139,14 +155,25 @@ class CRUDRouter(APIRouter, Generic[CreateT, UpdateT, PatchT, ResponseT]):
 
             for param_name, op_code, param_type, desc in ops:
                 registry[param_name] = (name, op_code)
+                constraints = (
+                    {"ge": decimal_bounds[0], "le": decimal_bounds[1]}
+                    if decimal_bounds is not None
+                    else {}
+                )
                 fields[param_name] = (
                     param_type | None,
-                    Field(default=None, description=desc),
+                    Field(default=None, description=desc, **constraints),
                 )
 
         fields["crud_start"] = (
             int,
-            Field(default=0, ge=0, alias="_start", description="Pagination offset"),
+            Field(
+                default=0,
+                ge=0,
+                le=1_000_000,
+                alias="_start",
+                description="Pagination offset",
+            ),
         )
         fields["crud_limit"] = (
             int,

@@ -23,7 +23,7 @@ postgres = [
   "alembic>=1.14.0",
 ]
 workflows = [
-  "hatchet-sdk>=1.0.0",
+  "hatchet-sdk>=1.0.0,<2",
   "instructor>=1.7.0",
   "litellm>=1.60.0",
 ]

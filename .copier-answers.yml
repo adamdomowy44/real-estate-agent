@@ -1,16 +1,22 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: v0.1.0
-_src_path: C:\GitHub\_space_Antigravity\unity-platform\MyFramework
-api_port: 8000
-include_agent_skills: true
-include_docker: true
-include_github_ci: true
-node_package_manager: npm
-project_description: Mobile-First PWA for Polish real-estate monitoring on MyFramework
-    and Hatchet
+_commit: v0.2.4
+_src_path: https://github.com/adamdomowy44/unity-platform.git
 project_name: Real Estate Agent
 project_slug: real-estate-agent
 python_package: real_estate_agent
-tabler_theme_base: slate
-tabler_theme_primary: blue
+project_description: Mobile-First PWA for Polish real-estate monitoring on MyFramework
+    and Hatchet
+api_port: 8000
 web_port: 5173
+node_package_manager: npm
+tabler_theme_primary: blue
+tabler_theme_base: slate
+include_docker: true
+include_github_ci: true
+include_agent_skills: true
+include_taskfile: true
+include_case_llm_mdae: true
+include_hatchet_orchestration: true
+include_openpencil_ux: true
+include_oci_quadlet: true
+app_prefix: rea

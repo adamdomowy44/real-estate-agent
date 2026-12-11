@@ -11,6 +11,8 @@ RUN groupadd --system app && useradd --system --gid app --home /app app
 
 COPY apps/api/pyproject.toml /app/pyproject.toml
 COPY apps/api/src /app/src
+COPY apps/api/alembic.ini /app/alembic.ini
+COPY apps/api/alembic /app/alembic
 
 RUN pip install --no-cache-dir ".[postgres,workflows,prototype]" && chown -R app:app /app
 

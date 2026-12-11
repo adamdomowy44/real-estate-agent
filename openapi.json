@@ -853,6 +853,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 99999999.99,
+                  "minimum": -99999999.99,
                   "type": "number"
                 },
                 {
@@ -874,6 +876,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 99999999.99,
+                  "minimum": -99999999.99,
                   "type": "number"
                 },
                 {
@@ -895,6 +899,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 99999999.99,
+                  "minimum": -99999999.99,
                   "type": "number"
                 },
                 {
@@ -916,6 +922,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 99999999.99,
+                  "minimum": -99999999.99,
                   "type": "number"
                 },
                 {
@@ -937,6 +945,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 99999999.99,
+                  "minimum": -99999999.99,
                   "type": "number"
                 },
                 {
@@ -958,6 +968,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 99999999.99,
+                  "minimum": -99999999.99,
                   "type": "number"
                 },
                 {
@@ -1051,6 +1063,7 @@
             "schema": {
               "default": 0,
               "description": "Pagination offset",
+              "maximum": 1000000,
               "minimum": 0,
               "title": " Start",
               "type": "integer"
