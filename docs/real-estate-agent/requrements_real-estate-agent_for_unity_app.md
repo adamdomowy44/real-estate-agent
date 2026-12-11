@@ -1,7 +1,7 @@
 # Specyfikacja Wejściowa Wymagań Unity: `real-estate-agent` + `real-estate-ui` (`requrements_real-estate-agent_for_unity_app.md`)
 
-> **Wersja:** `v2.5` (`2026-12-10`) · **Szablon źródłowy:** [requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md) · **Architektura docelowa:** `Unity Blueprint v4` (`MyFramework` + `CASE-LLM v0.2.0` + `hatchet-bundle` + `OpenPencil`)  
-> **Cel dokumentu:** Kompletna, skonsolidowana specyfikacja wejściowa aplikacji **`real-estate-agent`** wraz z makietą UX **`real-estate-ui`** (Szablon A Mobile PWA `Owner` + `AdminShell` `/admin`), wystarczająca do deterministycznego odtworzenia wszystkich 7 stron inicjalnego modelu [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) (`P0–P6`), konfiguracji `MyFramework` (`copier.yml`), tenanta `hatchet-bundle`, makiety `OpenPencil/exports/real-estate-ui.op` oraz backlogu `SL-01..SL-07`.
+> **Wersja:** `v2.5` (`2026-12-10`) · **Szablon źródłowy:** [requrements_template_for_unity_app.md](../../../unity-platform/docs/unity/requrements_template_for_unity_app.md) · **Architektura docelowa:** `Unity Blueprint v4` (`MyFramework` + `CASE-LLM v0.2.0` + `hatchet-bundle` + `OpenPencil`)  
+> **Cel dokumentu:** Kompletna, skonsolidowana specyfikacja wejściowa aplikacji **`real-estate-agent`** wraz z makietą UX **`real-estate-ui`** (Szablon A Mobile PWA `Owner` + `AdminShell` `/admin`), wystarczająca do deterministycznego odtworzenia wszystkich 7 stron inicjalnego modelu `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`), konfiguracji `MyFramework` (`copier.yml`), tenanta `hatchet-bundle`, makiety `OpenPencil/exports/real-estate-ui.op` oraz backlogu `SL-01..SL-07`.
 
 ---
 
@@ -101,7 +101,7 @@ unity_app:
 | `requrements_real-estate-agent_for_unity_app.md` | 2. Skonsolidowany dokument wymagań, architektury v2, `Hatchet`, `real-estate-ui` (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) i wycinków `SL-01..SL-07` | `P0–P6` |
 | `docs/real-estate-agent/arch/real-estate-agent.case.json` | 3. Wielostronicowy model komponentów (`P0–P6`, zarządzany wyłącznie przez MCP `case-llm`) | `P0–P6` |
 | `OpenPencil/exports/real-estate-ui.op` | 4. Kanoniczna makieta UX (`real-estate-ui`: Szablon A + Admin App) | `P1` (`ui-phase-0`) |
-| `docs/unity/case_llm_devops_v02.md` | Proces DevOps / MDAE Unity (`v0.2`) | `P0`, `P1` |
+| `../../../unity-platform/docs/unity/case_llm_devops_v02.md` | Proces DevOps / MDAE Unity (`v0.2`) | `P0`, `P1` |
 | `docs/real-estate-agent/real-estate-agent_user_guide.md` | Podręcznik E2E procesu MDAE Vertical Slice | `P0`, `P6` |
 
 ### 1.4 Spis stron modelu `real-estate-agent.case.json` (`P0–P6` + planowane `P7–P8`)
@@ -394,7 +394,7 @@ unity_app:
 
 ### 8.1 Założenia architektoniczne `real-estate-ui` (2 aplikacje w jednym pliku `.op`)
 
-* **Kanoniczna makieta:** [OpenPencil/exports/real-estate-ui.op](file:///c:/GitHub/_space_Antigravity/real-estate-agent/OpenPencil/exports/real-estate-ui.op) (Faza 0 DONE: `779` węzłów, `brokenNav: 0`, MCP `openpencil-live` na `http://localhost:3100/`).
+* **Kanoniczna makieta:** `real-estate-agent/OpenPencil/exports/real-estate-ui.op` (Faza 0 DONE: `779` węzłów, `brokenNav: 0`, MCP `openpencil-live` na `http://localhost:3100/`).
 * **1) Mobile-First PWA (`Owner`, Szablon A — `szablon-a-bottom-tab`):**
   * **4 zakładki `TabBar` (`390 × 83`: `49` pasek + `34` `HomeIndicator`):** `Oferty` · `Shortlista` · `Wyszukiwania` · `Więcej`.
   * **Ramka i siatka:** `390 × 844 pt`, siatka `8 pt`, marginesy `16 pt`, cele dotykowe `>=48×48 pt`, `viewport-fit=cover`, `env(safe-area-inset-bottom)`.
@@ -523,9 +523,9 @@ flowchart TD
 
 ## 10. Status Weryfikacji Inicjalnego Modelu `CASE-LLM` i Bramki CI
 
-Dla tego dokumentu inicjalny 7-stronicowy model [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) jest już wygenerowany i zweryfikowany:
+Dla tego dokumentu inicjalny 7-stronicowy model `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` jest już wygenerowany i zweryfikowany:
 * **Rewizja SHA-256:** `b37fc4b55cba55ede684bad3d6b050500d792ee3f02487ddb333932f642691f4` (`activePageId: "page-0"`).
-* **Bramka `task docs:check` ([tools/check_case_docs.py](file:///c:/GitHub/_space_Antigravity/real-estate-agent/tools/check_case_docs.py)):** **PASS** (`7` stron `P0–P6`, `152` węzły, `100% Dlaczego / Co`, `0` potrójnych backticków, `0` cykli SCC, `0` brakujących `doc_ref`).
+* **Bramka `task docs:check` (`real-estate-agent/tools/check_case_docs.py`):** **PASS** (`7` stron `P0–P6`, `152` węzły, `100% Dlaczego / Co`, `0` potrójnych backticków, `0` cykli SCC, `0` brakujących `doc_ref`).
 * **Bramki `task ci`:** `ruff check` (`0`), `pytest` + `Schemathesis` (`17/17`), `svelte-check` (`0 errors, 0 warnings`), `vite build` (`PASS`).
 * **Następny krok projektowy:** formalne `APPROVE` człowieka na **Bramce H1 dla `SL-01`**, po którym startuje Faza 2 (`OpenPencil` `R0.1`) i Faza 3–4 (`SL-01` `/auth/*` + Alembic RLS).
 
@@ -533,9 +533,9 @@ Dla tego dokumentu inicjalny 7-stronicowy model [docs/real-estate-agent/arch/rea
 
 ### 📚 Źródła
 
-* [requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md)
-* [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json)
-* [docs/unity/case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md)
-* [docs/real-estate-agent/real-estate-agent_user_guide.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md)
-* [AGENTS.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/AGENTS.md)
-* [tools/check_case_docs.py](file:///c:/GitHub/_space_Antigravity/real-estate-agent/tools/check_case_docs.py)
+* [requrements_template_for_unity_app.md](../../../unity-platform/docs/unity/requrements_template_for_unity_app.md)
+* `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json`
+* [../../../unity-platform/docs/unity/case_llm_devops_v02.md](../../../unity-platform/docs/unity/case_llm_devops_v02.md)
+* `real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md`
+* `real-estate-agent/AGENTS.md`
+* `real-estate-agent/tools/check_case_docs.py`

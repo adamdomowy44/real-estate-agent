@@ -57,15 +57,15 @@ task dev:up   # lokalny stos DEV (postgres, redis, api, worker, web, caddy na ha
 
 ### Kluczowa dokumentacja (SSoT)
 
-* [AGENTS.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/AGENTS.md) — hierarchia SSoT i szybka referencja komend.
+* `real-estate-agent/AGENTS.md` — hierarchia SSoT i szybka referencja komend.
 * **Dokumentacja `real-estate-agent` (`docs/real-estate-agent/`):**
-  * [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md) — jedyna skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) i planu wycinków `SL-01..SL-07`.
-  * [real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) — 7-stronicowy model `CASE-LLM` (`P0–P6`, format `Dlaczego / Co`).
-  * [real-estate-agent_user_guide.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md) — podręcznik obsługi `CASE-LLM`, `OpenPencil`, `MyFramework`, `Hatchet` (`hatchet-bundle`), `Podman`/`OCI`.
-* **Dokumentacja ogólna Unity / MDAE (`docs/unity/`):**
-  * [case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md) — standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
-  * [unity_new_app_guide_v01.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/unity_new_app_guide_v01.md) — przewodnik tworzenia wymagań i nowej aplikacji Unity (`v0.1`).
-  * [requrements_template_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań dla kolejnych aplikacji Unity.
+  * `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` — jedyna skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) i planu wycinków `SL-01..SL-07`.
+  * `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` — 7-stronicowy model `CASE-LLM` (`P0–P6`, format `Dlaczego / Co`).
+  * `real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md` — podręcznik obsługi `CASE-LLM`, `OpenPencil`, `MyFramework`, `Hatchet` (`hatchet-bundle`), `Podman`/`OCI`.
+* **Dokumentacja ogólna Unity / MDAE (`../unity-platform/docs/unity/`):**
+  * [case_llm_devops_v02.md](../unity-platform/../unity-platform/docs/unity/case_llm_devops_v02.md) — standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
+  * [unity_new_app_guide_v01.md](../unity-platform/../unity-platform/docs/unity/unity_new_app_guide_v01.md) — przewodnik tworzenia wymagań i nowej aplikacji Unity (`v0.1`).
+  * [requrements_template_for_unity_app.md](../unity-platform/../unity-platform/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań dla kolejnych aplikacji Unity.
 
 ### Skille projektu (`.agents/skills/`)
 

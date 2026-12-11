@@ -63,6 +63,11 @@ tasks:
     cmds:
       - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../.. --strict-structure --min-desc-len 40
 
+  docs:links:
+    desc: Fail on file:/// links or broken relative links in docs/ and README.md
+    cmds:
+      - uv run --project apps/api python tools/check_doc_links.py
+
   docs:test:
     desc: Unit tests for the CASE-LLM docs gate (semantic Why/What rules)
     dir: apps/api
@@ -184,6 +189,7 @@ tasks:
       - task: test:web
       - task: docs:check
       - task: docs:test
+      - task: docs:links
       - task: requirements:check
       - task: sensitive:check
       - task: status:check

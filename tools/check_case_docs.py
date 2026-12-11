@@ -306,8 +306,15 @@ def check_case_file(
                     ref = raw_ref.strip()
                     if not ref:
                         continue
-                    if not (repo_root / ref).exists():
-                        errors.append(f"[{pid}] node '{nid}' broken doc_ref: {ref}")
+                    target_ref = (repo_root / ref).resolve()
+                    if target_ref.exists():
+                        continue
+                    # Process docs live in the platform monorepo; a standalone application
+                    # checkout cannot see them, so an out-of-repo doc_ref is only a warning.
+                    if ref.startswith("../") or Path(ref).is_absolute():
+                        print(f"docs:check: external doc_ref not checked ({ref})", file=sys.stderr)
+                        continue
+                    errors.append(f"[{pid}] node '{nid}' broken doc_ref: {ref}")
 
         # 4. Empty groups
         for n in nodes:

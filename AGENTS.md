@@ -55,7 +55,7 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 | `.agents/skills/` | Lokalne skille: `mdae-vertical-slice-devops`, `myfastapi`, `tabler`, `real-estate-ssot-guard`, `openpencil-svelte-tabler`, `myframework-hatchet-bridge`, `case-llm-mdae-sync` |
 | `openapi.json` | Kanoniczny kontrakt OpenAPI 3.1.0 generowany deterministycznie z `apps/api` przez `tools/export_openapi.py` (nie edytować ręcznie) |
 | `Taskfile.yml` | Wspólne komendy automatyzacji kontraktu, testów CI, `docs:check` i DEV (`task ci`, `task dev:up`, `task platform:up`) |
-| `docs/unity/` | Dokumentacja ogólna ekosystemu Unity/MDAE: `case_llm_devops_v02.md` (standard procesu `v0.2`), `unity_new_app_guide_v01.md` (przewodnik tworzenia nowych wymagań i aplikacji `v0.1`), `requrements_template_for_unity_app.md` (uniwersalny szablon wymagań), `usprawnienia_Unity.md` (otwarty backlog `U-*`) |
+| `../unity-platform/docs/unity/` | Dokumentacja ogólna ekosystemu Unity/MDAE: `case_llm_devops_v02.md` (standard procesu `v0.2`), `unity_new_app_guide_v01.md` (przewodnik tworzenia nowych wymagań i aplikacji `v0.1`), `requrements_template_for_unity_app.md` (uniwersalny szablon wymagań), `usprawnienia_Unity.md` (otwarty backlog `U-*`) |
 | `docs/real-estate-agent/` | Dokumentacja specyficzna dla `real-estate-agent`: `requrements_real-estate-agent_for_unity_app.md` (skonsolidowane wymagania, architektura v2, `real-estate-ui`, `SL-01..SL-07`), `real-estate-agent_user_guide.md` (podręcznik E2E MDAE), `arch/real-estate-agent.case.json` (7-stronicowy model `P0–P6`, format `Dlaczego / Co`) |
 | `OpenPencil/` | `exports/real-estate-ui.op` (kanoniczna makieta, montowana w kontenerze OpenPencil) + `templates/` (Szablon A) |
 

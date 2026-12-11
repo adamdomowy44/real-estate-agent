@@ -24,14 +24,14 @@ flowchart LR
 
 | Narzędzie | Adres / Ścieżka | Rola w procesie (SSoT) |
 |---|---|---|
-| **Antigravity / OpenCode** | `.agents/skills/` + [AGENTS.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/AGENTS.md) | Agenty kodujące współdzielące 7 skilli projektu + globalne `mdae-vertical-slice-devops` i `case-llm`. |
-| **CASE-LLM** | UI `http://127.0.0.1:4173/` · MCP `case-llm` | Wielostronicowy model HLD/przepływów [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) (`P0–P6`: strona startowa `P0` + `P1–P6`). |
-| **OpenPencil** | UI `http://localhost:3100/` · MCP `openpencil-live` | Kanoniczna makieta UX [OpenPencil/exports/real-estate-ui.op](file:///c:/GitHub/_space_Antigravity/real-estate-agent/OpenPencil/exports/real-estate-ui.op) (Szablon A + `/admin`). |
-| **MyFramework API** | `apps/api/` · `http://127.0.0.1:8000` (`/docs`) | FastAPI + Pydantic v2 `StrictModel` + `CRUDRouter` + Alembic + Schemathesis 4.x. Źródło prawdy dla [openapi.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/openapi.json). |
+| **Antigravity / OpenCode** | `.agents/skills/` + `real-estate-agent/AGENTS.md` | Agenty kodujące współdzielące 7 skilli projektu + globalne `mdae-vertical-slice-devops` i `case-llm`. |
+| **CASE-LLM** | UI `http://127.0.0.1:4173/` · MCP `case-llm` | Wielostronicowy model HLD/przepływów `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`: strona startowa `P0` + `P1–P6`). |
+| **OpenPencil** | UI `http://localhost:3100/` · MCP `openpencil-live` | Kanoniczna makieta UX `real-estate-agent/OpenPencil/exports/real-estate-ui.op` (Szablon A + `/admin`). |
+| **MyFramework API** | `apps/api/` · `http://127.0.0.1:8000` (`/docs`) | FastAPI + Pydantic v2 `StrictModel` + `CRUDRouter` + Alembic + Schemathesis 4.x. Źródło prawdy dla `real-estate-agent/openapi.json`. |
 | **MyFramework Web** | `apps/web/` · `http://127.0.0.1:5173` | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` PWA + generowany SDK `apps/web/src/client/`. |
 | **Hatchet (`hatchet-bundle`)** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` · `:8888` (`:7077` gRPC) | Wspólna platforma orkiestracji (`hatchet-lite` + `hatchet-postgres` + `hatchet-tailscale` + sieć `hatchet-net`). |
-| **Taskfile & CI** | [Taskfile.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/Taskfile.yml) · [.github/workflows/ci.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.github/workflows/ci.yml) | Jednolite bramki kontraktu, lintu, testów (`pytest` API + workflowy), builda i startu DEV. |
-| **Podman Compose / OCI** | [infra/compose.dev.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/compose.dev.yml) · `http://127.0.0.1:8080` | Lokalny DEV (`postgres`, `redis`, `api`, `worker`, `web`, `caddy` na `hatchet-net`) + zdalny OCI ARM64 (`Quadlet` + `pyinfra` + `Tailscale`). |
+| **Taskfile & CI** | `real-estate-agent/Taskfile.yml` · `real-estate-agent/.github/workflows/ci.yml` | Jednolite bramki kontraktu, lintu, testów (`pytest` API + workflowy), builda i startu DEV. |
+| **Podman Compose / OCI** | `real-estate-agent/infra/compose.dev.yml` · `http://127.0.0.1:8080` | Lokalny DEV (`postgres`, `redis`, `api`, `worker`, `web`, `caddy` na `hatchet-net`) + zdalny OCI ARM64 (`Quadlet` + `pyinfra` + `Tailscale`). |
 
 ### Macierz Warstwowego SSoT (jeden właściciel każdego faktu)
 
@@ -57,7 +57,7 @@ flowchart LR
 Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 * **Skille projektowe (`.agents/skills/`):** `mdae-vertical-slice-devops`, `case-llm-mdae-sync`, `real-estate-ssot-guard`, `myfastapi`, `myframework-hatchet-bridge`, `openpencil-svelte-tabler`, `tabler`.
 * **Skille globalne:** `mdae-vertical-slice-devops` i `case-llm` (w `~/.gemini/config/skills/` dla Antigravity oraz `~/.config/opencode/skills/` dla OpenCode).
-* **Serwery MCP w OpenCode ([opencode.json](file:///C:/Users/MaciejMartusewicz/.config/opencode/opencode.json)):** `case-llm` (local) i `openpencil-live` (`http://localhost:3100/mcp`).
+* **Serwery MCP w OpenCode (`~/.config/opencode/opencode.json`):** `case-llm` (local) i `openpencil-live` (`http://localhost:3100/mcp`).
 
 ---
 
@@ -65,7 +65,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 
 ### 3.1 `CASE-LLM` — Analiza, HLD, Blast Radius, Bramka H1 i Reverse-Sync
 
-**Plik modelu:** [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) · **Serwer MCP:** `case-llm` (`case-llm_case-llm`) · **Podgląd GUI:** `http://127.0.0.1:4173/`.
+**Plik modelu:** `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` · **Serwer MCP:** `case-llm` (`case-llm_case-llm`) · **Podgląd GUI:** `http://127.0.0.1:4173/`.
 
 #### Podział odpowiedzialności: Manualnie vs Modelem (MCP) vs GUI
 
@@ -81,7 +81,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 1. `P1: Use Cases & Modules (FRD)` (`page-1`, profil `component`) — macierz śledzenia wymagań (RTM): aktorzy `ROL-01..05`, `SYS-01..04`, krawędzie RBAC (`access`, `actor_role`, `abac_guard`), przypadki użycia `UC-01..09`, moduły `FN-01..12` z atrybutami `slice_id`, `slice_progress`, `test_ids`, `nfr_flags`, `releases`, `last_change` oraz referencjami między-stronicowymi (`crossReferences`) dla aktywnego slice'a.
 2. `P2: Scope & Runtime C4` (`page-2`, profil `c4`) — kontenery runtime (`Caddy`, `Web`, `API`, `Python Worker Pool`, `PostgreSQL 16`, `Redis 7`, `Hatchet Engine` + `hatchet-postgres` w `hatchet-bundle`, portale, LLM, Push/SMTP).
 3. `P3: Domain Pydantic` (`page-4`, profil `class_diagram`) — encje, atrybuty i relacje z `apps/api/src/real_estate_agent/schemas/` oraz szkic encji IAM dla `SL-01`.
-4. `P4: API OpenAPI` (`page-5`, profil `openapi`) — endpointy, metody i schematy z [openapi.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/openapi.json).
+4. `P4: API OpenAPI` (`page-5`, profil `openapi`) — endpointy, metody i schematy z `real-estate-agent/openapi.json`.
 5. `P5: Hatchet Orchestration Topology` (`page-3`, profil `component`) — topologia runtime orkiestracji Hatchet (`Hatchet Engine`, `worker:re-python-pool`, 4 workflowy, `service:llm-gateway` `Instructor + LiteLLM Router`, dostawcy `MOD-01/02`, sekrety).
 6. `P6: flow-sl01-auth` (`page-6`, profil `activity`) — przepływ aktywacji `invite-only`, sesji `PyJWT`, logowania, resetu hasła i wylogowania dla `SL-01` (kolejne strony `P7+` w profilu `activity` dodawane przyrostowo w `SL-03`/`SL-05`).
 
@@ -99,7 +99,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 * **Heatmap (`Analiza → Heatmap`):** widokowe kolorowanie węzłów wg `implementation_status`, `phase` lub `rpm` (kliknięcie wartości w legendzie od razu nakłada filtr).
 * **Przegląd wizualny, zapis i kopie w GUI `CASE-LLM` (`http://127.0.0.1:4173/`):**
   * Górny pasek ma jedno menu **`Plik ▾`** (`Nowy`, `Wczytaj`, `Ostatnio otwierane`, `Zapisz`, `Zapisz jako…`, `Zapisz kopię z datą (.snapshot.json)`, `Odczytaj`, `Mermaid / CSV`, `Eksport`) oraz **2 przyciski szybkiej synchronizacji dyskowej**: **`Zapisz`** (`Ctrl+S`, z ochroną przed cichym nadpisaniem zmian MCP) i **`Odczytaj`** (po `F5` jednym kliknięciem wznawia zapisany w `IndexedDB` uchwyt ostatniego pliku na dysku; żółta kropka oznacza wykrytą zmianę z MCP).
-  * Doraźne kopie `*.snapshot.json` (skrót `Ctrl+Alt+S`, domyślnie otwierane w katalogu pliku źródłowego przez `startIn`) są wykluczone w [`.gitignore`](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.gitignore), dzięki czemu nie zaśmiecają historii Git.
+  * Doraźne kopie `*.snapshot.json` (skrót `Ctrl+Alt+S`, domyślnie otwierane w katalogu pliku źródłowego przez `startIn`) są wykluczone w `real-estate-agent/.gitignore`, dzięki czemu nie zaśmiecają historii Git.
 * **Referencje między-stronicowe (`add_cross_reference`):** dodawane przyrostowo w F1 wyłącznie dla aktywnego slice'a (np. `SL-01`: `UC-01`/`FN-01` na `P1` → kontenery `P2`, encje `P3`, przepływ `P6`).
 
 #### 7 kroków operacyjnych w każdej iteracji (F1 · F3 · F5)
@@ -171,7 +171,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 ##### 3.1.5 Krok 5 (F1.4) — Przegląd wizualny i Bramka Człowieka H1
 * **Cel:** świadomy punkt stopu przed `OpenPencil` (F2) i kodowaniem (F3/F4) — weryfikacja sensu biznesowego na planie.
 * **Tryb:** **decyzja w 100% manualna (człowiek)**; agent dokumentuje wynik i realizuje poprawki.
-* **GUI / dokument:** otwórz `http://127.0.0.1:4173/`, przejrzyj zmienione strony i karty `note-guide-p*` oraz skonfrontuj z wymaganiami wycinka w [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md) (§9).
+* **GUI / dokument:** otwórz `http://127.0.0.1:4173/`, przejrzyj zmienione strony i karty `note-guide-p*` oraz skonfrontuj z wymaganiami wycinka w `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§9).
 * **Decyzje:** `APPROVE` (wpis do rekordu akceptacji → start F2), `MODIFY` (poprawki w F1 + ponowny `run_diagnostics`), lub `ROLLBACK` (odwrotny `apply_patch` / przywrócenie `.bak`).
 
 ##### 3.1.6 Krok 6 (F3.1) — Eksport kontekstu dla kodu i workflowów Hatchet (`export_view`)
@@ -197,7 +197,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 
 ### 3.2 `OpenPencil` — Prototypowanie UX wycinka
 
-**Kanoniczny plik:** [OpenPencil/exports/real-estate-ui.op](file:///c:/GitHub/_space_Antigravity/real-estate-agent/OpenPencil/exports/real-estate-ui.op) (montowany w kontenerze OpenPencil jako `/workspace/exports/real-estate-ui.op`). Nigdy nie edytuj surowego JSON-a ręcznie.
+**Kanoniczny plik:** `real-estate-agent/OpenPencil/exports/real-estate-ui.op` (montowany w kontenerze OpenPencil jako `/workspace/exports/real-estate-ui.op`). Nigdy nie edytuj surowego JSON-a ręcznie.
 
 **Jak używać (F2):**
 1. Otwórz edytor wizualny: `http://localhost:3100/`.
@@ -207,7 +207,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
    * `find_node_by_name` → konwencja warstw `TabBar/<Ekran>/<Komponent>` (`R0.1–R4.6`) oraz `Admin/<Ekran>/<Komponent>` (`A1.1–A1.3`).
    * `insert_node` / `update_node` / `duplicate_node` → buduj tylko ekrany bieżącego slice'a, pilnując celów dotykowych `>=48×48 pt`, `hide_tabbar_on_edit: true` na ekranach edycji oraz 5 stanów UX (`Loading`, `Populated`, `Empty`, `Error`, `Destructive`).
 3. **Bramka UX (H2):** uruchom `lint_document` (`0` błędów, `brokenNav: 0`) oraz `get_screenshot` w trybach Light i Dark (`set_active_axis_value`).
-4. **Uwaga o generatorze:** skrypt [OpenPencil/templates/generate_szablon_a.mjs](file:///c:/GitHub/_space_Antigravity/real-estate-agent/OpenPencil/templates/generate_szablon_a.mjs) służy do generowania nowego czystego szkieletu Szablonu A z JSON-a; istniejącą makietę `real-estate-ui.op` modyfikuj przez `openpencil-live` MCP lub UI, aby nie nadpisać ręcznych ekranów.
+4. **Uwaga o generatorze:** skrypt `real-estate-agent/OpenPencil/templates/generate_szablon_a.mjs` służy do generowania nowego czystego szkieletu Szablonu A z JSON-a; istniejącą makietę `real-estate-ui.op` modyfikuj przez `openpencil-live` MCP lub UI, aby nie nadpisać ręcznych ekranów.
 
 ---
 
@@ -231,14 +231,14 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
    npm run export:api
    # albo: task contract:export
    ```
-   Generuje deterministyczny [openapi.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/openapi.json) bez uruchamiania serwera.
+   Generuje deterministyczny `real-estate-agent/openapi.json` bez uruchamiania serwera.
 6. **Lint, testy jednostkowe i fuzzing kontraktowy OpenAPI 3.1:**
    ```powershell
    cd apps/api
    .\.venv\Scripts\ruff.exe check .
    .\.venv\Scripts\pytest.exe -v
    ```
-   Test [tests/test_contract.py](file:///c:/GitHub/_space_Antigravity/real-estate-agent/apps/api/tests/test_contract.py) uruchamia **Schemathesis 4.x** dla wszystkich ścieżek OpenAPI (w tym SSE z `_max_events=1`).
+   Test `real-estate-agent/apps/api/tests/test_contract.py` uruchamia **Schemathesis 4.x** dla wszystkich ścieżek OpenAPI (w tym SSE z `_max_events=1`).
 
 ---
 
@@ -252,7 +252,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
    npm run sync:api
    # albo: task contract:sync
    ```
-   Zapisuje klienta w `apps/web/src/client/` (konfiguracja: [apps/web/openapi-ts.config.ts](file:///c:/GitHub/_space_Antigravity/real-estate-agent/apps/web/openapi-ts.config.ts)). Nie edytuj plików w `src/client/` ręcznie i nie pisz surowego `fetch()` w komponentach.
+   Zapisuje klienta w `apps/web/src/client/` (konfiguracja: `real-estate-agent/apps/web/openapi-ts.config.ts`). Nie edytuj plików w `src/client/` ręcznie i nie pisz surowego `fetch()` w komponentach.
 2. **Praca deweloperska z testem 5 stanów UX:**
    ```powershell
    cd apps/web
@@ -260,7 +260,7 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
    ```
    * Aplikacja: `http://127.0.0.1:5173`.
    * Pasek `UxScenarioBar` w lewym dolnym rogu (widoczny tylko w `DEV`, usuwany automatycznie w `vite build`) pozwala symulować `normal`, `slow`, `empty`, `422`, `409`, `401`, `500` oraz przełączać motyw Light/Dark.
-   * Strumienie SSE obsługuje `ResourceStream` (`src/lib/api/sse.svelte.ts`) z `Last-Event-ID`; [src/service-worker.ts](file:///c:/GitHub/_space_Antigravity/real-estate-agent/apps/web/src/service-worker.ts) twardo omija `/api/*` i `text/event-stream`.
+   * Strumienie SSE obsługuje `ResourceStream` (`src/lib/api/sse.svelte.ts`) z `Last-Event-ID`; `real-estate-agent/apps/web/src/service-worker.ts` twardo omija `/api/*` i `text/event-stream`.
 3. **Bramka typów i build produkcyjny SSR:**
    ```powershell
    cd apps/web
@@ -310,7 +310,7 @@ cd C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle
 
 ### 3.6 `Taskfile.yml` i GitHub Actions — Automatyzacja Bramek CI
 
-Wszystkie lokalne bramki zdefiniowano w [Taskfile.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/Taskfile.yml) i zsynchronizowano z [.github/workflows/ci.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.github/workflows/ci.yml):
+Wszystkie lokalne bramki zdefiniowano w `real-estate-agent/Taskfile.yml` i zsynchronizowano z `real-estate-agent/.github/workflows/ci.yml`:
 
 | Cel | Z `task` | Bez `task` (PowerShell) |
 |---|---|---|
@@ -328,7 +328,7 @@ Wszystkie lokalne bramki zdefiniowano w [Taskfile.yml](file:///c:/GitHub/_space_
 ### 3.7 `Podman Compose` (DEV lokalny) i `OCI ARM64` (Quadlet + `pyinfra`)
 
 #### Lokalny stos DEV (Windows 11 + Podman Machine WSL2)
-Pliki: [infra/compose.dev.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/compose.dev.yml), [infra/Containerfile.api](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Containerfile.api) *(wspólny obraz dla `api` i `worker`)*, [infra/Containerfile.web](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Containerfile.web), [infra/Caddyfile](file:///c:/GitHub/_space_Antigravity/real-estate-agent/infra/Caddyfile).
+Pliki: `real-estate-agent/infra/compose.dev.yml`, `real-estate-agent/infra/Containerfile.api` *(wspólny obraz dla `api` i `worker`)*, `real-estate-agent/infra/Containerfile.web`, `real-estate-agent/infra/Caddyfile`.
 
 1. **Upewnij się, że sieć `hatchet-net` istnieje** (uruchom `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\compose.yaml` albo utwórz sieć raz: `podman network create hatchet-net`).
 2. **Zbuduj obrazy OCI i uruchom stos DEV:**
@@ -349,7 +349,7 @@ Pliki: [infra/compose.dev.yml](file:///c:/GitHub/_space_Antigravity/real-estate-
    ```
 
 #### Wdrożenie na zdalny DEV / Staging (OCI VPS ARM64)
-Zgodnie z [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md) (§3 i §6):
+Zgodnie z `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§3 i §6):
 1. **Pre-deploy backup:** kopia obu instancji PostgreSQL (`rea-postgres` i `hatchet-postgres`: `pg_dump | zstd + age`).
 2. **Obrazy `linux/arm64`:** lokalny Windows Podman buduje domyślnie `linux/amd64`; pod OCI Ampere A1 buduj z `--platform linux/arm64` (lub w CI ARM64) i taguj `vX.Y.Z-<gitsha>`.
 3. **Warstwa platformowa (`hatchet-bundle`):** wdrożenie Rootless Podman Quadlet (`hatchet-postgres`, `hatchet`, `hatchet-tailscale` wystawiający `:8888` wyłącznie przez Tailscale Serve, sieć `hatchet-net.network`).
@@ -388,10 +388,10 @@ Zgodnie z [requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_sp
 
 ## Źródła
 
-* [docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md) — skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` i planu wycinków `SL-01..SL-07`.
-* [AGENTS.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/AGENTS.md) — zasady SSoT i szybka referencja komend.
-* [Taskfile.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/Taskfile.yml) i [.github/workflows/ci.yml](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.github/workflows/ci.yml) — definicje bramek automatyzacji.
-* [.agents/skills/mdae-vertical-slice-devops/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/mdae-vertical-slice-devops/SKILL.md), [.agents/skills/case-llm-mdae-sync/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/case-llm-mdae-sync/SKILL.md) i [.agents/skills/myframework-hatchet-bridge/SKILL.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/.agents/skills/myframework-hatchet-bridge/SKILL.md) — skille operacyjne pętli F1–F6, `CASE-LLM` i mostka Hatchet.
-* [docs/real-estate-agent/arch/real-estate-agent.case.json](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json) — wielostronicowy model `CASE-LLM` (`P0–P6`).
-* [docs/unity/case_llm_devops_v02.md](file:///c:/GitHub/_space_Antigravity/real-estate-agent/docs/unity/case_llm_devops_v02.md) — aktualny standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
+* `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` — skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` i planu wycinków `SL-01..SL-07`.
+* `real-estate-agent/AGENTS.md` — zasady SSoT i szybka referencja komend.
+* `real-estate-agent/Taskfile.yml` i `real-estate-agent/.github/workflows/ci.yml` — definicje bramek automatyzacji.
+* `real-estate-agent/.agents/skills/mdae-vertical-slice-devops/SKILL.md`, `real-estate-agent/.agents/skills/case-llm-mdae-sync/SKILL.md` i `real-estate-agent/.agents/skills/myframework-hatchet-bridge/SKILL.md` — skille operacyjne pętli F1–F6, `CASE-LLM` i mostka Hatchet.
+* `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` — wielostronicowy model `CASE-LLM` (`P0–P6`).
+* [../../../unity-platform/docs/unity/case_llm_devops_v02.md](../../../unity-platform/docs/unity/case_llm_devops_v02.md) — aktualny standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
 * Platforma `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`compose.yaml`, `tailscale/serve.json`, `scripts/start-hatchet.ps1`, `scripts/backup-hatchet.ps1`) — operacje silnika Hatchet i sieci `hatchet-net`.
