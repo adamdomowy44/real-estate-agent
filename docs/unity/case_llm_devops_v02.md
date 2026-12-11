@@ -156,6 +156,19 @@ Przed mergem / wdrożeniem na DEV musi przejść cały zestaw `task ci` oraz Rev
    * weryfikacja post-deploy: rejestracja puli workerów, `portal-global-rpm = 15/min`, failover `LiteLLM`, smoke HTTPS/SSE → po PASS włączenie harmonogramów `on_crons` i ustawienie `implementation_status: "done"` w `*.case.json`,
    * **Rollback:** cofnięcie tagu obrazu w Quadlet i przywrócenie backupu PostgreSQL przy błędzie migracji.
 
+**Sekwencja expand -> deploy -> contract (obowiazkowa dla zmian niekompatybilnych):**
+
+1. **Expand** (wydanie N): tylko additive - nowe tabele, kolumny NULL-owalne, indeksy CONCURRENTLY, nowe wartosci enum; kod czyta oba warianty schematu.
+2. **Deploy + backfill** (wydanie N+1): wdrozenie obrazu, backfill, weryfikacja na kopii. Bramka H3 wymaga: `task vps:backup` < 24 h, `alembic current` = oczekiwana rewizja, smoke `/health` + SSE + worker w `:8888`.
+3. **Contract** (wydanie N+2): usuniecie starych kolumn/tabel dopiero po braku odczytow w metrykach; osobny PR z etykieta `contract`.
+
+**Sciezka wyjscia z migracji:**
+
+* Domyslnie **forward-fix only** (nowa migracja naprawcza), bo `downgrade` w Alembic nie odtwarza danych.
+* Gdy rollback schematu jest konieczny: `task vps:backup`, potem `uv run --project apps/api python tools/schema_rollback.py --yes` (bez `--yes` to dry-run; narzedzie weryfikuje, ze rewizja faktycznie sie zmienila).
+* Kolejnosc przy incydencie: obraz wstecz (`vps:rollback ROLLBACK_TAG=<sha>`) -> schemat wstecz -> restore z backupu, jesli dane sa niespojne.
+
+
 ---
 
 ### ⚙️ 5. Architektura Automatyzacji i Topologia DEV ↔ OCI

@@ -100,6 +100,11 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/trace_check.py
 
+  db:rollback:
+    desc: Guarded Alembic downgrade (dry run by default; add STEPS=n and pass --yes via ARGS)
+    cmds:
+      - uv run --project apps/api python tools/schema_rollback.py {{.CLI_ARGS}}
+
   screens:check:
     desc: Validate OpenPencil/screen-map.json routes, operationIds and the seven UX states (U-11)
     cmds:
