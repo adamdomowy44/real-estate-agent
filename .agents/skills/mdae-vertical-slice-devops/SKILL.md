@@ -51,11 +51,11 @@ Maintain 5 separated page roles inside `docs/arch/<app>.case.json`:
 
 ## 3. Vertical Slice E2E Loop (Day-0 Bootstrap + F1–F6)
 
-**Day-0 Bootstrap (Start projektu z `requrements_template_for_unity_app.md`):**
-1. Fill `requrements_<app>_for_unity_app.md` from `requrements_template_for_unity_app.md` (Sections `0–9`, every row with explicit `Dlaczego` + `Co`, open items marked `[NO DATA]`).
-2. Scaffold the repo via `copier copy MyFramework <app>` using Section 0 YAML parameters and onboard the Hatchet tenant (`hatchet-bundle/scripts/register-app-tenant.ps1`).
-3. Generate the initial 7-page `docs/arch/<app>.case.json` (`P0–P6`) exclusively via `case-llm` MCP (`create_document` / batched `apply_patch` ~15–25 ops per batch with `expectedRevision`: `Sec.2→P1`, `Sec.3→P2`, `Sec.6→P5`, `Sec.4→P3`, `Sec.5/openapi.json→P4`, `Sec.7→P6`, `Sec.1→P0` + `add_cross_reference` + `switch_page("page-0")`).
-4. Verify with `run_diagnostics` (`page-0..page-6`) and `task docs:check` (`python tools/check_case_docs.py docs/arch/<app>.case.json --repo-root .` → `0` cycles, `0` broken `doc_ref`, `100% Why/What`, `activePageId=page-0`).
+**Day-0 Bootstrap (`D0.0–D0.6`, start projektu z `requrements_template_for_unity_app.md`):**
+1. **`D0.0–D0.1`:** Start platformy (`platform-up.ps1`) i wypełnienie `requrements_<app>_for_unity_app.md` (Sekcje `0–9`, jawne `Dlaczego` + `Co`, luki `[NO DATA]`).
+2. **`D0.2–D0.3`:** Scaffold przez `copier copy $UNITY_PLATFORM_DIR/MyFramework <app>`, tenant Hatchet (`register-app-tenant.ps1`), `platform.lock`, inicjalizacja `delivery/slices.yaml` (+ `slices.schema.json`) z Sekcji `9` wymagań → `task status` (`docs/STATUS.md`), `task doctor` + smoke startera (`contract:export`, `contract:sync`, `test:api`, `test:web`, `requirements:check`, `status:check`).
+3. **`D0.4`:** Inicjalny 7-stronicowy model `docs/arch/<app>.case.json` (`P0–P6`) wyłącznie przez `case-llm` MCP (`create_document` / `apply_patch` ~15–25 op./partia z `expectedRevision`, `switch_page("page-0")`), `task status` (projekcja do modelu), `run_diagnostics` (`page-0..6`) i `task docs:check` + `task status:project:check`.
+4. **`D0.5–D0.6`:** Inicjalna makieta `OpenPencil` (`.op`, `design-tokens.json`, `screen-map.json`) → `task tokens:sync` → bramka wyjścia Day-0: `task db:upgrade` (`Q1`) + pełne `task ci` (`Q2–Q16`, `Q18`).
 
 **Slice budget:** 1 `UC` (or cohesive group), max `1–3` screens, `3–6` endpoints, `1–2` Alembic migrations (`1–3` days).
 
@@ -78,18 +78,18 @@ Maintain 5 separated page roles inside `docs/arch/<app>.case.json`:
 4. **F3b — mandatory for UI slices:** run `APP_ENV=prototype DB_BACKEND=tinydb` with `ScenarioMiddleware` + `UxScenarioBar` (`normal`, `slow`, `empty`, `422`, `409`, `401`, `500`), seed from Pydantic models (`Hypothesis`) instead of hand-written `db.json`.
 5. **Hatchet Workflows & LLM Contracts (if affected):** define `StrictInput` workflow payloads (`CityScanInput`, `DeliveryInput`) and `Instructor` `StrictModel` outputs (`VerifiedListingResult`, `FilterProposalStrictModel`) in `apps/api/src/<pkg>/workflows/` and `llm/`.
 
-### F4 — Implementation (DB, API, Web, Hatchet Worker)
-1. **Database:** add SQLAlchemy 2.0 models + Alembic migration (PostgreSQL 16, `pg_trgm`, RLS `workspace_id`), wire `AsyncSQLAlchemyRepository` and `RedisStreamsEventBroker`.
-2. **Frontend:** build SvelteKit 2 / Svelte 5 / Tabler 1.7.5 views using only generated `src/client/` and `ResourceStream` (SSE + `Last-Event-ID`), covering all 7 UX states and bypassing `/api/*` + SSE in `service-worker.ts`.
-3. **Hatchet Workflows & LLM Gateway:** implement deterministic workflow tasks (`RateLimit <=15 RPM`, `ConcurrencyExpression(CANCEL_NEWEST / GROUP_ROUND_ROBIN)`, `durable_task` + `aio_sleep_for`, idempotent upserts) and `LiteLLM Router` (`MOD-01 -> MOD-02` failover) sharing `apps/api` repositories over `hatchet-net`.
+### F4 — Implementation (DB, API, Web, Hatchet Worker, Tests)
+1. Set `phase: F4` in `delivery/slices.yaml` (note: from `phase >= F4`, `Q12` `trace:check` enforces `@pytest.mark.uc`/`@pytest.mark.nfr` markers for all `tests[]`).
+2. **Database:** add SQLAlchemy 2.0 models + Alembic migration (PostgreSQL 16, `pg_trgm`, RLS `workspace_id`, expand/contract), wire `AsyncSQLAlchemyRepository` and `RedisStreamsEventBroker`.
+3. **Frontend:** build SvelteKit 2 / Svelte 5 / Tabler 1.7.5 views using only generated `src/client/` and `ResourceStream` (SSE + `Last-Event-ID`), covering all 7 UX states and bypassing `/api/*` + SSE in `service-worker.ts`; add Playwright E2E coverage (`Q5`: 7 states, `axe-core`, `>=48×48 px`).
+4. **Hatchet Workflows, LLM Gateway & Tests:** implement deterministic workflow tasks (`RateLimit <=15 RPM`, `ConcurrencyExpression`, `durable_task` + `aio_sleep_for`, idempotent upserts), `LiteLLM Router` (`MOD-01 -> MOD-02`), `pytest` tests with `@pytest.mark.uc`/`@pytest.mark.nfr` (`Q12`), and golden-set cases in `apps/api/tests/fixtures/llm_golden.json` (`Q15`, if LLM touched). Update `delivery/slices.yaml` to `status: implemented`, `phase: F5`.
 
 ### F5 — Automated Quality Gates (`Q1–Q18`) + Reverse-Sync to `CASE-LLM`
-Run `task ci` (16 local gates; see `$UNITY_PLATFORM_DIR/docs/unity/unity_process_standard.md` §4.2) and require all gates to pass:
-1. `task contract:check` (`Q2`) — re-export `openapi.json` + re-run `openapi-ts`; require empty `git diff`.
-2. `task test:api` (`Q3`) — `ruff` (`0.17.6`, pinned) + `pytest` (incl. `N5–N9`, workflow contracts, mocked `LiteLLM` failover, Schemathesis with `_max_events="1"` on `/events`).
-3. `task test:web` (`Q4`) & `task test:web:e2e` (`Q5`) — `svelte-check` + SSR build (`UxScenarioBar` stripped via `import.meta.env.DEV`) + Playwright E2E (7 UX states, `axe-core`, `>=48×48 px` touch targets).
-4. `task docs:check`, `docs:test`, `docs:links`, `requirements:check`, `sensitive:check`, `status:check`, `status:project:check`, `screens:check`, `tokens:check`, `eval:llm`, `trace:check`, `security:check` (`Q6–Q16`, `Q18`), plus `db:upgrade` (`Q1`) and `contract:diff` (`Q17`) in CI.
-5. **Reverse-Sync (`CASE-LLM`) + `task docs:check`:** refresh `P3: domain-pydantic` and `P4: api-openapi` via `import_artifact(mode="merge_page", targetPageId="page-4"|"page-5", autoLayout=false)` (never `new_page`), preserve/restore structured `Markdown (ADR/Wiki)` `pages[].description` (with `### Po co jest każdy element (Dlaczego / Co)` and zero triple backticks), `Dlaczego: ... Co: ...` node descriptions (`attributes.description`), `note-guide-p<n>` cards, `releases` (append-only CSV), and `last_change` (`"<slice>:new"` / `"<slice>:modified"`), review `mergeReport {added, changed, removed, edgesAdded, edgesUpdated, edgesPreserved}`, update cross-references, verify `export_view(format="markdown")` fence integrity, pass `task docs:check` and `run_diagnostics` across all pages with `0` cycles, `0` undescribed nodes, and `0` orphans. `implementation_status`/gate state are then projected from `delivery/slices.yaml` via `task status` — do not hand-edit them in the model.
+Execute in strict order so final CI validates post-sync state:
+1. Run code & contract gates (`Q1–Q5`, `Q12–Q18`: `db:upgrade`, `contract:check`, `test:api`, `test:web`, `test:web:e2e`, `trace:check`, `screens:check`, `tokens:check`, `eval:llm`, `sensitive:check`, `contract:diff`, `security:check`).
+2. **Reverse-Sync (`CASE-LLM`):** refresh `P3: domain-pydantic` (`targetPageId="page-4"`) and `P4: api-openapi` (`targetPageId="page-5"`) via `import_artifact(mode="merge_page", autoLayout=false)` (never `new_page`), preserve `pages[].description` (`Dlaczego / Co`, zero triple backticks), `note-guide-p<n>` cards, and `releases` (append-only CSV), review `mergeReport {added, changed, removed, edgesAdded, edgesUpdated, edgesPreserved}`, verify `export_view(format="markdown")` and `run_diagnostics` (`0` cycles, `0` undescribed, `0` orphans).
+3. Update `delivery/slices.yaml` (`status: dev_ready`, `phase: F6`, `gates.h3.status: pending`) and run `task status` (renders `docs/STATUS.md` and projects `implementation_status`/`slice_progress`/`last_change` into `*.case.json`).
+4. **Final Gate Pass:** run full `task ci` (`Q2–Q16`, `Q18`) + `task db:upgrade` (`Q1`) + `task contract:diff` (`Q17`) and require 100% PASS before requesting Gate H3.
 
 ### F6 — OCI Packaging & DEV Deployment (**Human Gate H3 before deploy**, `ADR-Unity-006`)
 1. **Gate H3 (before migration/deploy):** show Alembic migration diff + deployment plan + PG backup status; wait for explicit human confirmation and record it immediately via `task gate:approve SLICE=<slice> GATE=h3 STATUS=approved BY=<who> REVISION=<sha256> COMMENT="<note>"`.

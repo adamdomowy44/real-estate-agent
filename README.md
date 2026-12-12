@@ -65,10 +65,10 @@ task dev:up   # lokalny stos DEV (postgres, redis, api, worker, web, caddy na ha
 * **Dokumentacja ogólna Unity / MDAE (`../unity-platform/docs/unity/`):**
   * [README.md](../unity-platform/docs/unity/README.md) — spis dokumentów, hierarchia pierwszeństwa i reguły utrzymania.
   * [unity_adr_register.md](../unity-platform/docs/unity/unity_adr_register.md) — rejestr decyzji architektonicznych (`ADR-Unity-000..008`).
-  * [unity_process_standard.md](../unity-platform/docs/unity/unity_process_standard.md) — standard procesu DevOps / MDAE (`v0.3`, `F1–F6`, `H1–H3`, `Q1–Q18`).
+  * [unity_process_standard.md](../unity-platform/docs/unity/unity_process_standard.md) — standard procesu DevOps / MDAE (`Day-0`, `F1–F6`, `H1–H3`, `Q1–Q18`).
   * [unity_platform_reference.md](../unity-platform/docs/unity/unity_platform_reference.md) — komponenty, warstwowy SSoT, mapa `P0–P6`, komendy, topologia i limity zasobów.
-  * [unity_new_app_guide.md](../unity-platform/docs/unity/unity_new_app_guide.md) — przewodnik startu nowej aplikacji Unity (`v0.2`, Kroki `0–6`).
-  * [requrements_template_for_unity_app.md](../unity-platform/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań (`v1.1`).
+  * [unity_new_app_guide.md](../unity-platform/docs/unity/unity_new_app_guide.md) — przewodnik startu nowej aplikacji Unity (Kroki `0–6`).
+  * [requrements_template_for_unity_app.md](../unity-platform/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań.
 
 ### Skille projektu (`.agents/skills/`)
 
