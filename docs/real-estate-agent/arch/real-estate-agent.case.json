@@ -1,23 +1,23 @@
 {
   "activePageId": "page-0",
   "coordinateSpace": "relative",
-  "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierajaca) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`SL-01` H1 + `C4 Component` + `Hatchet` / `hatchet-bundle`)\n\n### Cel i zakres strony\nSamodzielny punkt wejscia i **spis tresci (TOC)** calego 7-stronicowego modelu architektonicznego `real-estate-agent.case.json` w standardzie samo-dokumentowania **`A + B + C1`**, zaprojektowany tak, aby po eksporcie `Markdown (ADR/Wiki)` lub otwarciu w GUI `CASE-LLM` (`http://127.0.0.1:4173/`) kazda osoba (nietechniczna i techniczna) w 60 sekund zrozumiala **po co istnieje** kazda strona modelu i **co zawiera**.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co zawiera / robi) |\n|---|---|---|\n| **`note-guide-p0`** | Zapewnia osobie otwierajacej model natychmiastowa instrukcje nawigacji, filtrowania i regul edycji SSoT | Opisuje kolejnosc czytania `P1-P6`, obsluge `FilterPanel`, `Heatmap`, snapshotow `Ctrl+Alt+S` oraz zakaz recznej edycji JSON |\n| **`p0-card-p1` (`P1`)** | Umozliwia rozliczalnosc biznesowa i audyt RBAC przed kodowaniem | Wskazuje macierz RTM (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`), reguly dostepu i podzial MVP vs Faza 2 |\n| **`p0-card-p2` (`P2`)** | Pokazuje granice sieciowe i fizyczna izolacje pakietow runtime przed wdrozeniem | Wskazuje mape C4 kontenerow `real-estate-agent`, `hatchet-bundle` (`hatchet-net`) i 3 integracji zewnetrznych |\n| **`p0-card-p3` (`P3`)** | Chroni przed wyciekiem pol wrazliwych (`password_hash`, `token_hash`) i niejednoznacznoscia schematu bazy | Wskazuje encje bazodanowe `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`) oraz starter `Item*` |\n| **`p0-card-p4` (`P4`)** | Eliminuje rozjazd miedzy dokumentacja a faktycznie wdrożonym serwerem API | Wskazuje deterministyczna projekcje aktualnego `openapi.json` odswiezana automatycznie w Reverse-Sync (F5) |\n| **`p0-card-p5` (`P5`)** | Zapewnia pelny widok C4 Component technicznych modulow aplikacji i bezpiecznej skalowalnosci `<=15 RPM` | Wskazuje 4 grupy (25 komponentow): `Web PWA` (`apps/web`), `Backend API` (`apps/api` + budzet LLM), `Hatchet Orchestration` i `LLM Gateway` (`MOD-01/02`) |\n| **`p0-card-p6` (`P6`)** | Pozwala zweryfikowac na Bramce H1 bezpieczenstwo `invite-only`, brak wyscigow i revokacje sesji przed napisaniem kodu | Wskazuje 4-pasowy diagram aktywnosci UML 2.5 `/auth/*` (`401/403/410/422`, `FOR UPDATE`, `BR-09`, `token_version++`) |\n\n### Jak korzystac z modelu i eksportu `Markdown (ADR/Wiki)`\n- **W GUI `CASE-LLM` (`http://127.0.0.1:4173/`):** kliknij dowolna karte `p0-card-p1..p6` (nawigacja `crossReferences`) lub zakladke strony; uzywaj `FilterPanel` (`~ zawiera`, `+ Sasiedzi 1-hop/2-hop`), `Analiza -> Heatmap` oraz `Ctrl+Alt+S` (`*.snapshot.json`).\n- **Eksport dokumentacji (`ADR/Wiki`):** wybierz `Plik -> Eksport -> Markdown (ADR/Wiki)` na wybranej stronie (albo wywolaj MCP `export_view(format=\"markdown\")`) — plik zapisuje sie z numerem i nazwa strony (`_NN-nazwa-strony.md`).\n- **Regula SSoT:** nigdy nie edytuj `.case.json` recznie — wszystkie zmiany wprowadzaj wylacznie przez MCP `case-llm` z `expectedRevision`.\n\n### Powiazane dokumenty SSoT\n- `AGENTS.md` · `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `docs/real-estate-agent/real-estate-agent_user_guide.md`",
+  "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierajaca) · **Profil:** `component` (`LR`) · **Rola:** Bezkontekstowy indeks rol diagramow (`P1-P6`) dla agentow LLM i recenzentow\n\n### Cel i zakres strony\nUniwersalny punkt wejscia (**TOC**) wyjasniajacy agentowi LLM **po co istnieje kazdy typ diagramu** w modelu oraz **kiedy nalezy go odczytac lub zaktualizowac** — niezaleznie od domeny biznesowej konkretnej aplikacji. Dzieki temu agent pobiera przez `get_context` wylacznie strony potrzebne do biezacego zadania zamiast skanowac caly projekt.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element (Strona / `pageId`) | Dlaczego (po co istnieje dla LLM) | Co (co zawiera / do czego sluzy) |\n|---|---|---|\n| **`note-guide-p0`** (`P0` / `page-0`) | Zapewnia deterministyczne mapowanie zadania na wlasciwa strone modelu i przypomina reguly edycji SSoT | Indeks rol stron `P1-P6`, mapa `Pn <-> pageId`, zasady pracy z MCP `case-llm` (`expectedRevision`, `activePageId=page-0`) |\n| **`p0-card-p1`** (`P1` / `page-1`) | Pozwala ustalic zakres funkcjonalny, role, uprawnienia i powiazanie wymagan z wycinkiem przed projektowaniem kodu | Macierz RTM i RBAC: aktorzy ludzcy/systemowi, przypadki uzycia (UC), moduly funkcjonalne (FN), krawedzie dostepu i metadane testow |\n| **`p0-card-p2`** (`P2` / `page-2`) | Wyznacza granice wdrozeniowe, sieciowe i fizyczna izolacje baz przed zmianami infrastruktury lub integracji | Diagram C4 Level 2 (Container): kontenery uruchomieniowe, bazy danych, szyny/kolejki, protokoly i uslugi zewnetrzne |\n| **`p0-card-p3`** (`P3` / `page-4`) | Chroni spojnosc schematu danych i zapobiega wyciekowi pol wrazliwych miedzy warstwa bazy a API | Diagram klas danych (Pydantic / UML): encje trwale (`<<entity>>`), bezpieczne kontrakty (`<<dto>>`), enumeracje i relacje (Reverse-Sync) |\n| **`p0-card-p4`** (`P4` / `page-5`) | Eliminuje zgadywanie sciezek i payloadow HTTP, pokazujac aktualnie wdrozone API | Deterministyczna projekcja kontraktu `openapi.json`: trasy, metody, parametry, kody bledow i schematy (odswiezana automatycznie w Reverse-Sync) |\n| **`p0-card-p5`** (`P5` / `page-3`) | Umozliwia analize zaleznosci technicznych, obliczenie `blast radius` oraz wykrycie cykli SCC i SPOF przed refaktoryzacja | Diagram C4 Level 3 (Component): grupy i moduly techniczne (frontend, backend, orkiestracja, brama LLM, sekrety) polaczone jako czysty DAG |\n| **`p0-card-p6`** (`P6` / `page-6`) | Pozwala zweryfikowac logike krytyczna, transakcje, blokady i sciezki bledow przed implementacja | Diagram aktywnosci (UML Activity / DAG): pasy odpowiedzialnosci, decyzje `[guard]`, obsluga bledow i jeden stan koncowy (`0` cykli SCC) |\n\n### Jak agent LLM powinien korzystac z modelu\n- **Krok 1 (routing kontekstu):** odczytaj `P0`, wybierz `pageId` z tabeli powyzej (`P1=page-1`, `P2=page-2`, `P3=page-4`, `P4=page-5`, `P5=page-3`, `P6=page-6`) i wywolaj `get_context` lub `export_view(format=\"llm_context\")` tylko dla potrzebnych stron.\n- **Krok 2 (analiza wplywu i higiena):** przed zmiana kodu lub modelu uruchom `analyze_blast_radius` oraz `run_diagnostics` (`0` cykli SCC, `0` nieopisanych wezlow, `0` pustych grup).\n- **Krok 3 (edycja i zamkniecie):** mutuj wylacznie przez MCP `case-llm` (`apply_patch` / `import_artifact` z `expectedRevision`), zachowaj format `Dlaczego: ... Co: ...` i zakoncz na `switch_page(pageId=\"page-0\")`.\n\n### Powiazane dokumenty SSoT\n- `AGENTS.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `../unity-platform/docs/unity/unity_new_app_guide_v01.md`",
   "diagramProfile": "component",
   "direction": "LR",
   "edges": [],
   "nodes": [
     {
       "attributes": {
-        "description": "Dlaczego: Zapewnia samodzielny punkt wejścia dla recenzentów nietechnicznych i technicznych, aby w minutę odnaleźć właściwą stronę modelu bez znajomości struktury JSON. Co: Prezentuje instrukcję nawigacji po kartach P1-P6, reguły filtrowania (FilterPanel, Heatmap), skrót kopii Ctrl+Alt+S oraz zasadę edycji wyłącznie przez MCP case-llm.",
-        "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md; ../unity-platform/docs/unity/case_llm_devops_v02.md",
-        "how_to_read": "Read the 6 cards below from P1 to P6, then jump to any page via the page tab or the card cross-reference link. For Gate H1 (SL-01), P1, P3, and P6 are key.",
-        "last_change": "SL-01:draft",
+        "description": "Dlaczego: Daje agentowi LLM i recenzentowi bezkontekstowy indeks rol wszystkich diagramow modelu, aby przed odczytem lub patchem wybrac wlasciwa strone bez ladowania calego repozytorium. Co: Definiuje przeznaczenie stron P1-P6, moment ich uzycia w cyklu pracy (F1-F6, analiza wplywu, Reverse-Sync) oraz regule edycji wylacznie przez MCP case-llm z expectedRevision.",
+        "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md; ../unity-platform/docs/unity/unity_process_standard.md",
+        "how_to_read": "Read P0 first via get_context to map a task to target pageId (P1=page-1, P2=page-2, P3=page-4, P4=page-5, P5=page-3, P6=page-6). Query only the pages needed for the current slice and keep activePageId on page-0 after patching.",
+        "last_change": "day-0:generic-p0",
         "page_code": "P0",
         "releases": "day-0, SL-01",
         "role": "page-guide"
       },
       "id": "note-guide-p0",
-      "label": "P0: Przewodnik po modelu real-estate-agent — zacznij tutaj (spis 6 stron P1-P6 · Bramka H1 SL-01)",
+      "label": "P0: Przewodnik po modelu (Indeks rol diagramow P1-P6 dla LLM)",
       "parentId": null,
       "position": {
         "x": 24,
@@ -33,10 +33,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Pozwala natychmiast przejść do kontekstu biznesowego, granic MVP vs Faza 2 i macierzy uprawnień RBAC przed decyzjami na Bramce H1. Co: Odnośnik TOC (crossReference) do strony P1 zawierającej 5 ról ludzkich (ROL-01..05), 4 systemy (SYS-01..04), 9 przypadków użycia (UC-01..09) i 12 modułów (FN-01..12).",
+        "description": "Dlaczego: Pozwala agentowi LLM ustalic kto ma prawo wywolac dana funkcje, jakie reguly dostepu obowiazuja oraz jaki jest zakres wymagan dla biezacego wycinka przed projektowaniem kodu. Co: Diagram wymagan i uprawnien (RTM / RBAC): aktorzy ludzcy i systemowi, przypadki uzycia (UC), moduly funkcjonalne (FN), krawedzie dostepu oraz powiazania z wycinkami i testami.",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md",
-        "how_to_read": "Use FilterPanel: slice_id ~ SL-01 or code = ROL-02 + 2-hop (Actor -> UC -> Module path). For permission audits filter: access ~ D.",
-        "last_change": "SL-01:draft",
+        "how_to_read": "Read before planning a feature or auditing permissions. Filter by slice_id or actor role with 1-hop/2-hop neighbors to trace Actor -> UC -> Functional Module.",
+        "last_change": "day-0:generic-p0",
         "page_code": "P1",
         "releases": "day-0, SL-01",
         "role": "page-toc-card",
@@ -52,7 +52,7 @@
         }
       ],
       "id": "p0-card-p1",
-      "label": "1) P1: Use Cases & Modules (FRD) — Kto korzysta, co robi, RBAC i zakres MVP vs Faza 2",
+      "label": "1) P1: Use Cases & Modules (FRD) — Zakres funkcjonalny, aktorzy, UC, moduly i macierz RBAC",
       "parentId": null,
       "position": {
         "x": 24,
@@ -68,10 +68,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Pozwala szybko sprawdzić granice kontenerów, izolację sieciową hatchet-net i zależności zewnętrzne całego systemu. Co: Odnośnik TOC (crossReference) do strony P2 (C4 Level 2) łączącej pakiet real-estate-agent, wspólną platformę hatchet-bundle oraz 3 usługi zewnętrzne.",
+        "description": "Dlaczego: Pozwala agentowi LLM zrozumiec granice wdrozeniowe, izolacje sieci, separacje baz danych i integracje zewnetrzne przed zmianami infrastruktury lub komunikacji miedzy uslugami. Co: Diagram C4 Level 2 (Container): procesy uruchomieniowe (kontenery), magazyny danych, silniki orkiestracji, protokoly komunikacji oraz zewnetrzne uslugi poza granica systemu.",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; infra/compose.dev.yml",
-        "how_to_read": "Read left to right: user traffic enters via Caddy -> Web/API -> PostgreSQL/Redis; background orchestration runs via hatchet-bundle (hatchet-net :7077) -> Python Worker Pool (<=15 RPM) -> portals, LLM, PG, Redis SSE, and Push/SMTP.",
-        "last_change": "day-0:baseline",
+        "how_to_read": "Read before modifying compose/Quadlet topology, network boundaries, or external integrations. Follow crossReferences from containers to P5 for internal technical modules.",
+        "last_change": "day-0:generic-p0",
         "page_code": "P2",
         "releases": "day-0, SL-01, SL-03, SL-05",
         "role": "page-toc-card",
@@ -81,13 +81,13 @@
         {
           "attributeKey": "target_page",
           "id": "xref-1",
-          "note": "Przejdz do P2: Scope & Runtime C4",
+          "note": "Przejdz do P2: C4 Container",
           "targetNodeId": "note-guide-p2",
           "targetPageId": "page-2"
         }
       ],
       "id": "p0-card-p2",
-      "label": "2) P2: Scope & Runtime C4 — Kontenery real-estate-agent, hatchet-bundle (hatchet-net) i integracje zewnetrzne",
+      "label": "2) P2: C4 Container — Granice kontenerow, sieci, bazy danych i systemy zewnetrzne",
       "parentId": null,
       "position": {
         "x": 338,
@@ -103,10 +103,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Stanowi kluczową kartę Bramki H1 do weryfikacji spójności schematu bazy oraz ochrony przed wyciekiem pól wrażliwych do API. Co: Odnośnik TOC (crossReference) do strony P3 (Domain Pydantic) z encjami DB <<entity>> dla SL-01, bezpiecznymi DTO <<dto>> (StrictModel) i schematami startera Item*.",
+        "description": "Dlaczego: Chroni przed rozjazdem miedzy modelem bazy a kontraktem DTO oraz przed wyciekiem pol wrazliwych do API podczas generowania schematow i migracji. Co: Diagram klas danych (Pydantic / UML): encje trwale (<<entity>>), bezpieczne kontrakty wejscia/wyjscia (<<dto>>), typy bazowe, enumeracje i relacje z krotnosciami (odswiezany w Reverse-Sync).",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; apps/api/src/real_estate_agent/schemas/",
-        "how_to_read": "Review DB <<entity>> tables (including EmailRecipient BR-09 in SL-01, User.token_version, and Invitation.workspace_id | None) and safe <<dto>> contracts inheriting from StrictModel.",
-        "last_change": "SL-01:h1-modify",
+        "how_to_read": "Read before creating or migrating database models and Pydantic schemas. Check separation between <<entity>> columns and exposed <<dto>> fields.",
+        "last_change": "day-0:generic-p0",
         "page_code": "P3",
         "releases": "day-0, SL-01",
         "role": "page-toc-card",
@@ -122,7 +122,7 @@
         }
       ],
       "id": "p0-card-p3",
-      "label": "3) P3: Domain Pydantic — Kartoteki danych i relacje (IAM SL-01 + starter) [KLUCZOWE H1]",
+      "label": "3) P3: Domain Pydantic — Model danych, encje <<entity>>, bezpieczne <<dto>> i relacje UML",
       "parentId": null,
       "position": {
         "x": 652,
@@ -138,10 +138,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Umożliwia szybkie sprawdzenie faktycznie wdrożonego kontraktu HTTP/SSE bez ryzyka rozjazdu dokumentacji z kodem serwera. Co: Odnośnik TOC (crossReference) do strony P4 (API OpenAPI) z deterministyczną projekcją bieżącego openapi.json odświeżaną automatycznie w Reverse-Sync F5.",
+        "description": "Dlaczego: Eliminuje zgadywanie sciezek HTTP, metod i schematow odpowiedzi przez agenta LLM, dostarczajac deterministyczna projekcje aktualnie wdrozonego kontraktu API. Co: Diagram kontraktu OpenAPI: grupy tras, endpointy, metody HTTP, parametry, kody bledow i powiazane schematy (generowany automatycznie z openapi.json w Reverse-Sync).",
         "doc_ref": "openapi.json; tools/export_openapi.py",
-        "how_to_read": "No Gate H1 approval required - reflects currently deployed API code. Solid arrows = requestBody and 200/201 responses; dashed = error responses (404, 409, 422).",
-        "last_change": "day-0:baseline",
+        "how_to_read": "Read to inspect currently implemented HTTP routes and payloads. Never hand-edit API nodes here; refresh deterministically via import_artifact(format=openapi, mode=merge_page).",
+        "last_change": "day-0:generic-p0",
         "page_code": "P4",
         "releases": "day-0",
         "role": "page-toc-card",
@@ -157,7 +157,7 @@
         }
       ],
       "id": "p0-card-p4",
-      "label": "4) P4: API OpenAPI — Aktualnie wdrozone adresy serwera z openapi.json (starter -> Reverse-Sync F5)",
+      "label": "4) P4: API OpenAPI — Projekcja wdrozonego kontraktu HTTP (sciezki, metody, schematy)",
       "parentId": null,
       "position": {
         "x": 24,
@@ -173,10 +173,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Zapewnia pelny widok C4 Component technicznych modulow aplikacji (Web PWA, Backend API, Hatchet Orchestration, LLM Gateway) do analizy zaleznosci i blast radius. Co: Odnosnik TOC (crossReference) do strony P5 obejmujacej 4 grupy i 25 komponentow technicznych (SvelteKit/SDK/SSE/SW, FastAPI/Guard/Schemas/Repo/Events/Budget, Hatchet Engine/Worker/4 workflowy, Instructor + LiteLLM MOD-01/02 i sekrety .env).",
+        "description": "Dlaczego: Pozwala agentowi LLM przeanalizowac wewnetrzne zaleznosci modulow technicznych, policzyc blast radius przed refaktoryzacja oraz wykryc cykle SCC i pojedyncze punkty awarii (SPOF). Co: Diagram C4 Level 3 (Component): warstwy i moduly techniczne frontendu, backendu, orkiestracji asynchronicznej, bramy modeli jezykowych, budzetu oraz referencji sekretow jako czysty DAG.",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
-        "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
-        "last_change": "day-0:c4-component",
+        "how_to_read": "Read and run analyze_blast_radius before refactoring code modules, workflows, or gateways. Edges follow dependency direction with 0 SCC cycles.",
+        "last_change": "day-0:generic-p0",
         "page_code": "P5",
         "releases": "day-0, SL-03, SL-05, SL-06",
         "role": "page-toc-card",
@@ -192,7 +192,7 @@
         }
       ],
       "id": "p0-card-p5",
-      "label": "5) P5: C4 Component - System & Orchestration — Moduly Web PWA, Backend API, Hatchet i LLM Gateway",
+      "label": "5) P5: C4 Component - System & Orchestration — Moduly techniczne, zaleznosci i blast radius",
       "parentId": null,
       "position": {
         "x": 338,
@@ -208,10 +208,10 @@
     },
     {
       "attributes": {
-        "description": "Dlaczego: Stanowi kluczową kartę Bramki H1 do weryfikacji ścieżek invite-only, ochrony przed wyścigami (FOR UPDATE) i natychmiastowej revokacji sesji. Co: Odnośnik TOC (crossReference) do strony P6 (flow-sl01-auth) z 4 pasami UML 2.5 Activity oraz pełną obsługą kodów 401/403/410/422.",
+        "description": "Dlaczego: Pozwala agentowi LLM i recenzentowi zweryfikowac kolejnosc krokow, transakcje, blokady, warunki brzegowe i wszystkie sciezki bledow przed napisaniem logiki krytycznej. Co: Diagram aktywnosci (UML Activity / DAG): pasy odpowiedzialnosci, stany poczatkowy i koncowy, wezly decyzyjne z warunkami [guard] oraz jawne obslugi bledow bez cykli SCC.",
         "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md",
-        "how_to_read": "Follow the 4 lanes from Start -> Operation Choice /auth/* to End. Verify error handling (401, 403, 410, 422), atomic invite transaction with EmailRecipient (BR-09), and token_version revocation.",
-        "last_change": "SL-01:h1-modify",
+        "how_to_read": "Read before implementing or reviewing stateful workflows and security-critical flows. Verify every branch terminates cleanly and all guard/error paths are covered by tests.",
+        "last_change": "day-0:generic-p0",
         "page_code": "P6",
         "releases": "SL-01",
         "role": "page-toc-card",
@@ -227,7 +227,7 @@
         }
       ],
       "id": "p0-card-p6",
-      "label": "6) P6: flow-sl01-auth — Sciezka uzytkownika: zaproszenie 72h, logowanie, reset 30 min [KLUCZOWE H1]",
+      "label": "6) P6: flow-* (Activity DAG) — Przebieg krok po kroku, transakcje, warunki [guard] i sciezki bledow",
       "parentId": null,
       "position": {
         "x": 652,
@@ -964,7 +964,7 @@
         {
           "attributes": {
             "description": "Dlaczego: Umożliwia szybkie zrozumienie logiki RTM i korzystanie z filtrów RBAC, slice_id oraz Heatmapy na stronie P1. Co: Karta legendy strony P1 objaśniająca łańcuch Aktor -> UC -> Moduł, atrybuty krawędzi (access, abac_guard) i cross-references do P2/P3/P6.",
-            "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; ../unity-platform/docs/unity/case_llm_devops_v02.md",
+            "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; ../unity-platform/docs/unity/unity_process_standard.md",
             "how_to_read": "Filter in panel: slice_id ~ SL-01 (slice scope), access ~ D (delete permissions), nfr_flags ~ pii_gdpr, test_ids ~ N7, or code = ROL-02 + Neighbors (2-hop) to trace Actor -> UC -> Module. Use Heatmap for implementation_status or phase.",
             "page_code": "P1",
             "role": "page-guide"
@@ -2144,7 +2144,7 @@
       ]
     },
     {
-      "description": "> **Strona:** `P2: Scope & Runtime C4` (`page-2`) · **Profil:** `c4` (`LR`) · **Status:** Aktualna topologia runtime (`real-estate-agent` + `hatchet-bundle`)\n\n### Cel i zakres strony\nArchitektura kontenerowa **C4 Level 2** wyjaśniająca **po co istnieje każdy kontener i usługa zewnętrzna** oraz jak rozdzielono pakiet aplikacyjny `real-estate-agent` i wspólną platformę orkiestracji `hatchet-bundle` połączone prywatną siecią **`hatchet-net`**.\n\n### Po co jest każdy element (`Dlaczego` / `Co`)\n| Element (`P2`) | Dlaczego (po co istnieje) | Co (co robi / udostępnia) |\n|---|---|---|\n| **`c4-caddy`** | Zapewnia bezpieczne wejście HTTPS (wymagane przez Service Worker i Web Push) oraz brak buforowania SSE przy pełnym odcięciu portów wewnętrznych Hatchet | Terminuje Auto-TLS (`80/443`), kieruje ruch do PWA i FastAPI, wymusza `flush_interval -1` dla `^/api/.+/events$` i nigdy nie wystawia `:8888`/`:7077` |\n| **`c4-web`** | Dostarcza lekki, instalowalny interfejs mobilny PWA z pełnym typowaniem kontraktu API bez ręcznego utrzymywania klientów HTTP | Serwuje SvelteKit 2 + Svelte 5 + Tabler 1.7.5 (4 zakładki Szablon A + `/admin`), wygenerowane SDK `@hey-api/openapi-ts` oraz subskrypcję SSE `ResourceStream` |\n| **`c4-api`** | Centralizuje autoryzację, wielodostępność RLS i kontrakt OpenAPI, oddzielając szybkie żądania użytkowników od ciężkiej orkiestracji w tle | Udostępnia FastAPI `domain_api_facade` (`/auth/*`, `WorkspaceGuard`, RLS `workspace_id`), wysyła zdarzenia gRPC do Hatchet po `hatchet-net` oraz uruchamia synchroniczny Asystent Read-Only (`0 RPM`) |\n| **`c4-worker`** | Odciąża serwer HTTP od długotrwałego skanowania portali, weryfikacji LLM i wysyłki powiadomień oraz pozwala skalować wykonawców niezależnie (`1..N`) | Uruchamia pulę Python `re-python-pool` (wspólny obraz `Containerfile.api`), wykonuje 4 workflowy Hatchet i współdzieli `AsyncSQLAlchemyRepository` oraz `RedisStreamsEventBroker` bezpośrednio z `c4-api` |\n| **`c4-pg`** | Gwarantuje trwałość, spójność transakcyjną, szybkie wyszukiwanie ulic TERYT i twardą izolację danych między tenantami | Dedykowana instancja PostgreSQL 16 dla bazy domenowej `real_estate_agent` z `pg_trgm`, politykami RLS `workspace_id` i migracjami Alembic (fizycznie oddzielona od `hatchet-postgres`) |\n| **`c4-redis`** | Zapewnia natychmiastowe dostarczanie zdarzeń na żywo do otwartych przeglądarek z możliwością wznowienia po zerwaniu sieci | Utrzymuje Redis 7 Streams SSE z obsługą `Last-Event-ID` (`events:workspace:{wsId}`) oraz lekkie metryki operacyjne |\n| **`c4-hatchet`** | Daje trwałą, wielodostępową orkiestrację zadań z natywnym limitem `<=15 RPM`, coalescingiem i stanowym usypianiem bez własnego kodu kolejkowania | Uruchamia silnik Go `hatchet-lite` w `hatchet-bundle`: prywatny panel operatora `:8888` (`hatchet-tailscale` / loopback) oraz gRPC `:7077` w sieci `hatchet-net` |\n| **`c4-hatchet-pg`** | Izoluje intensywne kolejkowanie `SKIP LOCKED` silnika Hatchet od transakcyjnej bazy domenowej `real_estate_agent` przy tysiącach tenantów | Dedykowany PostgreSQL 16 (`UTC`) wewnątrz `hatchet-bundle` przechowujący wyłącznie stan kolejek i uruchomień workflowów |\n| **`c4-portals`** | Stanowi źródło pierwotnych ofert nieruchomości na rynku polskim | 7 zewnętrznych portali ogłoszeniowych odpytywanych na poziomie miasta w globalnym limicie `<=15 RPM` |\n| **`c4-llm`** | Automatyzuje ekstrakcję strukturalnych parametrów ofert i proponowanie filtrów bez ryzyka przestoju u jednego dostawcy | 2 niezależni zewnętrzni dostawcy LLM (`MOD-01` główny + `MOD-02` failover) obsługiwani przez `Instructor + LiteLLM Router` |\n| **`c4-notify`** | Informuje użytkowników o nowych ofertach, spadkach cen i zdarzeniach bezpieczeństwa (zaproszenia, reset hasła) poza otwartą aplikacją | Zewnętrzne bramki Web Push VAPID (APNs/FCM przez `pywebpush`) oraz serwer SMTP |\n\n### Niezmienniki bezpieczeństwa i sieci\n- `c4-worker` współdzieli `AsyncSQLAlchemyRepository` i `RedisStreamsEventBroker` bezpośrednio z `c4-api` (bez pośredniego wewnętrznego HTTP).\n- Porty Hatchet (`:8888` i `:7077`) nigdy nie są wystawiane przez `c4-caddy`.\n- Węzły `c4-hatchet` i `c4-worker` mają aktywne `crossReferences` do szczegółowej topologii na stronie `P5`.\n\n### Jak czytać diagram i sekcję `Diagram (Mermaid)`\n- Kierunek `LR`: ruch użytkowników wchodzi przez `Caddy → Web / API → PostgreSQL / Redis`, a orkiestracja w tle płynie `API → Hatchet Engine (hatchet-net) → Python Worker Pool → Portale / LLM / PG / Redis / Push & SMTP`.\n- Strzałki ciągłe (`sync_arrow`) oznaczają synchroniczne wywołania HTTP/SQL/gRPC; przerywane (`async_arrow`) oznaczają zdarzenia asynchroniczne (gRPC dispatch, Redis SSE, Push/SMTP).\n\n### Powiązane dokumenty SSoT\n- `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§3) · `infra/compose.dev.yml` · `C:\\GitHub\\_space_Antigravity\\hatchet-bundle\\compose.yaml`",
+      "description": "> **Strona:** `P2: C4 Container` (`page-2`) · **Profil:** `c4` (`LR`) · **Status:** Aktualna topologia runtime (`real-estate-agent` + `hatchet-bundle`)\n\n### Cel i zakres strony\nArchitektura kontenerowa **C4 Level 2 (C4 Container)** wyjasniajaca **po co istnieje kazdy kontener i usluga zewnetrzna** oraz jak rozdzielono pakiet aplikacyjny `real-estate-agent` i wspolna platforme orkiestracji `hatchet-bundle` polaczone prywatna siecia **`hatchet-net`**.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element (`P2`) | Dlaczego (po co istnieje) | Co (co robi / udostepnia) |\n|---|---|---|\n| **`c4-caddy`** | Zapewnia bezpieczne wejscie HTTPS (wymagane przez Service Worker i Web Push) oraz brak buforowania SSE przy pelnym odcieciu portow wewnetrznych Hatchet | Terminuje Auto-TLS (`80/443`), kieruje ruch do PWA i FastAPI, wymusza `flush_interval -1` dla `^/api/.+/events$` i nigdy nie wystawia `:8888`/`:7077` |\n| **`c4-web`** | Dostarcza lekki, instalowalny interfejs mobilny PWA z pelnym typowaniem kontraktu API bez recznego utrzymywania klientow HTTP | Serwuje SvelteKit 2 + Svelte 5 + Tabler 1.7.5 (4 zakladki Szablon A + `/admin`), wygenerowane SDK `@hey-api/openapi-ts` oraz subskrypcje SSE `ResourceStream` |\n| **`c4-api`** | Centralizuje autoryzacje, wielodostepnosc RLS i kontrakt OpenAPI, oddzielajac szybkie zadania uzytkownikow od ciezkiej orkiestracji w tle | Udostepnia FastAPI `domain_api_facade` (`/auth/*`, `WorkspaceGuard`, RLS `workspace_id`), wysyla zdarzenia gRPC do Hatchet po `hatchet-net` oraz uruchamia synchroniczny Asystent Read-Only (`0 RPM`) |\n| **`c4-worker`** | Odciaza serwer HTTP od dlugotrwalego skanowania portali, weryfikacji LLM i wysylki powiadomien oraz pozwala skalowac wykonawcow niezaleznie (`1..N`) | Uruchamia pule Python `re-python-pool` (wspolny obraz `Containerfile.api`), wykonuje 4 workflowy Hatchet i wspoldzieli `AsyncSQLAlchemyRepository` oraz `RedisStreamsEventBroker` bezposrednio z `c4-api` |\n| **`c4-pg`** | Gwarantuje trwalosc, spojnosc transakcyjna, szybkie wyszukiwanie ulic TERYT i twarda izolacje danych miedzy tenantami | Dedykowana instancja PostgreSQL 16 dla bazy domenowej `real_estate_agent` z `pg_trgm`, politykami RLS `workspace_id` i migracjami Alembic (fizycznie oddzielona od `hatchet-postgres`) |\n| **`c4-redis`** | Zapewnia natychmiastowe dostarczanie zdarzen na zywo do otwartych przegladarek z mozliwoscia wznowienia po zerwaniu sieci | Utrzymuje Redis 7 Streams SSE z obsluga `Last-Event-ID` (`events:workspace:{wsId}`) oraz lekkie metryki operacyjne |\n| **`c4-hatchet`** | Daje trwala, wielodostepowa orkiestracje zadan z natywnym limitem `<=15 RPM`, coalescingiem i stanowym usypianiem bez wlasnego kodu kolejkowania | Uruchamia silnik Go `hatchet-lite` w `hatchet-bundle`: prywatny panel operatora `:8888` (`hatchet-tailscale` / loopback) oraz gRPC `:7077` w sieci `hatchet-net` |\n| **`c4-hatchet-pg`** | Izoluje intensywne kolejkowanie `SKIP LOCKED` silnika Hatchet od transakcyjnej bazy domenowej `real_estate_agent` przy tysiacach tenantow | Dedykowany PostgreSQL 16 (`UTC`) wewnatrz `hatchet-bundle` przechowujacy wylacznie stan kolejek i uruchomien workflowow |\n| **`c4-portals`** | Stanowi zrodlo pierwotnych ofert nieruchomosci na rynku polskim | 7 zewnetrznych portali ogloszeniowych odpytywanych na poziomie miasta w globalnym limicie `<=15 RPM` |\n| **`c4-llm`** | Automatyzuje ekstrakcje strukturalnych parametrow ofert i proponowanie filtrow bez ryzyka przestoju u jednego dostawcy | 2 niezalezni zewnetrzni dostawcy LLM (`MOD-01` glowny + `MOD-02` failover) obslugiwani przez `Instructor + LiteLLM Router` |\n| **`c4-notify`** | Informuje uzytkownikow o nowych ofertach, spadkach cen i zdarzeniach bezpieczenstwa (zaproszenia, reset hasla) poza otwarta aplikacja | Zewnetrzne bramki Web Push VAPID (APNs/FCM przez `pywebpush`) oraz serwer SMTP |\n\n### Niezmienniki bezpieczenstwa i sieci\n- `c4-worker` wspoldzieli `AsyncSQLAlchemyRepository` i `RedisStreamsEventBroker` bezposrednio z `c4-api` (bez posredniego wewnetrznego HTTP).\n- Porty Hatchet (`:8888` i `:7077`) nigdy nie sa wystawiane przez `c4-caddy`.\n- Wezly `c4-web`, `c4-api`, `c4-hatchet` i `c4-worker` maja aktywne `crossReferences` do szczegolowych komponentow na stronie `P5`.\n\n### Jak czytac diagram i sekcje `Diagram (Mermaid)`\n- Kierunek `LR`: ruch uzytkownikow wchodzi przez `Caddy -> Web / API -> PostgreSQL / Redis`, a orkiestracja w tle plynie `API -> Hatchet Engine (hatchet-net) -> Python Worker Pool -> Portale / LLM / PG / Redis / Push & SMTP`.\n- Strzalki ciagle (`sync_arrow`) oznaczaja synchroniczne wywolania HTTP/SQL/gRPC; przerywane (`async_arrow`) oznaczaja zdarzenia asynchroniczne (gRPC dispatch, Redis SSE, Push/SMTP).\n\n### Powiazane dokumenty SSoT\n- `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§3) · `infra/compose.dev.yml` · `C:/GitHub/_space_Antigravity/unity-platform/hatchet-bundle/compose.yaml`",
       "diagramProfile": "c4",
       "direction": "LR",
       "edges": [
@@ -2282,7 +2282,7 @@
         }
       ],
       "id": "page-2",
-      "name": "P2: Scope & Runtime C4",
+      "name": "P2: C4 Container",
       "nodes": [
         {
           "attributes": {
@@ -2498,13 +2498,13 @@
             "description": "Dlaczego: Szybko wyjaśnia recenzentowi granice dwóch pakietów runtime (real-estate-agent i hatchet-bundle) oraz kierunek przepływu ruchu synchronicznego i asynchronicznego. Co: Karta legendy strony P2 (C4 Level 2) mapująca kontenery aplikacyjne, wspólną platformę Hatchet w sieci hatchet-net i 3 integracje zewnętrzne.",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; infra/compose.dev.yml",
             "how_to_read": "Read left to right: user traffic enters through Caddy -> Web/API -> PostgreSQL/Redis; background orchestration runs through hatchet-bundle (hatchet-net gRPC :7077) -> Python Worker Pool (<=15 RPM) -> portals, LLM, PG, Redis SSE, and Push/SMTP.",
-            "last_change": "day-0:baseline",
+            "last_change": "day-0:c4-container",
             "page_code": "P2",
             "releases": "day-0, SL-01, SL-03, SL-05",
             "role": "page-guide"
           },
           "id": "note-guide-p2",
-          "label": "Przewodnik P2 (C4 Runtime): Kontenery real-estate-agent, hatchet-bundle (hatchet-net) i integracje zewnetrzne",
+          "label": "Przewodnik P2 (C4 Container): Kontenery real-estate-agent, hatchet-bundle (hatchet-net) i integracje zewnetrzne",
           "parentId": null,
           "position": {
             "x": 12,
@@ -2627,7 +2627,9 @@
           "label": "hatchet-net gRPC :7077 push scan:city:requested",
           "relationType": "async_arrow",
           "source": "ht-api-facade",
-          "target": "ht-engine"
+          "sourceHandle": "right",
+          "target": "ht-engine",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2635,7 +2637,9 @@
           "label": "hatchet-net gRPC stream (fair dispatch)",
           "relationType": "async_arrow",
           "source": "ht-engine",
-          "target": "ht-worker"
+          "sourceHandle": "right",
+          "target": "ht-worker",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2643,7 +2647,9 @@
           "label": "on_crons + straznik okna R8",
           "relationType": "sync_arrow",
           "source": "ht-worker",
-          "target": "ht-wf-scheduler"
+          "sourceHandle": "right",
+          "target": "ht-wf-scheduler",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2651,7 +2657,9 @@
           "label": "fan-out Hot/Warm/Cold (aio_run_no_wait)",
           "relationType": "async_arrow",
           "source": "ht-wf-scheduler",
-          "target": "ht-wf-city-ingest"
+          "sourceHandle": "right",
+          "target": "ht-wf-city-ingest",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2659,7 +2667,9 @@
           "label": "event scan:city:requested + RateLimit <=15 RPM",
           "relationType": "async_arrow",
           "source": "ht-worker",
-          "target": "ht-wf-city-ingest"
+          "sourceHandle": "right",
+          "target": "ht-wf-city-ingest",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2667,7 +2677,9 @@
           "label": "on_crons (7 rownoleglych sond portali)",
           "relationType": "sync_arrow",
           "source": "ht-worker",
-          "target": "ht-wf-health"
+          "sourceHandle": "right",
+          "target": "ht-wf-health",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2675,7 +2687,9 @@
           "label": "durable_task + GROUP_ROUND_ROBIN + aio_sleep_for",
           "relationType": "async_arrow",
           "source": "ht-worker",
-          "target": "ht-wf-delivery"
+          "sourceHandle": "right",
+          "target": "ht-wf-delivery",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2683,7 +2697,9 @@
           "label": "spawn per matched workspace_id (fair queuing)",
           "relationType": "async_arrow",
           "source": "ht-wf-city-ingest",
-          "target": "ht-wf-delivery"
+          "sourceHandle": "right",
+          "target": "ht-wf-delivery",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2691,7 +2707,9 @@
           "label": "tylko full_scan i nowe/zmienione (1x/oferta)",
           "relationType": "sync_arrow",
           "source": "ht-wf-city-ingest",
-          "target": "ht-prompt-verify"
+          "sourceHandle": "right",
+          "target": "ht-prompt-verify",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2699,7 +2717,9 @@
           "label": "0 RPM Read-Only (SL-06 parse-filters)",
           "relationType": "sync_arrow",
           "source": "ht-api-facade",
-          "target": "ht-prompt-assist"
+          "sourceHandle": "right",
+          "target": "ht-prompt-assist",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2707,7 +2727,9 @@
           "label": "validate + retry Pydantic StrictModel",
           "relationType": "sync_arrow",
           "source": "ht-prompt-verify",
-          "target": "ht-llm-gw"
+          "sourceHandle": "right",
+          "target": "ht-llm-gw",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2715,7 +2737,9 @@
           "label": "validate + retry FilterProposalStrictModel",
           "relationType": "sync_arrow",
           "source": "ht-prompt-assist",
-          "target": "ht-llm-gw"
+          "sourceHandle": "right",
+          "target": "ht-llm-gw",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2723,7 +2747,9 @@
           "label": "primary (MOD-01)",
           "relationType": "sync_arrow",
           "source": "ht-llm-gw",
-          "target": "ht-model-main"
+          "sourceHandle": "right",
+          "target": "ht-model-main",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2731,7 +2757,9 @@
           "label": "failover 429/5xx/timeout (MOD-02)",
           "relationType": "async_arrow",
           "source": "ht-model-main",
-          "target": "ht-model-fb"
+          "sourceHandle": "right",
+          "target": "ht-model-fb",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2739,7 +2767,9 @@
           "label": "served_by (provider:main)",
           "relationType": "sync_arrow",
           "source": "ht-model-main",
-          "target": "ht-prov-main"
+          "sourceHandle": "right",
+          "target": "ht-prov-main",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2747,7 +2777,9 @@
           "label": "served_by (provider:fb1 distinct)",
           "relationType": "sync_arrow",
           "source": "ht-model-fb",
-          "target": "ht-prov-fb"
+          "sourceHandle": "right",
+          "target": "ht-prov-fb",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2755,7 +2787,9 @@
           "label": "auth gRPC HATCHET_CLIENT_TOKEN (.env 600)",
           "relationType": "association",
           "source": "ht-engine",
-          "target": "ht-secret-hatchet"
+          "sourceHandle": "right",
+          "target": "ht-secret-hatchet",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2763,7 +2797,9 @@
           "label": "uses HATCHET_CLIENT_TOKEN (.env 600)",
           "relationType": "association",
           "source": "ht-api-facade",
-          "target": "ht-secret-hatchet"
+          "sourceHandle": "right",
+          "target": "ht-secret-hatchet",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2771,7 +2807,9 @@
           "label": "uses HATCHET_CLIENT_TOKEN (.env 600)",
           "relationType": "association",
           "source": "ht-worker",
-          "target": "ht-secret-hatchet"
+          "sourceHandle": "right",
+          "target": "ht-secret-hatchet",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2779,7 +2817,9 @@
           "label": "uses LLM_MAIN_API_KEY (.env 600)",
           "relationType": "association",
           "source": "ht-prov-main",
-          "target": "ht-secret-llm"
+          "sourceHandle": "right",
+          "target": "ht-secret-llm",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2787,7 +2827,9 @@
           "label": "uses LLM_FB1_API_KEY (.env 600)",
           "relationType": "association",
           "source": "ht-prov-fb",
-          "target": "ht-secret-llm"
+          "sourceHandle": "right",
+          "target": "ht-secret-llm",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2795,7 +2837,9 @@
           "label": "calls typed SDK (7 stanow UX)",
           "relationType": "sync_arrow",
           "source": "comp-web-ui",
-          "target": "comp-web-sdk"
+          "sourceHandle": "right",
+          "target": "comp-web-sdk",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2803,7 +2847,9 @@
           "label": "subscribes live status & matches",
           "relationType": "async_arrow",
           "source": "comp-web-ui",
-          "target": "comp-web-sse"
+          "sourceHandle": "right",
+          "target": "comp-web-sse",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2811,7 +2857,9 @@
           "label": "registers PWA & Push VAPID",
           "relationType": "association",
           "source": "comp-web-ui",
-          "target": "comp-web-sw"
+          "sourceHandle": "right",
+          "target": "comp-web-sw",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2819,7 +2867,9 @@
           "label": "HTTPS REST /api/* (JWT + JSON)",
           "relationType": "sync_arrow",
           "source": "comp-web-sdk",
-          "target": "ht-api-facade"
+          "sourceHandle": "right",
+          "target": "ht-api-facade",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2827,7 +2877,9 @@
           "label": "SSE /api/.+/events (Last-Event-ID)",
           "relationType": "async_arrow",
           "source": "comp-web-sse",
-          "target": "comp-api-events"
+          "sourceHandle": "right",
+          "target": "comp-api-events",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2835,7 +2887,9 @@
           "label": "authz WorkspaceGuard + RLS + trace_id",
           "relationType": "sync_arrow",
           "source": "ht-api-facade",
-          "target": "comp-api-guard"
+          "sourceHandle": "right",
+          "target": "comp-api-guard",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2843,7 +2897,9 @@
           "label": "validates StrictModel DTOs (OpenAPI 3.1)",
           "relationType": "sync_arrow",
           "source": "ht-api-facade",
-          "target": "comp-api-schemas"
+          "sourceHandle": "right",
+          "target": "comp-api-schemas",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2851,7 +2907,9 @@
           "label": "CRUD + RLS queries (PG 16 / TinyDB)",
           "relationType": "sync_arrow",
           "source": "ht-api-facade",
-          "target": "comp-api-repo"
+          "sourceHandle": "right",
+          "target": "comp-api-repo",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2859,7 +2917,9 @@
           "label": "streams & publishes SSE events",
           "relationType": "async_arrow",
           "source": "ht-api-facade",
-          "target": "comp-api-events"
+          "sourceHandle": "right",
+          "target": "comp-api-events",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2867,7 +2927,9 @@
           "label": "shared PG upsert + Inverted Filter Matcher",
           "relationType": "sync_arrow",
           "source": "ht-wf-city-ingest",
-          "target": "comp-api-repo"
+          "sourceHandle": "right",
+          "target": "comp-api-repo",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2875,7 +2937,9 @@
           "label": "publishes scan stage & match SSE",
           "relationType": "async_arrow",
           "source": "ht-wf-city-ingest",
-          "target": "comp-api-events"
+          "sourceHandle": "right",
+          "target": "comp-api-events",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2883,7 +2947,9 @@
           "label": "assert_budget + record_usage (U-14)",
           "relationType": "sync_arrow",
           "source": "ht-llm-gw",
-          "target": "comp-llm-budget"
+          "sourceHandle": "right",
+          "target": "comp-llm-budget",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2891,7 +2957,9 @@
           "label": "persists llm_usage ledger (PG 16)",
           "relationType": "sync_arrow",
           "source": "comp-llm-budget",
-          "target": "comp-api-repo"
+          "sourceHandle": "right",
+          "target": "comp-api-repo",
+          "targetHandle": "left"
         },
         {
           "attributes": {},
@@ -2899,7 +2967,9 @@
           "label": "emits llm.budget_exceeded SSE",
           "relationType": "async_arrow",
           "source": "comp-llm-budget",
-          "target": "comp-api-events"
+          "sourceHandle": "right",
+          "target": "comp-api-events",
+          "targetHandle": "left"
         }
       ],
       "id": "page-3",
@@ -2919,8 +2989,8 @@
           "label": "Przewodnik P5 (C4 Component): Web PWA + Backend API + Hatchet Orchestration + LLM Gateway (4 grupy, 25 komponentow)",
           "parentId": null,
           "position": {
-            "x": 410,
-            "y": 970
+            "x": 77,
+            "y": 24
           },
           "showAttributes": false,
           "size": {
@@ -2954,8 +3024,8 @@
           "label": "Hatchet Engine (hatchet-bundle: UI :8888, gRPC :7077)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 28,
-            "y": 125
+            "x": 32,
+            "y": 129
           },
           "showAttributes": false,
           "size": {
@@ -2980,8 +3050,8 @@
           "label": "worker:rea-python-pool (1..N replik ARM64)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 244,
-            "y": 75
+            "x": 248,
+            "y": 79
           },
           "showAttributes": false,
           "size": {
@@ -3006,8 +3076,8 @@
           "label": "workflow:global-ingest-scheduler (on_crons + R8)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 490,
-            "y": 168
+            "x": 494,
+            "y": 60
           },
           "showAttributes": false,
           "size": {
@@ -3055,8 +3125,8 @@
           "label": "workflow:city-ingest (RateLimit 15 RPM, CANCEL_NEWEST)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 706,
-            "y": 169
+            "x": 710,
+            "y": 61
           },
           "showAttributes": false,
           "size": {
@@ -3081,8 +3151,8 @@
           "label": "workflow:portal-health-probe (on_crons, 7 portali)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 490,
-            "y": 56
+            "x": 494,
+            "y": 173
           },
           "showAttributes": false,
           "size": {
@@ -3116,8 +3186,8 @@
           "label": "workflow:delivery-dispatch (durable_task, GROUP_ROUND_ROBIN)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 922,
-            "y": 261
+            "x": 936,
+            "y": 214
           },
           "showAttributes": false,
           "size": {
@@ -3142,8 +3212,8 @@
           "label": "api:routers-facade (FastAPI + CRUDRouter v2)",
           "parentId": "grp-api",
           "position": {
-            "x": 28,
-            "y": 129
+            "x": 32,
+            "y": 60
           },
           "showAttributes": false,
           "size": {
@@ -3168,8 +3238,8 @@
           "label": "module:listing_verifier (VerifiedListingResult StrictModel)",
           "parentId": "grp-llm",
           "position": {
-            "x": 28,
-            "y": 71
+            "x": 32,
+            "y": 60
           },
           "showAttributes": false,
           "size": {
@@ -3194,8 +3264,8 @@
           "label": "module:filter_assistant (Read-Only 0 RPM, StrictModel)",
           "parentId": "grp-llm",
           "position": {
-            "x": 28,
-            "y": 183
+            "x": 32,
+            "y": 172
           },
           "showAttributes": false,
           "size": {
@@ -3220,8 +3290,8 @@
           "label": "service:llm-gateway (Instructor + LiteLLM Router)",
           "parentId": "grp-llm",
           "position": {
-            "x": 244,
-            "y": 87
+            "x": 248,
+            "y": 157
           },
           "showAttributes": false,
           "size": {
@@ -3247,8 +3317,8 @@
           "label": "model:main (MOD-01)",
           "parentId": "grp-llm",
           "position": {
-            "x": 460,
-            "y": 71
+            "x": 464,
+            "y": 172
           },
           "showAttributes": false,
           "size": {
@@ -3274,8 +3344,8 @@
           "label": "model:fb1 (MOD-02)",
           "parentId": "grp-llm",
           "position": {
-            "x": 676,
-            "y": 56
+            "x": 680,
+            "y": 75
           },
           "showAttributes": false,
           "size": {
@@ -3300,8 +3370,8 @@
           "label": "provider:main (distinct)",
           "parentId": "grp-llm",
           "position": {
-            "x": 892,
-            "y": 168
+            "x": 896,
+            "y": 187
           },
           "showAttributes": false,
           "size": {
@@ -3326,8 +3396,8 @@
           "label": "provider:fb1 (distinct)",
           "parentId": "grp-llm",
           "position": {
-            "x": 892,
-            "y": 56
+            "x": 896,
+            "y": 75
           },
           "showAttributes": false,
           "size": {
@@ -3352,8 +3422,8 @@
           "label": "secret:HATCHET_CLIENT_TOKEN (.env 600)",
           "parentId": "grp-hatchet",
           "position": {
-            "x": 490,
-            "y": 334
+            "x": 494,
+            "y": 286
           },
           "showAttributes": false,
           "size": {
@@ -3378,8 +3448,8 @@
           "label": "secret:LLM_PROVIDER_KEYS (.env 600)",
           "parentId": "grp-llm",
           "position": {
-            "x": 1108,
-            "y": 71
+            "x": 1112,
+            "y": 172
           },
           "showAttributes": false,
           "size": {
@@ -3399,13 +3469,13 @@
           "label": "Web PWA (apps/web)",
           "parentId": null,
           "position": {
-            "x": 715,
-            "y": 12
+            "x": 755,
+            "y": 233
           },
           "showAttributes": false,
           "size": {
-            "height": 400,
-            "width": 478
+            "height": 408,
+            "width": 486
           },
           "type": "group"
         },
@@ -3419,13 +3489,13 @@
           "label": "Backend API (apps/api)",
           "parentId": null,
           "position": {
-            "x": 1289,
-            "y": 302
+            "x": 1427,
+            "y": 172
           },
           "showAttributes": false,
           "size": {
-            "height": 587,
-            "width": 498
+            "height": 630,
+            "width": 526
           },
           "type": "group"
         },
@@ -3439,13 +3509,13 @@
           "label": "Hatchet Orchestration (workflows/)",
           "parentId": null,
           "position": {
-            "x": 47,
-            "y": 464
+            "x": 77,
+            "y": 689
           },
           "showAttributes": false,
           "size": {
-            "height": 454,
-            "width": 1146
+            "height": 410,
+            "width": 1164
           },
           "type": "group"
         },
@@ -3459,13 +3529,13 @@
           "label": "LLM Gateway (llm/)",
           "parentId": null,
           "position": {
-            "x": 1883,
-            "y": 129
+            "x": 2139,
+            "y": 469
           },
           "showAttributes": false,
           "size": {
-            "height": 303,
-            "width": 1332
+            "height": 311,
+            "width": 1340
           },
           "type": "group"
         },
@@ -3480,8 +3550,8 @@
           "label": "web:svelte-tabler-ui (SvelteKit 2 + Svelte 5 + Tabler)",
           "parentId": "grp-web",
           "position": {
-            "x": 28,
-            "y": 79
+            "x": 32,
+            "y": 83
           },
           "showAttributes": false,
           "size": {
@@ -3502,8 +3572,8 @@
           "label": "web:openapi-sdk (@hey-api/openapi-ts + errors)",
           "parentId": "grp-web",
           "position": {
-            "x": 254,
-            "y": 56
+            "x": 258,
+            "y": 60
           },
           "showAttributes": false,
           "size": {
@@ -3524,8 +3594,8 @@
           "label": "web:resource-stream (SSE Last-Event-ID)",
           "parentId": "grp-web",
           "position": {
-            "x": 254,
-            "y": 168
+            "x": 258,
+            "y": 172
           },
           "showAttributes": false,
           "size": {
@@ -3546,8 +3616,8 @@
           "label": "web:service-worker (PWA + Push, bypass /api/*)",
           "parentId": "grp-web",
           "position": {
-            "x": 254,
-            "y": 280
+            "x": 258,
+            "y": 284
           },
           "showAttributes": false,
           "size": {
@@ -3568,8 +3638,8 @@
           "label": "api:guard-middleware (WorkspaceGuard + Trace + Proto)",
           "parentId": "grp-api",
           "position": {
-            "x": 274,
-            "y": 190
+            "x": 298,
+            "y": 125
           },
           "showAttributes": false,
           "size": {
@@ -3590,8 +3660,8 @@
           "label": "api:pydantic-schemas (StrictModel -> OpenAPI 3.1)",
           "parentId": "grp-api",
           "position": {
-            "x": 274,
-            "y": 78
+            "x": 298,
+            "y": 237
           },
           "showAttributes": false,
           "size": {
@@ -3621,8 +3691,8 @@
           "label": "api:repositories-db (SQLAlchemy RLS + TinyDB + Alembic)",
           "parentId": "grp-api",
           "position": {
-            "x": 274,
-            "y": 459
+            "x": 298,
+            "y": 350
           },
           "showAttributes": false,
           "size": {
@@ -3652,8 +3722,8 @@
           "label": "api:event-broker (Redis Streams SSE)",
           "parentId": "grp-api",
           "position": {
-            "x": 274,
-            "y": 303
+            "x": 298,
+            "y": 462
           },
           "showAttributes": false,
           "size": {
@@ -3674,8 +3744,8 @@
           "label": "llm:budget-gate (assert_budget + llm_usage)",
           "parentId": "grp-api",
           "position": {
-            "x": 28,
-            "y": 467
+            "x": 32,
+            "y": 365
           },
           "showAttributes": false,
           "size": {
@@ -6861,7 +6931,7 @@
       ]
     },
     {
-      "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierajaca) · **Profil:** `component` (`LR`) · **Status:** Aktualna architektura v2 (`SL-01` H1 + `C4 Component` + `Hatchet` / `hatchet-bundle`)\n\n### Cel i zakres strony\nSamodzielny punkt wejscia i **spis tresci (TOC)** calego 7-stronicowego modelu architektonicznego `real-estate-agent.case.json` w standardzie samo-dokumentowania **`A + B + C1`**, zaprojektowany tak, aby po eksporcie `Markdown (ADR/Wiki)` lub otwarciu w GUI `CASE-LLM` (`http://127.0.0.1:4173/`) kazda osoba (nietechniczna i techniczna) w 60 sekund zrozumiala **po co istnieje** kazda strona modelu i **co zawiera**.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element | Dlaczego (po co istnieje) | Co (co zawiera / robi) |\n|---|---|---|\n| **`note-guide-p0`** | Zapewnia osobie otwierajacej model natychmiastowa instrukcje nawigacji, filtrowania i regul edycji SSoT | Opisuje kolejnosc czytania `P1-P6`, obsluge `FilterPanel`, `Heatmap`, snapshotow `Ctrl+Alt+S` oraz zakaz recznej edycji JSON |\n| **`p0-card-p1` (`P1`)** | Umozliwia rozliczalnosc biznesowa i audyt RBAC przed kodowaniem | Wskazuje macierz RTM (`ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`), reguly dostepu i podzial MVP vs Faza 2 |\n| **`p0-card-p2` (`P2`)** | Pokazuje granice sieciowe i fizyczna izolacje pakietow runtime przed wdrozeniem | Wskazuje mape C4 kontenerow `real-estate-agent`, `hatchet-bundle` (`hatchet-net`) i 3 integracji zewnetrznych |\n| **`p0-card-p3` (`P3`)** | Chroni przed wyciekiem pol wrazliwych (`password_hash`, `token_hash`) i niejednoznacznoscia schematu bazy | Wskazuje encje bazodanowe `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`) oraz starter `Item*` |\n| **`p0-card-p4` (`P4`)** | Eliminuje rozjazd miedzy dokumentacja a faktycznie wdrożonym serwerem API | Wskazuje deterministyczna projekcje aktualnego `openapi.json` odswiezana automatycznie w Reverse-Sync (F5) |\n| **`p0-card-p5` (`P5`)** | Zapewnia pelny widok C4 Component technicznych modulow aplikacji i bezpiecznej skalowalnosci `<=15 RPM` | Wskazuje 4 grupy (25 komponentow): `Web PWA` (`apps/web`), `Backend API` (`apps/api` + budzet LLM), `Hatchet Orchestration` i `LLM Gateway` (`MOD-01/02`) |\n| **`p0-card-p6` (`P6`)** | Pozwala zweryfikowac na Bramce H1 bezpieczenstwo `invite-only`, brak wyscigow i revokacje sesji przed napisaniem kodu | Wskazuje 4-pasowy diagram aktywnosci UML 2.5 `/auth/*` (`401/403/410/422`, `FOR UPDATE`, `BR-09`, `token_version++`) |\n\n### Jak korzystac z modelu i eksportu `Markdown (ADR/Wiki)`\n- **W GUI `CASE-LLM` (`http://127.0.0.1:4173/`):** kliknij dowolna karte `p0-card-p1..p6` (nawigacja `crossReferences`) lub zakladke strony; uzywaj `FilterPanel` (`~ zawiera`, `+ Sasiedzi 1-hop/2-hop`), `Analiza -> Heatmap` oraz `Ctrl+Alt+S` (`*.snapshot.json`).\n- **Eksport dokumentacji (`ADR/Wiki`):** wybierz `Plik -> Eksport -> Markdown (ADR/Wiki)` na wybranej stronie (albo wywolaj MCP `export_view(format=\"markdown\")`) — plik zapisuje sie z numerem i nazwa strony (`_NN-nazwa-strony.md`).\n- **Regula SSoT:** nigdy nie edytuj `.case.json` recznie — wszystkie zmiany wprowadzaj wylacznie przez MCP `case-llm` z `expectedRevision`.\n\n### Powiazane dokumenty SSoT\n- `AGENTS.md` · `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `docs/real-estate-agent/real-estate-agent_user_guide.md`",
+      "description": "> **Strona:** `P0: Przewodnik po modelu` (`page-0`, aktywna strona otwierajaca) · **Profil:** `component` (`LR`) · **Rola:** Bezkontekstowy indeks rol diagramow (`P1-P6`) dla agentow LLM i recenzentow\n\n### Cel i zakres strony\nUniwersalny punkt wejscia (**TOC**) wyjasniajacy agentowi LLM **po co istnieje kazdy typ diagramu** w modelu oraz **kiedy nalezy go odczytac lub zaktualizowac** — niezaleznie od domeny biznesowej konkretnej aplikacji. Dzieki temu agent pobiera przez `get_context` wylacznie strony potrzebne do biezacego zadania zamiast skanowac caly projekt.\n\n### Po co jest kazdy element (`Dlaczego` / `Co`)\n| Element (Strona / `pageId`) | Dlaczego (po co istnieje dla LLM) | Co (co zawiera / do czego sluzy) |\n|---|---|---|\n| **`note-guide-p0`** (`P0` / `page-0`) | Zapewnia deterministyczne mapowanie zadania na wlasciwa strone modelu i przypomina reguly edycji SSoT | Indeks rol stron `P1-P6`, mapa `Pn <-> pageId`, zasady pracy z MCP `case-llm` (`expectedRevision`, `activePageId=page-0`) |\n| **`p0-card-p1`** (`P1` / `page-1`) | Pozwala ustalic zakres funkcjonalny, role, uprawnienia i powiazanie wymagan z wycinkiem przed projektowaniem kodu | Macierz RTM i RBAC: aktorzy ludzcy/systemowi, przypadki uzycia (UC), moduly funkcjonalne (FN), krawedzie dostepu i metadane testow |\n| **`p0-card-p2`** (`P2` / `page-2`) | Wyznacza granice wdrozeniowe, sieciowe i fizyczna izolacje baz przed zmianami infrastruktury lub integracji | Diagram C4 Level 2 (Container): kontenery uruchomieniowe, bazy danych, szyny/kolejki, protokoly i uslugi zewnetrzne |\n| **`p0-card-p3`** (`P3` / `page-4`) | Chroni spojnosc schematu danych i zapobiega wyciekowi pol wrazliwych miedzy warstwa bazy a API | Diagram klas danych (Pydantic / UML): encje trwale (`<<entity>>`), bezpieczne kontrakty (`<<dto>>`), enumeracje i relacje (Reverse-Sync) |\n| **`p0-card-p4`** (`P4` / `page-5`) | Eliminuje zgadywanie sciezek i payloadow HTTP, pokazujac aktualnie wdrozone API | Deterministyczna projekcja kontraktu `openapi.json`: trasy, metody, parametry, kody bledow i schematy (odswiezana automatycznie w Reverse-Sync) |\n| **`p0-card-p5`** (`P5` / `page-3`) | Umozliwia analize zaleznosci technicznych, obliczenie `blast radius` oraz wykrycie cykli SCC i SPOF przed refaktoryzacja | Diagram C4 Level 3 (Component): grupy i moduly techniczne (frontend, backend, orkiestracja, brama LLM, sekrety) polaczone jako czysty DAG |\n| **`p0-card-p6`** (`P6` / `page-6`) | Pozwala zweryfikowac logike krytyczna, transakcje, blokady i sciezki bledow przed implementacja | Diagram aktywnosci (UML Activity / DAG): pasy odpowiedzialnosci, decyzje `[guard]`, obsluga bledow i jeden stan koncowy (`0` cykli SCC) |\n\n### Jak agent LLM powinien korzystac z modelu\n- **Krok 1 (routing kontekstu):** odczytaj `P0`, wybierz `pageId` z tabeli powyzej (`P1=page-1`, `P2=page-2`, `P3=page-4`, `P4=page-5`, `P5=page-3`, `P6=page-6`) i wywolaj `get_context` lub `export_view(format=\"llm_context\")` tylko dla potrzebnych stron.\n- **Krok 2 (analiza wplywu i higiena):** przed zmiana kodu lub modelu uruchom `analyze_blast_radius` oraz `run_diagnostics` (`0` cykli SCC, `0` nieopisanych wezlow, `0` pustych grup).\n- **Krok 3 (edycja i zamkniecie):** mutuj wylacznie przez MCP `case-llm` (`apply_patch` / `import_artifact` z `expectedRevision`), zachowaj format `Dlaczego: ... Co: ...` i zakoncz na `switch_page(pageId=\"page-0\")`.\n\n### Powiazane dokumenty SSoT\n- `AGENTS.md` · `../unity-platform/docs/unity/case_llm_devops_v02.md` · `../unity-platform/docs/unity/unity_new_app_guide_v01.md`",
       "diagramProfile": "component",
       "direction": "LR",
       "edges": [],
@@ -6870,16 +6940,16 @@
       "nodes": [
         {
           "attributes": {
-            "description": "Dlaczego: Zapewnia samodzielny punkt wejścia dla recenzentów nietechnicznych i technicznych, aby w minutę odnaleźć właściwą stronę modelu bez znajomości struktury JSON. Co: Prezentuje instrukcję nawigacji po kartach P1-P6, reguły filtrowania (FilterPanel, Heatmap), skrót kopii Ctrl+Alt+S oraz zasadę edycji wyłącznie przez MCP case-llm.",
-            "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md; ../unity-platform/docs/unity/case_llm_devops_v02.md",
-            "how_to_read": "Read the 6 cards below from P1 to P6, then jump to any page via the page tab or the card cross-reference link. For Gate H1 (SL-01), P1, P3, and P6 are key.",
-            "last_change": "SL-01:draft",
+            "description": "Dlaczego: Daje agentowi LLM i recenzentowi bezkontekstowy indeks rol wszystkich diagramow modelu, aby przed odczytem lub patchem wybrac wlasciwa strone bez ladowania calego repozytorium. Co: Definiuje przeznaczenie stron P1-P6, moment ich uzycia w cyklu pracy (F1-F6, analiza wplywu, Reverse-Sync) oraz regule edycji wylacznie przez MCP case-llm z expectedRevision.",
+            "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md; ../unity-platform/docs/unity/unity_process_standard.md",
+            "how_to_read": "Read P0 first via get_context to map a task to target pageId (P1=page-1, P2=page-2, P3=page-4, P4=page-5, P5=page-3, P6=page-6). Query only the pages needed for the current slice and keep activePageId on page-0 after patching.",
+            "last_change": "day-0:generic-p0",
             "page_code": "P0",
             "releases": "day-0, SL-01",
             "role": "page-guide"
           },
           "id": "note-guide-p0",
-          "label": "P0: Przewodnik po modelu real-estate-agent — zacznij tutaj (spis 6 stron P1-P6 · Bramka H1 SL-01)",
+          "label": "P0: Przewodnik po modelu (Indeks rol diagramow P1-P6 dla LLM)",
           "parentId": null,
           "position": {
             "x": 24,
@@ -6895,10 +6965,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Pozwala natychmiast przejść do kontekstu biznesowego, granic MVP vs Faza 2 i macierzy uprawnień RBAC przed decyzjami na Bramce H1. Co: Odnośnik TOC (crossReference) do strony P1 zawierającej 5 ról ludzkich (ROL-01..05), 4 systemy (SYS-01..04), 9 przypadków użycia (UC-01..09) i 12 modułów (FN-01..12).",
+            "description": "Dlaczego: Pozwala agentowi LLM ustalic kto ma prawo wywolac dana funkcje, jakie reguly dostepu obowiazuja oraz jaki jest zakres wymagan dla biezacego wycinka przed projektowaniem kodu. Co: Diagram wymagan i uprawnien (RTM / RBAC): aktorzy ludzcy i systemowi, przypadki uzycia (UC), moduly funkcjonalne (FN), krawedzie dostepu oraz powiazania z wycinkami i testami.",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md",
-            "how_to_read": "Use FilterPanel: slice_id ~ SL-01 or code = ROL-02 + 2-hop (Actor -> UC -> Module path). For permission audits filter: access ~ D.",
-            "last_change": "SL-01:draft",
+            "how_to_read": "Read before planning a feature or auditing permissions. Filter by slice_id or actor role with 1-hop/2-hop neighbors to trace Actor -> UC -> Functional Module.",
+            "last_change": "day-0:generic-p0",
             "page_code": "P1",
             "releases": "day-0, SL-01",
             "role": "page-toc-card",
@@ -6914,7 +6984,7 @@
             }
           ],
           "id": "p0-card-p1",
-          "label": "1) P1: Use Cases & Modules (FRD) — Kto korzysta, co robi, RBAC i zakres MVP vs Faza 2",
+          "label": "1) P1: Use Cases & Modules (FRD) — Zakres funkcjonalny, aktorzy, UC, moduly i macierz RBAC",
           "parentId": null,
           "position": {
             "x": 24,
@@ -6930,10 +7000,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Pozwala szybko sprawdzić granice kontenerów, izolację sieciową hatchet-net i zależności zewnętrzne całego systemu. Co: Odnośnik TOC (crossReference) do strony P2 (C4 Level 2) łączącej pakiet real-estate-agent, wspólną platformę hatchet-bundle oraz 3 usługi zewnętrzne.",
+            "description": "Dlaczego: Pozwala agentowi LLM zrozumiec granice wdrozeniowe, izolacje sieci, separacje baz danych i integracje zewnetrzne przed zmianami infrastruktury lub komunikacji miedzy uslugami. Co: Diagram C4 Level 2 (Container): procesy uruchomieniowe (kontenery), magazyny danych, silniki orkiestracji, protokoly komunikacji oraz zewnetrzne uslugi poza granica systemu.",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; infra/compose.dev.yml",
-            "how_to_read": "Read left to right: user traffic enters via Caddy -> Web/API -> PostgreSQL/Redis; background orchestration runs via hatchet-bundle (hatchet-net :7077) -> Python Worker Pool (<=15 RPM) -> portals, LLM, PG, Redis SSE, and Push/SMTP.",
-            "last_change": "day-0:baseline",
+            "how_to_read": "Read before modifying compose/Quadlet topology, network boundaries, or external integrations. Follow crossReferences from containers to P5 for internal technical modules.",
+            "last_change": "day-0:generic-p0",
             "page_code": "P2",
             "releases": "day-0, SL-01, SL-03, SL-05",
             "role": "page-toc-card",
@@ -6943,13 +7013,13 @@
             {
               "attributeKey": "target_page",
               "id": "xref-1",
-              "note": "Przejdz do P2: Scope & Runtime C4",
+              "note": "Przejdz do P2: C4 Container",
               "targetNodeId": "note-guide-p2",
               "targetPageId": "page-2"
             }
           ],
           "id": "p0-card-p2",
-          "label": "2) P2: Scope & Runtime C4 — Kontenery real-estate-agent, hatchet-bundle (hatchet-net) i integracje zewnetrzne",
+          "label": "2) P2: C4 Container — Granice kontenerow, sieci, bazy danych i systemy zewnetrzne",
           "parentId": null,
           "position": {
             "x": 338,
@@ -6965,10 +7035,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Stanowi kluczową kartę Bramki H1 do weryfikacji spójności schematu bazy oraz ochrony przed wyciekiem pól wrażliwych do API. Co: Odnośnik TOC (crossReference) do strony P3 (Domain Pydantic) z encjami DB <<entity>> dla SL-01, bezpiecznymi DTO <<dto>> (StrictModel) i schematami startera Item*.",
+            "description": "Dlaczego: Chroni przed rozjazdem miedzy modelem bazy a kontraktem DTO oraz przed wyciekiem pol wrazliwych do API podczas generowania schematow i migracji. Co: Diagram klas danych (Pydantic / UML): encje trwale (<<entity>>), bezpieczne kontrakty wejscia/wyjscia (<<dto>>), typy bazowe, enumeracje i relacje z krotnosciami (odswiezany w Reverse-Sync).",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; apps/api/src/real_estate_agent/schemas/",
-            "how_to_read": "Review DB <<entity>> tables (including EmailRecipient BR-09 in SL-01, User.token_version, and Invitation.workspace_id | None) and safe <<dto>> contracts inheriting from StrictModel.",
-            "last_change": "SL-01:h1-modify",
+            "how_to_read": "Read before creating or migrating database models and Pydantic schemas. Check separation between <<entity>> columns and exposed <<dto>> fields.",
+            "last_change": "day-0:generic-p0",
             "page_code": "P3",
             "releases": "day-0, SL-01",
             "role": "page-toc-card",
@@ -6984,7 +7054,7 @@
             }
           ],
           "id": "p0-card-p3",
-          "label": "3) P3: Domain Pydantic — Kartoteki danych i relacje (IAM SL-01 + starter) [KLUCZOWE H1]",
+          "label": "3) P3: Domain Pydantic — Model danych, encje <<entity>>, bezpieczne <<dto>> i relacje UML",
           "parentId": null,
           "position": {
             "x": 652,
@@ -7000,10 +7070,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Umożliwia szybkie sprawdzenie faktycznie wdrożonego kontraktu HTTP/SSE bez ryzyka rozjazdu dokumentacji z kodem serwera. Co: Odnośnik TOC (crossReference) do strony P4 (API OpenAPI) z deterministyczną projekcją bieżącego openapi.json odświeżaną automatycznie w Reverse-Sync F5.",
+            "description": "Dlaczego: Eliminuje zgadywanie sciezek HTTP, metod i schematow odpowiedzi przez agenta LLM, dostarczajac deterministyczna projekcje aktualnie wdrozonego kontraktu API. Co: Diagram kontraktu OpenAPI: grupy tras, endpointy, metody HTTP, parametry, kody bledow i powiazane schematy (generowany automatycznie z openapi.json w Reverse-Sync).",
             "doc_ref": "openapi.json; tools/export_openapi.py",
-            "how_to_read": "No Gate H1 approval required - reflects currently deployed API code. Solid arrows = requestBody and 200/201 responses; dashed = error responses (404, 409, 422).",
-            "last_change": "day-0:baseline",
+            "how_to_read": "Read to inspect currently implemented HTTP routes and payloads. Never hand-edit API nodes here; refresh deterministically via import_artifact(format=openapi, mode=merge_page).",
+            "last_change": "day-0:generic-p0",
             "page_code": "P4",
             "releases": "day-0",
             "role": "page-toc-card",
@@ -7019,7 +7089,7 @@
             }
           ],
           "id": "p0-card-p4",
-          "label": "4) P4: API OpenAPI — Aktualnie wdrozone adresy serwera z openapi.json (starter -> Reverse-Sync F5)",
+          "label": "4) P4: API OpenAPI — Projekcja wdrozonego kontraktu HTTP (sciezki, metody, schematy)",
           "parentId": null,
           "position": {
             "x": 24,
@@ -7035,10 +7105,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Zapewnia pelny widok C4 Component technicznych modulow aplikacji (Web PWA, Backend API, Hatchet Orchestration, LLM Gateway) do analizy zaleznosci i blast radius. Co: Odnosnik TOC (crossReference) do strony P5 obejmujacej 4 grupy i 25 komponentow technicznych (SvelteKit/SDK/SSE/SW, FastAPI/Guard/Schemas/Repo/Events/Budget, Hatchet Engine/Worker/4 workflowy, Instructor + LiteLLM MOD-01/02 i sekrety .env).",
+            "description": "Dlaczego: Pozwala agentowi LLM przeanalizowac wewnetrzne zaleznosci modulow technicznych, policzyc blast radius przed refaktoryzacja oraz wykryc cykle SCC i pojedyncze punkty awarii (SPOF). Co: Diagram C4 Level 3 (Component): warstwy i moduly techniczne frontendu, backendu, orkiestracji asynchronicznej, bramy modeli jezykowych, budzetu oraz referencji sekretow jako czysty DAG.",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; .agents/skills/myframework-hatchet-bridge/SKILL.md",
-            "how_to_read": "Read left to right from MyFramework API -> Hatchet Engine (hatchet-net :7077) -> worker:rea-python-pool -> 4 workflows -> listing_verifier / filter_assistant (0 RPM) -> Instructor + LiteLLM Router -> distinct providers MOD-01/02. Detailed DAG flows live on P7/P8 (activity).",
-            "last_change": "day-0:c4-component",
+            "how_to_read": "Read and run analyze_blast_radius before refactoring code modules, workflows, or gateways. Edges follow dependency direction with 0 SCC cycles.",
+            "last_change": "day-0:generic-p0",
             "page_code": "P5",
             "releases": "day-0, SL-03, SL-05, SL-06",
             "role": "page-toc-card",
@@ -7054,7 +7124,7 @@
             }
           ],
           "id": "p0-card-p5",
-          "label": "5) P5: C4 Component - System & Orchestration — Moduly Web PWA, Backend API, Hatchet i LLM Gateway",
+          "label": "5) P5: C4 Component - System & Orchestration — Moduly techniczne, zaleznosci i blast radius",
           "parentId": null,
           "position": {
             "x": 338,
@@ -7070,10 +7140,10 @@
         },
         {
           "attributes": {
-            "description": "Dlaczego: Stanowi kluczową kartę Bramki H1 do weryfikacji ścieżek invite-only, ochrony przed wyścigami (FOR UPDATE) i natychmiastowej revokacji sesji. Co: Odnośnik TOC (crossReference) do strony P6 (flow-sl01-auth) z 4 pasami UML 2.5 Activity oraz pełną obsługą kodów 401/403/410/422.",
+            "description": "Dlaczego: Pozwala agentowi LLM i recenzentowi zweryfikowac kolejnosc krokow, transakcje, blokady, warunki brzegowe i wszystkie sciezki bledow przed napisaniem logiki krytycznej. Co: Diagram aktywnosci (UML Activity / DAG): pasy odpowiedzialnosci, stany poczatkowy i koncowy, wezly decyzyjne z warunkami [guard] oraz jawne obslugi bledow bez cykli SCC.",
             "doc_ref": "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md; docs/real-estate-agent/real-estate-agent_user_guide.md",
-            "how_to_read": "Follow the 4 lanes from Start -> Operation Choice /auth/* to End. Verify error handling (401, 403, 410, 422), atomic invite transaction with EmailRecipient (BR-09), and token_version revocation.",
-            "last_change": "SL-01:h1-modify",
+            "how_to_read": "Read before implementing or reviewing stateful workflows and security-critical flows. Verify every branch terminates cleanly and all guard/error paths are covered by tests.",
+            "last_change": "day-0:generic-p0",
             "page_code": "P6",
             "releases": "SL-01",
             "role": "page-toc-card",
@@ -7089,7 +7159,7 @@
             }
           ],
           "id": "p0-card-p6",
-          "label": "6) P6: flow-sl01-auth — Sciezka uzytkownika: zaproszenie 72h, logowanie, reset 30 min [KLUCZOWE H1]",
+          "label": "6) P6: flow-* (Activity DAG) — Przebieg krok po kroku, transakcje, warunki [guard] i sciezki bledow",
           "parentId": null,
           "position": {
             "x": 652,

@@ -31,7 +31,7 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 | Backend lint | `cd apps/api; uv run ruff check .` |
 | Export OpenAPI 3.1 from FastAPI | `task contract:export` (`tools/export_openapi.py`; alias `npm run export:api`) |
 | Regenerate TS SDK from OpenAPI | `task contract:sync` (`apps/web/src/client/`) |
-| Full local CI gates (Taskfile) | `task ci` (`contract:check` + `test:api` + `test:web` + `docs:check` + `requirements:check` + `sensitive:check` + `status:check` + `trace:check` + `security:check`) |
+| Full local CI gates (Taskfile) | `task ci` (16 bramek `Q2–Q16`, `Q18`: `contract:check`, `test:api`, `test:web`, `test:web:e2e`, `docs:check`, `docs:test`, `docs:links`, `requirements:check`, `sensitive:check`, `status:check`, `status:project:check`, `screens:check`, `tokens:check`, `eval:llm`, `trace:check`, `security:check`) |
 | Test traceability (slice tests → pytest markers) | `task trace:check` · `task trace:check:slice SLICE=SL-01a` (`tools/trace_check.py`) |
 | CASE_LLM docs gate (`Dlaczego / Co`) | `task docs:check` (`--strict-structure`, 7 stron/152 węzły/`activePageId=page-0`) |
 | Slice progress SSoT (`delivery/slices.yaml`) | `task status` (render `docs/STATUS.md`) · `task status:check --strict` · `task gate:approve SLICE=… GATE=h1\|h2\|h3 STATUS=… BY=… REVISION=… COMMENT=…` |
@@ -55,7 +55,7 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 | `.agents/skills/` | Lokalne skille: `mdae-vertical-slice-devops`, `myfastapi`, `tabler`, `real-estate-ssot-guard`, `openpencil-svelte-tabler`, `myframework-hatchet-bridge`, `case-llm-mdae-sync` |
 | `openapi.json` | Kanoniczny kontrakt OpenAPI 3.1.0 generowany deterministycznie z `apps/api` przez `tools/export_openapi.py` (nie edytować ręcznie) |
 | `Taskfile.yml` | Wspólne komendy automatyzacji kontraktu, testów CI, `docs:check` i DEV (`task ci`, `task dev:up`, `task platform:up`) |
-| `../unity-platform/docs/unity/` | Dokumentacja ogólna ekosystemu Unity/MDAE: `case_llm_devops_v02.md` (standard procesu `v0.2`), `unity_new_app_guide_v01.md` (przewodnik tworzenia nowych wymagań i aplikacji `v0.1`), `requrements_template_for_unity_app.md` (uniwersalny szablon wymagań), `usprawnienia_Unity.md` (otwarty backlog `U-*`) |
+| `../unity-platform/docs/unity/` | Dokumentacja ogólna ekosystemu Unity/MDAE (`README.md`, `unity_adr_register.md`, `unity_process_standard.md`, `unity_platform_reference.md`, `unity_new_app_guide.md`, `requrements_template_for_unity_app.md`, `usprawnienia_Unity.md`, `ops_log_20261211.md`) |
 | `docs/real-estate-agent/` | Dokumentacja specyficzna dla `real-estate-agent`: `requrements_real-estate-agent_for_unity_app.md` (skonsolidowane wymagania, architektura v2, `real-estate-ui`, `SL-01..SL-07`), `real-estate-agent_user_guide.md` (podręcznik E2E MDAE), `arch/real-estate-agent.case.json` (7-stronicowy model `P0–P6`, format `Dlaczego / Co`) |
 | `OpenPencil/` | `exports/real-estate-ui.op` (kanoniczna makieta, montowana w kontenerze OpenPencil) + `templates/` (Szablon A) |
 

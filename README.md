@@ -63,9 +63,12 @@ task dev:up   # lokalny stos DEV (postgres, redis, api, worker, web, caddy na ha
   * `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` — 7-stronicowy model `CASE-LLM` (`P0–P6`, format `Dlaczego / Co`).
   * `real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md` — podręcznik obsługi `CASE-LLM`, `OpenPencil`, `MyFramework`, `Hatchet` (`hatchet-bundle`), `Podman`/`OCI`.
 * **Dokumentacja ogólna Unity / MDAE (`../unity-platform/docs/unity/`):**
-  * [case_llm_devops_v02.md](../unity-platform/../unity-platform/docs/unity/case_llm_devops_v02.md) — standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
-  * [unity_new_app_guide_v01.md](../unity-platform/../unity-platform/docs/unity/unity_new_app_guide_v01.md) — przewodnik tworzenia wymagań i nowej aplikacji Unity (`v0.1`).
-  * [requrements_template_for_unity_app.md](../unity-platform/../unity-platform/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań dla kolejnych aplikacji Unity.
+  * [README.md](../unity-platform/docs/unity/README.md) — spis dokumentów, hierarchia pierwszeństwa i reguły utrzymania.
+  * [unity_adr_register.md](../unity-platform/docs/unity/unity_adr_register.md) — rejestr decyzji architektonicznych (`ADR-Unity-000..008`).
+  * [unity_process_standard.md](../unity-platform/docs/unity/unity_process_standard.md) — standard procesu DevOps / MDAE (`v0.3`, `F1–F6`, `H1–H3`, `Q1–Q18`).
+  * [unity_platform_reference.md](../unity-platform/docs/unity/unity_platform_reference.md) — komponenty, warstwowy SSoT, mapa `P0–P6`, komendy, topologia i limity zasobów.
+  * [unity_new_app_guide.md](../unity-platform/docs/unity/unity_new_app_guide.md) — przewodnik startu nowej aplikacji Unity (`v0.2`, Kroki `0–6`).
+  * [requrements_template_for_unity_app.md](../unity-platform/docs/unity/requrements_template_for_unity_app.md) — uniwersalny szablon wejściowy wymagań (`v1.1`).
 
 ### Skille projektu (`.agents/skills/`)
 

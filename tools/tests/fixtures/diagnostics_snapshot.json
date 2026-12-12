@@ -26,8 +26,12 @@
   "page-3": {
     "cycles": [],
     "spof": [
+      "comp-api-events",
+      "comp-api-repo",
+      "comp-web-ui",
       "ht-api-facade",
       "ht-secret-hatchet",
+      "ht-wf-city-ingest",
       "ht-worker"
     ]
   },

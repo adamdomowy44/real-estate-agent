@@ -18,7 +18,7 @@ flowchart LR
     S6["Sekcja 6: Hatchet 4 Workflowy LLM i Sekrety"] --> P5["P5: Hatchet Orchestration Topology page-3"]
     S7["Sekcja 7: Przeplyw Aktywnosci SL-01 i P7-P8"] --> P6["P6: flow-sl01-auth page-6"]
     S8["Sekcja 8: real-estate-ui R0.1-R4.6 A1.1-A1.3 S1-S5"] --> Op["OpenPencil real-estate-ui.op + apps/web"]
-    S9["Sekcja 9: SL-01..SL-07 Testy N5-N9 OCI"] --> Ops["delivery_tasks.md + task ci + Quadlet"]
+    S9["Sekcja 9: SL-01..SL-07 Testy N5-N9 OCI"] --> Ops["delivery/slices.yaml + task ci + Quadlet"]
 ```
 
 ---
@@ -110,10 +110,10 @@ unity_app:
 |---|---|---|---|---|---|---|---|
 | **`P0`** | `page-0` | `P0: Przewodnik po modelu` | `component` | `LR` | Samodzielny punkt wejścia i spis treści dla recenzentów | `note-guide-p0` + 6 kart TOC `p0-card-p1..p6` z `crossReferences` | Nawigacja |
 | **`P1`** | `page-1` | `P1: Use Cases & Modules (FRD)` | `component` | `LR` | Rozliczalność wymagań (RTM) i audyt RBAC przed kodowaniem | `ROL-01..05`, `SYS-01..04`, `UC-01..09`, `FN-01..12`, krawędzie RBAC, `ui-phase-0` | **Tak** |
-| **`P2`** | `page-2` | `P2: Scope & Runtime C4` | `c4` | `LR` | Granice kontenerów, sieci `hatchet-net` i izolacja 2 baz PostgreSQL | `real-estate-agent` (6 kontenerów), `hatchet-bundle` (2 kontenery), 3 integracje zewnętrzne | Kontekst |
+| **`P2`** | `page-2` | `P2: C4 Container` | `c4` | `LR` | Granice kontenerów, sieci `hatchet-net` i izolacja 2 baz PostgreSQL | `real-estate-agent` (6 kontenerów), `hatchet-bundle` (2 kontenery), 3 integracje zewnętrzne | Kontekst |
 | **`P3`** | `page-4` | `P3: Domain Pydantic` | `class_diagram` | `TD` | Spójność schematu DB i ochrona przed wyciekiem pól wrażliwych (`password_hash`, `token_hash`) | Encje `<<entity>>` (`SL-01`), bezpieczne DTO `<<dto>>` (`StrictModel`), enumeracje, starter `Item*` | **Tak** |
 | **`P4`** | `page-5` | `P4: API OpenAPI` | `openapi` | `LR` | Eliminacja rozjazdu dokumentacji z faktycznie wdrożonym serwerem API | Projekcja bieżącego `openapi.json` (starter `/health` + `/items*` → Reverse-Sync F5) | Auto F5 |
-| **`P5`** | `page-3` | `P5: Hatchet Orchestration Topology` | `component` | `LR` | Skalowanie `1000+` tenantów w limicie `<=15 RPM`, bezstratna dostawa i failover LLM | `17` węzłów: `Hatchet Engine`, `rea-python-pool`, 4 workflowy, `Instructor + LiteLLM`, sekrety `.env` | Kontekst |
+| **`P5`** | `page-3` | `P5: C4 Component - System & Orchestration` | `component` | `LR` | Pełny widok C4 Component aplikacji, analiza `blast radius`, skalowanie `<=15 RPM` i failover LLM | `4` grupy, `25` komponentów (`Web PWA`, `Backend API` + `budget-gate`, `Hatchet Orchestration`, `LLM Gateway` `MOD-01/02`, sekrety `.env`) | Kontekst |
 | **`P6`** | `page-6` | `P6: flow-sl01-auth` | `activity` | `TD` | Weryfikacja bezpieczeństwa `invite-only`, blokad `FOR UPDATE`, `BR-09` i revokacji sesji | `41` węzłów, `50` krawędzi: 4 pasy `/auth/*`, błędy `401/403/410/422`, `token_version++` | **Tak** |
 | *`P7–P8`* | *(plan)* | `P7: flow-sl03-hatchet-ingest`, `P8: flow-sl05-scan-delivery` | `activity` | `TD` | Szczegółowe DAG dla orkiestracji skanowania i trwałej dostawy powiadomień | Dodawane przyrostowo w F1 dla `SL-03` i `SL-05` | — |
 
@@ -230,7 +230,7 @@ unity_app:
 
 ---
 
-## 3. Topologia Runtime C4, Sieci i Integracje Zewnętrzne (`→ P2: Scope & Runtime C4`)
+## 3. Topologia Runtime C4, Sieci i Integracje Zewnętrzne (`→ P2: C4 Container`)
 
 ### 3.1 Kontenery i usługi zewnętrzne (`11` węzłów grafowych + `note-guide-p2`)
 
@@ -535,7 +535,7 @@ Dla tego dokumentu inicjalny 7-stronicowy model `real-estate-agent/docs/real-est
 
 * [requrements_template_for_unity_app.md](../../../unity-platform/docs/unity/requrements_template_for_unity_app.md)
 * `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json`
-* [../../../unity-platform/docs/unity/case_llm_devops_v02.md](../../../unity-platform/docs/unity/case_llm_devops_v02.md)
+* [unity_process_standard.md](../../../unity-platform/docs/unity/unity_process_standard.md)
 * `real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md`
 * `real-estate-agent/AGENTS.md`
 * `real-estate-agent/tools/check_case_docs.py`

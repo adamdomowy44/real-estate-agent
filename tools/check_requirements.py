@@ -46,13 +46,16 @@ def main() -> int:
     doc = yaml.safe_load(slices_path.read_text(encoding="utf-8"))
     text = req_path.read_text(encoding="utf-8")
 
+    scr_section = _section(text, r"### 8\.3", r"### 8\.4") or _section(
+        text, r"### 8\.2", r"(?:### 8\.3|\n## 9|\Z)"
+    )
     raw = {
         "uc": _ids(_section(text, r"### 2\.3", r"### 2\.4"), "UC"),
         "fn": _ids(_section(text, r"### 2\.4", r"### 2\.5"), "FN"),
         "br": _ids(_section(text, r"### 2\.6", r"\n## 3"), "BR"),
-        "scr": _ids(_section(text, r"### 8\.3", r"### 8\.4"), "SCR"),
+        "scr": _ids(scr_section, "SCR"),
         "n": re.findall(r"`(N\d)`", _section(text, r"### 9\.2", r"### 9\.3")),
-        "open": _ids(_section(text, r"### 9\.4", r"\n## "), "OPEN"),
+        "open": _ids(_section(text, r"### 9\.4", r"(?:\n## |\Z)"), "OPEN"),
     }
 
     errors: list[str] = []

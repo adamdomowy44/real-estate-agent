@@ -79,10 +79,10 @@ Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
 #### Układ 7 stron modelu i standard samo-dokumentowania (`A + B + C1`)
 0. `P0: Przewodnik po modelu` (`page-0`, profil `component`, **strona otwierająca `activePageId`**) — samodzielny punkt wejścia dla osoby nietechnicznej: nagłówek `note-guide-p0` + 6 kart spisu treści `p0-card-p1..p6` (`type: "note"`, `role: "page-toc-card"`) z bezpośrednimi `crossReferences` do `P1–P6`.
 1. `P1: Use Cases & Modules (FRD)` (`page-1`, profil `component`) — macierz śledzenia wymagań (RTM): aktorzy `ROL-01..05`, `SYS-01..04`, krawędzie RBAC (`access`, `actor_role`, `abac_guard`), przypadki użycia `UC-01..09`, moduły `FN-01..12` z atrybutami `slice_id`, `slice_progress`, `test_ids`, `nfr_flags`, `releases`, `last_change` oraz referencjami między-stronicowymi (`crossReferences`) dla aktywnego slice'a.
-2. `P2: Scope & Runtime C4` (`page-2`, profil `c4`) — kontenery runtime (`Caddy`, `Web`, `API`, `Python Worker Pool`, `PostgreSQL 16`, `Redis 7`, `Hatchet Engine` + `hatchet-postgres` w `hatchet-bundle`, portale, LLM, Push/SMTP).
+2. `P2: C4 Container` (`page-2`, profil `c4`) — kontenery runtime (`Caddy`, `Web`, `API`, `Python Worker Pool`, `PostgreSQL 16`, `Redis 7`, `Hatchet Engine` + `hatchet-postgres` w `hatchet-bundle`, portale, LLM, Push/SMTP).
 3. `P3: Domain Pydantic` (`page-4`, profil `class_diagram`) — encje, atrybuty i relacje z `apps/api/src/real_estate_agent/schemas/` oraz szkic encji IAM dla `SL-01`.
 4. `P4: API OpenAPI` (`page-5`, profil `openapi`) — endpointy, metody i schematy z `real-estate-agent/openapi.json`.
-5. `P5: Hatchet Orchestration Topology` (`page-3`, profil `component`) — topologia runtime orkiestracji Hatchet (`Hatchet Engine`, `worker:rea-python-pool`, 4 workflowy, `service:llm-gateway` `Instructor + LiteLLM Router`, dostawcy `MOD-01/02`, sekrety).
+5. `P5: C4 Component - System & Orchestration` (`page-3`, profil `component`) — pełny widok C4 Component w 4 grupach (`Web PWA`, `Backend API` + `budget-gate`, `Hatchet Orchestration`, `LLM Gateway` `MOD-01/02`, sekrety `.env`).
 6. `P6: flow-sl01-auth` (`page-6`, profil `activity`) — przepływ aktywacji `invite-only`, sesji `PyJWT`, logowania, resetu hasła i wylogowania dla `SL-01` (kolejne strony `P7+` w profilu `activity` dodawane przyrostowo w `SL-03`/`SL-05`).
 
 **Standard samo-dokumentowania (`A + B + C1` + eksport `Markdown (ADR/Wiki)` — obowiązkowy na `P0..Pn`):**
@@ -393,5 +393,5 @@ Zgodnie z `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agen
 * `real-estate-agent/Taskfile.yml` i `real-estate-agent/.github/workflows/ci.yml` — definicje bramek automatyzacji.
 * `real-estate-agent/.agents/skills/mdae-vertical-slice-devops/SKILL.md`, `real-estate-agent/.agents/skills/case-llm-mdae-sync/SKILL.md` i `real-estate-agent/.agents/skills/myframework-hatchet-bridge/SKILL.md` — skille operacyjne pętli F1–F6, `CASE-LLM` i mostka Hatchet.
 * `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` — wielostronicowy model `CASE-LLM` (`P0–P6`).
-* [../../../unity-platform/docs/unity/case_llm_devops_v02.md](../../../unity-platform/docs/unity/case_llm_devops_v02.md) — aktualny standard procesu DevOps / MDAE (`v0.2`) dla ekosystemu Unity.
+* [unity_process_standard.md](../../../unity-platform/docs/unity/unity_process_standard.md) oraz [unity_platform_reference.md](../../../unity-platform/docs/unity/unity_platform_reference.md) — aktualny standard procesu DevOps / MDAE (`v0.3`) i opis platformy Unity (uwaga: `real-estate-agent` zachowuje historyczną ścieżkę modelu `docs/real-estate-agent/arch/real-estate-agent.case.json`).
 * Platforma `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`compose.yaml`, `tailscale/serve.json`, `scripts/start-hatchet.ps1`, `scripts/backup-hatchet.ps1`) — operacje silnika Hatchet i sieci `hatchet-net`.
