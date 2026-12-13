@@ -94,6 +94,41 @@ def validate(doc: dict) -> list[str]:
                 val = budget.get(k)
                 if val is not None and (not isinstance(val, int) or val < 0):
                     errors.append(f"{where}.budget.{k} must be null or a non-negative int")
+        errors.extend(consistency(where, s))
+    return errors
+
+
+PHASE_ORDER = {p: i + 1 for i, p in enumerate(sorted(PHASES))}
+
+
+def gate_status(s: dict, gate: str) -> str:
+    return ((s.get("gates") or {}).get(gate) or {}).get("status", "not_started")
+
+
+def consistency(where: str, s: dict) -> list[str]:
+    """Cross-checks between ``phase``, ``status`` and ``gates`` (G-08 / N-02).
+
+    The state machine (standard section 3) has no tool enforcement; these rules make
+    impossible combinations fail Q10 instead of silently passing.
+    """
+    errors: list[str] = []
+    phase, status = s.get("phase"), s.get("status")
+    order = PHASE_ORDER.get(phase, 0)
+    h1, h2 = gate_status(s, "h1"), gate_status(s, "h2")
+    if h1 == "approved" and order < PHASE_ORDER["F2"]:
+        errors.append(f"{where}: h1 approved requires phase >= F2 (got {phase})")
+    if h2 == "approved" and order < PHASE_ORDER["F3"]:
+        errors.append(f"{where}: h2 approved requires phase >= F3 (got {phase})")
+    if order >= PHASE_ORDER["F4"] and h1 != "approved":
+        errors.append(f"{where}: phase >= F4 requires h1 approved (got {h1})")
+    if status == "done":
+        if not all(gate_status(s, g) == "approved" for g in ("h1", "h2", "h3")):
+            errors.append(f"{where}: status done requires h1..h3 approved")
+        if phase != "F6":
+            errors.append(f"{where}: status done requires phase F6 (got {phase})")
+        for field in ("deployed_sha", "done_at"):
+            if not s.get(field):
+                errors.append(f"{where}: status done requires {field}")
     return errors
 
 
