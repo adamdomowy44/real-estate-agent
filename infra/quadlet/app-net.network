@@ -1,0 +1,5 @@
+[Unit]
+Description=Internal isolated network for MyFramework stack
+
+[Network]
+Driver=bridge

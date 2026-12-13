@@ -1,0 +1,27 @@
+[Unit]
+Description=Hatchet Lite Orchestration Engine (Go UI :8888 private + gRPC :7077 hatchet-net)
+After=hatchet-postgres.service
+Requires=hatchet-postgres.service
+
+[Container]
+Image=ghcr.io/hatchet-dev/hatchet/hatchet-lite@sha256:6704fc99934bd75293be67bff1e962d74cd2adc0ea4b64f300f2efcc3b7c75ff
+ContainerName=hatchet
+Network=hatchet-net.network
+EnvironmentFile=%h/.config/hatchet/hatchet.env
+PublishPort=127.0.0.1:8888:8888
+HealthCmd=wget -qO- http://127.0.0.1:8888/api/ready || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=20s
+Memory=1536M
+CPUQuota=150%
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStartSec=120
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=Caddy Reverse Proxy with Auto-TLS and SSE passthrough
+After=api.service web.service
+
+[Container]
+Image=docker.io/library/caddy:2-alpine
+Network=app-net.network
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+Volume=%h/.config/app/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+Volume=caddy-data:/data:Z
+Volume=caddy-config:/config:Z
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=5s
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

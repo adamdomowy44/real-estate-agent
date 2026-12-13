@@ -1,0 +1,6 @@
+[Unit]
+Description=Shared private orchestration network connecting domain apps to hatchet-bundle
+
+[Network]
+NetworkName=hatchet-net
+Driver=bridge

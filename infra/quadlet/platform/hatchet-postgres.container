@@ -1,0 +1,24 @@
+[Unit]
+Description=Dedicated PostgreSQL 16 for Hatchet SKIP LOCKED queues (UTC)
+After=network-online.target
+
+[Container]
+Image=docker.io/library/postgres:16-alpine
+ContainerName=hatchet-postgres
+Network=hatchet-net.network
+Environment=TZ=UTC
+Environment=PGTZ=UTC
+EnvironmentFile=%h/.config/hatchet/hatchet-postgres.env
+Volume=hatchet-pgdata:/var/lib/postgresql/data:Z
+HealthCmd=pg_isready -U hatchet -d hatchet
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+Memory=1G
+
+[Service]
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

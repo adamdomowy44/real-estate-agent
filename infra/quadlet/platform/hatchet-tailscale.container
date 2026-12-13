@@ -1,0 +1,20 @@
+[Unit]
+Description=Private Tailscale Serve sidecar for Hatchet UI :8888 (never public)
+After=hatchet-lite.service
+Requires=hatchet-lite.service
+
+[Container]
+Image=docker.io/tailscale/tailscale:stable
+ContainerName=hatchet-tailscale
+Network=hatchet-net.network
+EnvironmentFile=%h/.config/hatchet/tailscale.env
+Volume=hatchet-tailscale-state:/var/lib/tailscale:Z
+Volume=%h/.config/hatchet/serve.json:/config/serve.json:ro,Z
+Memory=256M
+
+[Service]
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
