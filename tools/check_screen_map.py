@@ -1,22 +1,21 @@
-"""Validate ``OpenPencil/screen-map.json`` against the app and the API contract (U-11).
+"""Validate ``OpenPencil/screen-map.json`` against the app, the contract and the UX barrel (U-11, L-02).
 
-Checks
-------
-1. Structure: unique ``code``, exactly the seven UX states, only known state names.
-2. Routes: every ``route`` resolves to ``apps/web/src/routes/**/+page.svelte``.
+Checks (code-first, fully deterministic — there is no ``[PENDING]`` state):
+
+1. Structure: ``version: 1``, unique ``code``, exactly the seven UX states.
+2. Routes: every declared ``route`` resolves to ``apps/web/src/routes/**/+page.svelte``.
 3. Operations: every ``operationId`` exists in ``openapi.json``.
+4. UX barrel: ``apps/web/src/lib/components/ux/index.ts`` declares all seven ``UX_STATES``.
 
-Because SL-01a auth screens are still in progress, a fully declared screen whose route and
-operations are **both** missing is reported as ``[PENDING]`` instead of a hard failure;
-``--strict`` turns those into errors (use it once the screens land). A screen that is half
-implemented (route present, operations missing or vice versa) is always an error: that is
-real drift, not pending work.
+``openpencilNode`` is optional (L-02): the mockup reference is documentation, not a gate.
+Any mismatch is a hard FAIL (exit ``1``) — no partial/transitional states.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,9 +24,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MAP = "OpenPencil/screen-map.json"
 DEFAULT_OPENAPI = "openapi.json"
 DEFAULT_ROUTES = "apps/web/src/routes"
+DEFAULT_UX_BARREL = "apps/web/src/lib/components/ux/index.ts"
 
 UX_STATES = {"loading", "populated", "empty", "error", "destructive", "degraded", "offline"}
-REQUIRED_SCREEN_FIELDS = ("code", "route", "openpencilNode", "operationIds", "states")
+REQUIRED_SCREEN_FIELDS = ("code", "route", "operationIds", "states")
+STATE_LITERAL_RE = re.compile(r"'([a-z_]+)'")
 
 
 def route_files(routes_dir: Path) -> set[str]:
@@ -50,23 +51,39 @@ def operation_ids(openapi_path: Path) -> set[str]:
     return found
 
 
-def validate(screen_map: dict, routes: set[str], operations: set[str], strict: bool) -> tuple[list[str], list[str]]:
-    """Return ``(errors, pending)``."""
+def declared_ux_states(barrel_path: Path) -> set[str]:
+    """Return the UX state literals declared by the shared ``ux/index.ts`` barrel."""
+    text = barrel_path.read_text(encoding="utf-8")
+    return {literal for literal in STATE_LITERAL_RE.findall(text) if literal in UX_STATES}
+
+
+def validate(
+    screen_map: dict,
+    routes: set[str],
+    operations: set[str],
+    ux_states: set[str],
+) -> list[str]:
     errors: list[str] = []
-    pending: list[str] = []
 
     if screen_map.get("version") != 1:
         errors.append(f"version must be 1, found {screen_map.get('version')!r}")
 
-    declared_states = set(screen_map.get("states") or [])
-    if declared_states != UX_STATES:
-        missing = sorted(UX_STATES - declared_states)
-        extra = sorted(declared_states - UX_STATES)
-        errors.append(f"states must be exactly the seven UX states (missing={missing}, unknown={extra})")
+    map_states = set(screen_map.get("states") or [])
+    missing_map_states = sorted(UX_STATES - map_states)
+    extra_map_states = sorted(map_states - UX_STATES)
+    if missing_map_states or extra_map_states:
+        errors.append(
+            "states must be exactly the seven UX states "
+            f"(missing={missing_map_states}, unknown={extra_map_states})"
+        )
+
+    barrel_missing = sorted(UX_STATES - ux_states)
+    if barrel_missing:
+        errors.append(f"ux/index.ts: UX_STATES is missing {barrel_missing}")
 
     screens = screen_map.get("screens")
     if not isinstance(screens, list) or not screens:
-        return errors + ["screens must be a non-empty list"], pending
+        return errors + ["screens must be a non-empty list"]
 
     seen_codes: set[str] = set()
     for index, screen in enumerate(screens):
@@ -89,28 +106,18 @@ def validate(screen_map: dict, routes: set[str], operations: set[str], strict: b
         unknown = sorted(states - UX_STATES)
         if unknown:
             errors.append(f"{code}: unknown state(s) {unknown}")
-        if not UX_STATES.issubset(states):
-            errors.append(f"{code}: must declare all seven states, missing {sorted(UX_STATES - states)}")
+        missing = sorted(UX_STATES - states)
+        if missing:
+            errors.append(f"{code}: must declare all seven states, missing {missing}")
 
-        route_ok = route in routes
-        operation_list = [str(item) for item in (screen.get("operationIds") or [])]
-        missing_operations = [item for item in operation_list if item not in operations]
-
-        if not route_ok and missing_operations and len(missing_operations) == len(operation_list):
-            pending.append(
-                f"{code} {route}: route and {len(operation_list)} operationId(s) not implemented yet"
-            )
-            continue
-        if not route_ok:
+        if route not in routes:
             errors.append(f"{code}: route {route} has no +page.svelte (routes: {sorted(routes)})")
-        for operation in missing_operations:
-            errors.append(f"{code}: operationId {operation} missing from openapi.json")
+        operation_list = [str(item) for item in (screen.get("operationIds") or [])]
+        for operation in operation_list:
+            if operation not in operations:
+                errors.append(f"{code}: operationId {operation} missing from openapi.json")
 
-    if strict:
-        errors.extend(pending)
-        pending = []
-
-    return errors, pending
+    return errors
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -118,33 +125,46 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--map", default=DEFAULT_MAP)
     parser.add_argument("--openapi", default=DEFAULT_OPENAPI)
     parser.add_argument("--routes", default=DEFAULT_ROUTES)
-    parser.add_argument("--strict", action="store_true", help="treat pending screens as errors")
+    parser.add_argument("--ux-barrel", default=DEFAULT_UX_BARREL, dest="ux_barrel")
+    parser.add_argument(
+        "--mode",
+        default="code",
+        choices=["code"],
+        help="Only the deterministic code-first mode exists (no [PENDING] screens).",
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     map_path = (REPO_ROOT / args.map).resolve()
     openapi_path = (REPO_ROOT / args.openapi).resolve()
     routes_dir = (REPO_ROOT / args.routes).resolve()
+    barrel_path = (REPO_ROOT / args.ux_barrel).resolve()
 
-    for path, label in ((map_path, "screen map"), (openapi_path, "openapi.json"), (routes_dir, "routes dir")):
+    for path, label in (
+        (map_path, "screen map"),
+        (openapi_path, "openapi.json"),
+        (routes_dir, "routes dir"),
+    ):
         if not path.exists():
             print(f"screens:check: missing {label} at {path}", file=sys.stderr)
             return 2
 
     screen_map = json.loads(map_path.read_text(encoding="utf-8"))
-    errors, pending = validate(
+    if not barrel_path.exists():
+        print(f"  [FAIL] ux barrel missing at {barrel_path}")
+        print("FAIL (1 issue(s))")
+        return 1
+    errors = validate(
         screen_map,
         routes=route_files(routes_dir),
         operations=operation_ids(openapi_path),
-        strict=args.strict,
+        ux_states=declared_ux_states(barrel_path),
     )
 
     if args.json:
-        print(json.dumps({"errors": errors, "pending": pending}, indent=2, ensure_ascii=False))
+        print(json.dumps({"mode": args.mode, "errors": errors}, indent=2, ensure_ascii=False))
     else:
         print(f"screens:check {map_path.name}: {len(screen_map.get('screens') or [])} screen(s)")
-        for entry in pending:
-            print(f"  [PENDING] {entry}")
         for error in errors:
             print(f"  [FAIL] {error}")
         print("PASS" if not errors else f"FAIL ({len(errors)} issue(s))")

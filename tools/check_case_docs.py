@@ -25,6 +25,7 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 FLOW_EDGE_TYPES = {"sync_arrow", "async_arrow", "thick_arrow"}
@@ -489,7 +490,59 @@ def _validate_mermaid_block(
     return errors
 
 
-def main() -> int:
+HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
+
+
+def _iter_model_nodes(nodes: Iterable[dict]) -> Iterable[dict]:
+    for node in nodes or []:
+        if not isinstance(node, dict):
+            continue
+        yield node
+        yield from _iter_model_nodes(node.get("nodes") or [])
+
+
+def model_reference_text(case_path: Path) -> str:
+    """Flatten every label, page description and node attribute into one searchable text."""
+    data = json.loads(case_path.read_text(encoding="utf-8"))
+    parts: list[str] = []
+    for page in data.get("pages") or []:
+        parts.append(str(page.get("name", "")))
+        parts.append(str(page.get("description", "")))
+        for node in _iter_model_nodes(page.get("nodes") or []):
+            parts.append(str(node.get("label", "")))
+            for value in (node.get("attributes") or {}).values():
+                if isinstance(value, str):
+                    parts.append(value)
+                elif isinstance(value, list):
+                    parts.extend(str(item) for item in value)
+                elif isinstance(value, dict):
+                    parts.extend(str(item) for item in value.values())
+    return "\n".join(parts)
+
+
+def diff_openapi(openapi_path: Path, case_path: Path) -> list[str]:
+    """Read-only diff: OpenAPI operations that no model node references.
+
+    An endpoint counts as referenced when the model text contains its path or its
+    ``operationId``. Never writes to ``*.case.json``.
+    """
+    document = json.loads(openapi_path.read_text(encoding="utf-8"))
+    reference = model_reference_text(case_path)
+    diffs: list[str] = []
+    for path, item in sorted((document.get("paths") or {}).items()):
+        if not isinstance(item, dict):
+            continue
+        for method, operation in sorted(item.items()):
+            if method.lower() not in HTTP_METHODS or not isinstance(operation, dict):
+                continue
+            operation_id = str(operation.get("operationId") or "")
+            if path in reference or (operation_id and operation_id in reference):
+                continue
+            diffs.append(f"[DIFF] endpoint not referenced in model: {method.upper()} {path}")
+    return diffs
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate CASE-LLM *.case.json documentation gate.")
     parser.add_argument(
         "case_file",
@@ -532,12 +585,27 @@ def main() -> int:
         default=1.0,
         help="Rows-per-node threshold used with --require-coverage (default 1.0).",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--diff-openapi",
+        default=None,
+        metavar="PATH",
+        help="Read-only code/model diff: list OpenAPI endpoints no *.case.json node references.",
+    )
+    parser.add_argument(
+        "--fail-on-diff",
+        action="store_true",
+        help="With --diff-openapi: exit 1 when at least one endpoint is unreferenced.",
+    )
+    args = parser.parse_args(argv)
 
     repo_root = Path(args.repo_root).resolve()
     case_path = Path(args.case_file)
     if not case_path.is_absolute():
         case_path = (repo_root / case_path).resolve()
+
+    if args.fail_on_diff and not args.diff_openapi:
+        print("docs:check: --fail-on-diff requires --diff-openapi", file=sys.stderr)
+        return 2
 
     errors = check_case_file(
         case_path,
@@ -559,6 +627,23 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
+    diffs: list[str] = []
+    if args.diff_openapi:
+        openapi_path = Path(args.diff_openapi)
+        if not openapi_path.is_absolute():
+            openapi_path = (repo_root / openapi_path).resolve()
+        if not openapi_path.exists():
+            print(f"docs:check: missing OpenAPI contract at {openapi_path}", file=sys.stderr)
+            return 2
+        try:
+            diffs = diff_openapi(openapi_path, case_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"docs:check: failed to read contract/model for diff ({exc})", file=sys.stderr)
+            return 2
+        for line in diffs:
+            print(line)
+        print(f"CASE-LLM diff: {len(diffs)} endpoint(s) unreferenced (read-only)")
+
     data = json.loads(case_path.read_text(encoding="utf-8"))
     pages = data.get("pages", [])
     total_nodes = sum(len(p.get("nodes", [])) for p in pages)
@@ -571,6 +656,9 @@ def main() -> int:
         f"0 cycles, 0 broken doc_refs, Why/What {total_rows} row(s) >= {args.min_desc_len} chars, "
         f"{mermaid_blocks} Mermaid MD blocks OK)"
     )
+    if args.fail_on_diff and diffs:
+        print(f"docs:check FAILED on diff: {len(diffs)} unreferenced endpoint(s)")
+        return 1
     return 0
 
 

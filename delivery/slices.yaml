@@ -1,20 +1,36 @@
-version: 1
-updated: "2026-12-10"
+version: 2
+updated: "2026-12-13"
+# SSoT postepu wycinkow Vertical Slice dla Real Estate Agent (real-estate-agent).
+# Fale (waves[]) grupuja wycinki pod jedna bramka HD; release_gate.hp zamyka wydanie.
 # N/D ids required by a slice that is not implemented yet. Traceability treats them as
 # deferred (skip with reason) instead of a coverage gap; see tools/trace_check.py.
 test_blockers:
   N6: [SL-06]
+waves:
+  - id: W1
+    title: "Fala 1 - Auth invite-only, sesja i AdminShell"
+    slices: [SL-01a, SL-01b]
+    hd: {status: pending, approved_by: null, approved_at: null, requested_at: "2026-12-13T00:00:00Z", case_revision: null, comment: "Gotowe do APPROVE"}
+  - id: W2
+    title: "Fala 2 - TERYT, SearchProfile, Ingest <=15 RPM, Matcher, Detail i Compare"
+    slices: [SL-02, SL-03, SL-04]
+    hd: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
+  - id: W3
+    title: "Fala 3 - Live SSE/VAPID, Asystent/Raporty, /admin i OCI ARM64"
+    slices: [SL-05, SL-06, SL-07]
+    hd: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
+release_gate:
+  hp: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
 slices:
   - id: SL-01a
     title: "Auth invite-only: invite preview, accept, login, me"
+    wave: W1
+    risk: R3
+    state: not_started
     uc: [UC-01]
     fn: [FN-01]
-    phase: F1
-    status: in_progress
     gates:
-      h1: {status: pending, approved_by: null, approved_at: null, case_revision: null, comment: "Gotowe do APPROVE"}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -25,19 +41,18 @@ slices:
     tests: [N5, N7]
     blockers: [OPEN-01]
     deployed_sha: null
-    started_at: "2026-12-07"
+    started_at: null
     done_at: null
 
   - id: SL-01b
     title: "Auth session: logout, password reset, AdminShell"
+    wave: W1
+    risk: R3
+    state: not_started
     uc: [UC-01]
     fn: [FN-01]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -53,14 +68,13 @@ slices:
 
   - id: SL-02
     title: "TERYT pg_trgm, SearchProfile CRUD, 0 RPM preview"
+    wave: W2
+    risk: R2
+    state: not_started
     uc: [UC-02]
     fn: [FN-02]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -76,14 +90,13 @@ slices:
 
   - id: SL-03
     title: "City-level ingest <=15 RPM, matcher, inbox, SSE"
+    wave: W2
+    risk: R2
+    state: not_started
     uc: [UC-04, UC-05]
     fn: [FN-04, FN-05]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -99,14 +112,13 @@ slices:
 
   - id: SL-04
     title: "Listing detail, sources, price history, triage, compare"
+    wave: W2
+    risk: R1
+    state: not_started
     uc: [UC-05]
     fn: [FN-06]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -122,14 +134,13 @@ slices:
 
   - id: SL-05
     title: "Live SSE scan, CANCEL_NEWEST, delivery-dispatch VAPID"
+    wave: W3
+    risk: R2
+    state: not_started
     uc: [UC-01, UC-04]
     fn: [FN-01, FN-04]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -145,14 +156,13 @@ slices:
 
   - id: SL-06
     title: "Read-only assistant, HTML/SMTP reports, workspace hygiene"
+    wave: W3
+    risk: R2
+    state: not_started
     uc: [UC-03, UC-06, UC-07]
     fn: [FN-03, FN-07, FN-08]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6
@@ -168,14 +178,13 @@ slices:
 
   - id: SL-07
     title: "Admin panel /admin, OCI ARM64 Quadlet + pyinfra"
+    wave: W3
+    risk: R3
+    state: not_started
     uc: [UC-08]
     fn: [FN-09]
-    phase: F1
-    status: not_started
     gates:
-      h1: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h2: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
-      h3: {status: not_started, approved_by: null, approved_at: null, case_revision: null, comment: null}
+      hr: {status: not_started, approved_by: null, approved_at: null, requested_at: null, case_revision: null, comment: null}
     budget:
       screens_max: 3
       endpoints_max: 6

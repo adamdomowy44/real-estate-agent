@@ -4,19 +4,19 @@ Cross-checks three artefacts:
 
 1. ``apps/api/tests/**/*.py`` - pytest markers ``@pytest.mark.uc("UC-01")`` /
    ``@pytest.mark.nfr("N5")`` (module-level ``pytestmark`` is supported too),
-2. ``docs/real-estate-agent/arch/real-estate-agent.case.json`` - ``attributes.test_ids``
+2. ``docs/arch/real-estate-agent.case.json`` - ``attributes.test_ids``
    on every page,
-3. ``delivery/slices.yaml`` - ``tests[]`` per slice, plus ``phase`` and ``status``.
+3. ``delivery/slices.yaml`` - ``tests[]`` per slice, plus ``state`` and ``risk``.
 
 Rules
 -----
-R1 coverage   Every test id required by an *active* slice (``status != not_started``)
-              and by every slice with ``phase >= F4`` has at least one marker.
-              ``--all`` widens this to every slice regardless of status.
+R1 coverage   Every test id required by an *active* slice (``state`` in
+              ``{in_progress, implemented, dev_ready, done}``) has at least one marker.
+              ``--all`` widens this to every slice regardless of state.
 R2 resolution Every marker id must exist in the requirements registry
               (``UC-NN`` / ``FN-NN`` / ``N5..N9`` parsed from the requirements doc).
-R3 subset     For slices with ``phase >= F4``: ``tests[]`` must be a subset of the
-              ids covered by markers.
+R3 subset     For slices in ``{implemented, dev_ready, done}``: ``tests[]`` must be a
+              subset of the ids covered by markers.
 R4 model      Every ``test_ids`` id found in ``*.case.json`` must have a marker
               (reported as a gap; fails with ``--strict-model`` or ``--all``).
 
@@ -40,14 +40,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 DEFAULT_MODEL = "docs/real-estate-agent/arch/real-estate-agent.case.json"
 DEFAULT_SLICES = "delivery/slices.yaml"
-DEFAULT_REQUIREMENTS = "docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md"
+DEFAULT_REQUIREMENTS = "docs/requrements_real-estate-agent_for_unity_app.md"
 DEFAULT_TESTS = "apps/api/tests"
 
 ID_RE = re.compile(r"\b(?:UC-\d{2}|FN-\d{2}|BR-\d{2}|N[5-9])\b")
 TEST_ID_RE = re.compile(r"^(?:UC-\d{2}|N[5-9])$")
 MODEL_ID_RE = re.compile(r"(?:UC-\d{2}|N[5-9])")
-PHASE_ORDER = {f"F{i}": i for i in range(1, 7)}
-F4 = PHASE_ORDER["F4"]
+ACTIVE_STATES = {"in_progress", "implemented", "dev_ready", "done"}
+IMPLEMENTED_STATES = {"implemented", "dev_ready", "done"}
 
 MARKER_NAMES = {"uc", "nfr"}
 
@@ -170,8 +170,8 @@ def collect_registry(requirements_path: Path) -> set[str]:
     return set(ID_RE.findall(requirements_path.read_text(encoding="utf-8")))
 
 
-def _phase(slice_doc: dict) -> int:
-    return PHASE_ORDER.get(str(slice_doc.get("phase")), 0)
+def _state(slice_doc: dict) -> str:
+    return str(slice_doc.get("state") or "not_started")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -208,10 +208,10 @@ def main(argv: list[str] | None = None) -> int:
     subset_errors: list[str] = []
     for slice_doc in selected:
         wanted = [t for t in slice_doc.get("tests", []) if TEST_ID_RE.match(str(t))]
-        if args.slice_id or args.all or slice_doc.get("status") != "not_started":
+        if args.slice_id or args.all or _state(slice_doc) in ACTIVE_STATES:
             for test_id in wanted:
                 required.setdefault(test_id, str(slice_doc.get("id")))
-        if _phase(slice_doc) >= F4 and not args.slice_id:
+        if _state(slice_doc) in IMPLEMENTED_STATES and not args.slice_id:
             covered = {t for t in wanted if t in coverage}
             for missing in sorted(set(wanted) - covered):
                 subset_errors.append(f"{slice_doc.get('id')}: tests[] entry {missing} has no marker")

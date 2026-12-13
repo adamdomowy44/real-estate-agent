@@ -21,7 +21,7 @@ def _ids(section: str, prefix: str) -> list[str]:
     for line in section.splitlines():
         if not line.startswith("|"):
             continue
-        found = re.findall(rf"({prefix}-\d{{2}})", line)
+        found = re.findall(r"(" + prefix + r"-\d{2})", line)
         if found:
             out.append(found[0])
     return out

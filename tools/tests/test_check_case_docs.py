@@ -5,12 +5,17 @@ The old heuristic only looked for the words "Dlaczego"/"Co" plus a table separat
 filler, table data rows and empty cells.
 """
 
+import json
+from pathlib import Path
+
 from check_case_docs import (
+    diff_openapi,
     parse_why_what,
     table_rows,
     validate_node_description,
     validate_why_what_table,
 )
+from check_case_docs import main as check_docs_main
 
 GOOD_WHY = "Skraca czas wyszukiwania ofert z godzin do kilku minut dziennie."
 GOOD_WHAT = "Moduł pobiera i normalizuje ogłoszenia z siedmiu portali."
@@ -108,3 +113,120 @@ def test_valid_table_passes() -> None:
         f"| {GOOD_WHY} | {GOOD_WHAT} |\n"
     )
     assert validate_why_what_table(table, min_desc_len=40) == []
+
+
+# --- --diff-openapi (read-only code <-> model diff) --------------------------------------
+
+def _write_model(path: Path, attributes: dict) -> Path:
+    path.write_text(
+        json.dumps(
+            {
+                "activePageId": "page-0",
+                "pages": [
+                    {
+                        "id": "page-0",
+                        "name": "P0",
+                        "description": "",
+                        "nodes": [
+                            {
+                                "id": "c4-items",
+                                "type": "service",
+                                "label": "Items",
+                                "attributes": attributes,
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _write_openapi(path: Path, endpoints: dict[str, dict[str, str]]) -> Path:
+    path.write_text(
+        json.dumps(
+            {
+                "openapi": "3.1.0",
+                "paths": {
+                    route: {method: {"operationId": operation} for method, operation in ops.items()}
+                    for route, ops in endpoints.items()
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_diff_openapi_flags_endpoints_without_a_model_reference(tmp_path: Path) -> None:
+    model = _write_model(tmp_path / "app.case.json", {"endpoint": "GET /items"})
+    contract = _write_openapi(
+        tmp_path / "openapi.json",
+        {"/items": {"get": "items_list"}, "/files": {"post": "files_create"}},
+    )
+
+    diffs = diff_openapi(contract, model)
+
+    assert diffs == ["[DIFF] endpoint not referenced in model: POST /files"]
+
+
+def test_diff_openapi_accepts_an_operation_id_reference(tmp_path: Path) -> None:
+    model = _write_model(tmp_path / "app.case.json", {"operationId": "items_list"})
+    contract = _write_openapi(tmp_path / "openapi.json", {"/items": {"get": "items_list"}})
+
+    assert diff_openapi(contract, model) == []
+
+
+def test_main_diff_openapi_missing_model_exits_cleanly(tmp_path: Path) -> None:
+    contract = _write_openapi(tmp_path / "openapi.json", {"/items": {"get": "items_list"}})
+    missing_model = tmp_path / "missing.case.json"
+
+    code = check_docs_main(
+        [
+            str(missing_model),
+            "--repo-root",
+            str(tmp_path),
+            "--skip-mermaid-docs",
+            "--diff-openapi",
+            str(contract),
+        ]
+    )
+
+    assert code == 1
+
+
+def test_main_diff_openapi_invalid_openapi_json_returns_2(tmp_path: Path) -> None:
+    model = _write_model(tmp_path / "app.case.json", {"operationId": "items_list"})
+    # Make model valid for check_case_file (Why/What on node attributes + page-guide note + table)
+    payload = json.loads(model.read_text(encoding="utf-8"))
+    payload["pages"][0]["description"] = f"| Dlaczego | Co |\n|---|---|\n| {GOOD_WHY} | {GOOD_WHAT} |\n"
+    payload["pages"][0]["nodes"][0]["attributes"]["description"] = (
+        f"Dlaczego: {GOOD_WHY} Co: {GOOD_WHAT}"
+    )
+    payload["pages"][0]["nodes"].append(
+        {
+            "id": "note-guide",
+            "type": "note",
+            "label": "Guide",
+            "attributes": {"role": "page-guide", "description": f"Dlaczego: {GOOD_WHY} Co: {GOOD_WHAT}"},
+        }
+    )
+    model.write_text(json.dumps(payload), encoding="utf-8")
+
+    bad_contract = tmp_path / "openapi.json"
+    bad_contract.write_text("{not valid json", encoding="utf-8")
+
+    code = check_docs_main(
+        [
+            str(model),
+            "--repo-root",
+            str(tmp_path),
+            "--skip-mermaid-docs",
+            "--diff-openapi",
+            str(bad_contract),
+        ]
+    )
+
+    assert code == 2

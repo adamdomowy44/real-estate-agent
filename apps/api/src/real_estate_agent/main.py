@@ -116,7 +116,12 @@ def create_app() -> FastAPI:
 
     # Register ScenarioMiddleware BEFORE CORSMiddleware (LIFO) so simulated errors carry CORS headers
     if settings.app_env == "prototype":
-        app.add_middleware(ScenarioMiddleware, enabled=True)
+        app.add_middleware(
+            ScenarioMiddleware,
+            enabled=True,
+            # Contract-derived mocks (L-01): deterministic, DB-free payloads for prototype screens.
+            mock_routes={("GET", "/items"): (ItemResponse, True)},
+        )
 
     app.add_middleware(
         CORSMiddleware,

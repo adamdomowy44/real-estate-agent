@@ -1,8 +1,8 @@
 platform: unity
-updated: "2026-12-12"
+updated: "2026-12-13"
 components:
   unity_platform:
-    tag: "v0.2.11"
+    tag: "v0.3.0"
   case_llm:
     version: "0.2.0"
     mcp_bundle: "unity-platform/CASE_LLM/dist/case-llm-mcp.mjs"
@@ -12,5 +12,6 @@ components:
     image: "ghcr.io/zseven-w/openpencil-web:v0.8.6"
   hatchet_bundle:
     image: "ghcr.io/hatchet-dev/hatchet/hatchet-lite@sha256:6704fc99934bd75293be67bff1e962d74cd2adc0ea4b64f300f2efcc3b7c75ff"
-  real_estate_agent:
-    tag: "v0.2.0"
+  app:
+    slug: "real-estate-agent"
+    version: "0.1.0"

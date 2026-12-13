@@ -1,12 +1,33 @@
-name: CI — Contract, Lint & Build
+name: CI — Contract, Lint, Build & Docs
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
+  quick:
+    name: quick (L-05 fast inner loop)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: arduino/setup-task@v2
+        with:
+          version: 3.x
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: uv python install 3.12 && uv venv && uv pip install -e ".[prototype,workflows,dev]"
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+      - name: task quick — contract drift, ruff + fast API tests, Svelte check/build, sensitive fields
+        run: task quick
+
   web-e2e:
     name: Web E2E — 7 UX states, axe, touch targets
     runs-on: ubuntu-latest
@@ -99,20 +120,17 @@ jobs:
           npm run check
           npm run build
       - name: Gate 5 — CASE-LLM documentation & graph hygiene (docs:check)
-        run: python tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root . --strict-structure --min-desc-len 40
-      - name: Gate 5b — CASE-LLM docs gate unit tests
+        run: uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../.. --strict-structure --min-desc-len 40
+      - name: Gate 5b — CASE-LLM docs gate & tools unit tests
         run: uv run --project apps/api --with pytest pytest tools/tests -q
       - name: Gate 5c — documentation links (no file:///, relative targets resolve)
         run: uv run --project apps/api python tools/check_doc_links.py
-      - name: Gate 6 — Requirements & progress SSoT
+      - name: Gate 6 — Slices SSoT (waves/risk/state, HD-HR-HP), requirements & traceability
         run: |
           uv run --project apps/api python tools/check_requirements.py
           uv run --project apps/api python tools/status.py --check --strict
-      - name: Gate 6a — Slice status projection (slices.yaml → *.case.json)
-        run: uv run --project apps/api python tools/project_status.py --check
-      - name: Gate 6b — Test traceability (slice tests vs pytest markers)
-        run: uv run --project apps/api python tools/trace_check.py
-      - name: Gate 6c — Screen map & design tokens (U-11)
+          uv run --project apps/api python tools/trace_check.py
+      - name: Gate 6c — Screen map & design tokens (U-11, L-02)
         run: |
           uv run --project apps/api python tools/check_screen_map.py
           uv run --project apps/api python tools/generate_tokens.py --check

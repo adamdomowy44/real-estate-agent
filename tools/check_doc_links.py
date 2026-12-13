@@ -1,9 +1,9 @@
 """Verify that relative documentation links resolve (U-08b).
 
-Scans ``docs/**/*.md`` and ``README.md`` for Markdown links, rejects absolute
-``file:///`` URLs outright and checks relative targets on disk. Links that point into the
-sibling ``unity-platform`` checkout are reported as external (an application-only CI
-checkout cannot see them), matching the doc_ref policy in ``check_case_docs.py``.
+Scans ``docs/**/*.md`` (when present) and ``README.md`` for Markdown links, rejects
+absolute ``file:///`` URLs outright and checks relative targets on disk. Links that point
+into the sibling ``unity-platform`` checkout are reported as external (an application-only
+CI checkout cannot see them), matching the doc_ref policy in ``check_case_docs.py``.
 
 Usage:
     uv run --project apps/api python tools/check_doc_links.py [--strict-external]
@@ -23,7 +23,8 @@ SKIP_SCHEMES = ("http://", "https://", "mailto:", "#", "tel:")
 
 
 def markdown_files() -> list[pathlib.Path]:
-    files = sorted((REPO_ROOT / "docs").rglob("*.md"))
+    docs_dir = REPO_ROOT / "docs"
+    files = sorted(docs_dir.rglob("*.md")) if docs_dir.exists() else []
     readme = REPO_ROOT / "README.md"
     if readme.exists():
         files.append(readme)

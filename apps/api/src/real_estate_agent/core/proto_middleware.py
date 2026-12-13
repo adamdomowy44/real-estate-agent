@@ -1,8 +1,13 @@
 import asyncio
+import re
+from fnmatch import fnmatchcase
 from urllib.parse import parse_qsl, urlencode
 
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from .proto_factory import build_mock_instance, build_mock_list
 
 PROTO_ALLOW_HEADERS: tuple[str, ...] = (
     "X-Proto-Scenario",
@@ -10,6 +15,7 @@ PROTO_ALLOW_HEADERS: tuple[str, ...] = (
     "X-Proto-Force-Status",
     "X-Proto-Empty",
     "X-Proto-Error-Field",
+    "X-Proto-Mock",
 )
 
 PROTO_EXPOSE_HEADERS: tuple[str, ...] = (
@@ -34,6 +40,7 @@ _PROTO_QUERY_KEYS: frozenset[str] = frozenset(
         "_proto_status",
         "_proto_empty",
         "_proto_error_field",
+        "_proto_mock",
     }
 )
 
@@ -47,6 +54,16 @@ _SUPPORTED_FORCED_STATUSES: dict[int, str] = {
 }
 
 _TRUTHY_VALUES: frozenset[str] = frozenset({"1", "true", "yes", "on"})
+
+
+def _normalise_route_pattern(pattern: str) -> str:
+    """Treat FastAPI path params (``/items/{item_id}``) as ``fnmatch`` wildcards."""
+    return re.sub(r"\{[^}]*\}", "*", pattern)
+
+
+def _path_matches(pattern: str, path: str) -> bool:
+    """Exact match, or ``fnmatch`` glob where ``*`` also spans ``/`` (e.g. ``/items/*``)."""
+    return fnmatchcase(path, _normalise_route_pattern(pattern))
 
 
 def _parse_int(raw: str | None) -> int | None:
@@ -73,12 +90,16 @@ class ScenarioMiddleware:
         max_delay_ms: int = 10_000,
         default_slow_ms: int = 1_200,
         excluded_paths: frozenset[str] = DEFAULT_EXCLUDED_PATHS,
+        mock_routes: dict[tuple[str, str], tuple[type[BaseModel], bool]] | None = None,
     ) -> None:
         self.app = app
         self.enabled = enabled
         self.max_delay_ms = max_delay_ms
         self.default_slow_ms = default_slow_ms
         self.excluded_paths = excluded_paths
+        self.mock_routes: dict[tuple[str, str], tuple[type[BaseModel], bool]] = dict(
+            mock_routes or {}
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if not self.enabled or scope["type"] != "http":
@@ -102,6 +123,11 @@ class ScenarioMiddleware:
         error_field = (
             headers.get("x-proto-error-field") or proto_query.get("_proto_error_field") or "title"
         ).strip()
+
+        raw_mock = (
+            headers.get("x-proto-mock") or proto_query.get("_proto_mock") or ""
+        ).strip().lower()
+        is_mock_request = raw_mock in _TRUTHY_VALUES or scenario == "mock"
 
         active_tags: list[str] = []
 
@@ -144,6 +170,28 @@ class ScenarioMiddleware:
             await response(cleaned_scope, receive, send)
             return
 
+        if is_mock_request:
+            mock_route = self._match_mock_route(method, path)
+            if mock_route is not None:
+                model_cls, is_list = mock_route
+                content: object = (
+                    build_mock_list(model_cls) if is_list else build_mock_instance(model_cls)
+                )
+                mock_headers: dict[str, str] = {}
+                if is_list:
+                    mock_headers["X-Total-Count"] = str(len(content))
+                mock_tags = list(active_tags)
+                if "mock" not in mock_tags:
+                    mock_tags.append("mock")
+                mock_headers["X-Proto-Active-Scenario"] = ",".join(mock_tags)
+                response = JSONResponse(
+                    content=content,
+                    status_code=200,
+                    headers=mock_headers,
+                )
+                await response(cleaned_scope, receive, send)
+                return
+
         if not active_tags:
             await self.app(cleaned_scope, receive, send)
             return
@@ -158,6 +206,15 @@ class ScenarioMiddleware:
             await send(message)
 
         await self.app(cleaned_scope, receive, send_with_scenario_header)
+
+    def _match_mock_route(self, method: str, path: str) -> tuple[type[BaseModel], bool] | None:
+        """Return ``(ModelClass, is_list)`` for the first declared mock route that matches."""
+        for (route_method, route_pattern), target in self.mock_routes.items():
+            if route_method.upper() != method:
+                continue
+            if _path_matches(route_pattern, path):
+                return target
+        return None
 
     @staticmethod
     def _extract_proto_query(scope: Scope) -> tuple[Scope, dict[str, str]]:

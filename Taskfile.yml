@@ -21,6 +21,18 @@ tasks:
       - task: contract:sync
       - git diff --exit-code openapi.json apps/web/src/client
 
+  contract:diff:
+    desc: Detect breaking OpenAPI changes vs the base branch (BASE_REF, default origin/master)
+    cmds:
+      - uv run --project apps/api python tools/openapi_diff.py --base-ref {{.BASE_REF | default "origin/master"}}
+
+  contract:freeze:
+    desc: Freeze the wave contract (export -> sync -> zero-drift check) before tagging the wave
+    cmds:
+      - task: contract:check
+      - cmd: 'echo "contract frozen - openapi.json and apps/web/src/client are drift-free; ready to tag the wave"'
+        silent: true
+
   test:api:
     desc: Lint and run FastAPI unit + Schemathesis contract tests
     dir: apps/api
@@ -42,6 +54,11 @@ tasks:
     dir: apps/api
     cmds:
       - uv run alembic upgrade head
+
+  db:rollback:
+    desc: Guarded Alembic downgrade (dry run by default; add STEPS=n and pass --yes via CLI_ARGS)
+    cmds:
+      - uv run --project apps/api python tools/schema_rollback.py {{.CLI_ARGS}}
 
   test:web:e2e:
     desc: Playwright E2E — 7 UX states, axe a11y, 48x48 touch targets, visual regression
@@ -78,7 +95,7 @@ tasks:
       - uv run --project apps/api python tools/check_doc_links.py
 
   docs:test:
-    desc: Unit tests for the CASE-LLM docs gate (semantic Why/What rules)
+    desc: Unit tests for the CASE-LLM docs gate, slices rules, lifecycle and smoke tools
     dir: apps/api
     cmds:
       - uv run pytest ../../tools/tests -q
@@ -94,33 +111,27 @@ tasks:
       - uv run --project apps/api python tools/sync_case_docs.py --check
 
   status:
-    desc: Render docs/STATUS.md and project slice status into the CASE-LLM model (U-05)
+    desc: Render docs/STATUS.md from delivery/slices.yaml (waves, risk, state, HD/HR/HP)
     cmds:
       - uv run --project apps/api python tools/status.py
-      - uv run --project apps/api python tools/project_status.py --write
 
   status:check:
     desc: Fail if docs/STATUS.md is stale or a Slice Budget is exceeded
     cmds:
       - uv run --project apps/api python tools/status.py --check --strict
 
-  status:project:check:
-    desc: Fail if the CASE-LLM model drifts from delivery/slices.yaml (U-05)
-    cmds:
-      - uv run --project apps/api python tools/project_status.py --check
-
   trace:check:
     desc: Verify every active slice test id has a pytest uc/nfr marker (U-06b)
     cmds:
       - uv run --project apps/api python tools/trace_check.py
 
-  db:rollback:
-    desc: Guarded Alembic downgrade (dry run by default; add STEPS=n and pass --yes via ARGS)
+  trace:check:slice:
+    desc: Traceability gate scoped to one slice (SLICE=SL-01a)
     cmds:
-      - uv run --project apps/api python tools/schema_rollback.py {{.CLI_ARGS}}
+      - uv run --project apps/api python tools/trace_check.py --slice {{.SLICE}}
 
   screens:check:
-    desc: Validate OpenPencil/screen-map.json routes, operationIds and the seven UX states (U-11)
+    desc: Validate OpenPencil/screen-map.json routes, operationIds and the seven UX states (U-11, L-02)
     cmds:
       - uv run --project apps/api python tools/check_screen_map.py
 
@@ -144,15 +155,23 @@ tasks:
     cmds:
       - uv run --project apps/api python tools/eval_llm.py --live --report
 
-  trace:check:slice:
-    desc: Traceability gate scoped to one slice (SLICE=SL-01a)
-    cmds:
-      - uv run --project apps/api python tools/trace_check.py --slice {{.SLICE}}
-
   gate:approve:
-    desc: Record a human gate decision (SLICE, GATE, STATUS, BY, REVISION, COMMENT)
+    desc: Record a human gate decision (GATE=hd WAVE=W1 or GATE=hr SLICE=SL-01a [ADVANCE=1 | -- --advance], STATUS, BY, REVISION, COMMENT)
     cmds:
-      - uv run --project apps/api python tools/gate.py --slice "{{.SLICE}}" --gate "{{.GATE}}" --status "{{.STATUS}}" --by "{{.BY}}" --revision "{{.REVISION}}" --comment "{{.COMMENT}}"
+      - uv run --project apps/api python tools/gate.py {{if .WAVE}}--wave "{{.WAVE}}"{{end}} {{if .SLICE}}--slice "{{.SLICE}}"{{end}} --gate "{{.GATE}}" --status "{{.STATUS}}" --by "{{.BY}}"{{if .REVISION}} --revision "{{.REVISION}}"{{end}} --comment "{{.COMMENT}}"{{if .ADVANCE}} --advance{{end}} {{.CLI_ARGS}}
+
+  slice:start:
+    desc: Start a slice after Definition-of-Ready checks (SL=SL-01a)
+    cmds:
+      - uv run --project apps/api python tools/slice_lifecycle.py start --slice {{.SL}}
+      - task: status
+
+  slice:done:
+    desc: Close a slice after smoke and release gates (SL=SL-01a, SHA=<git sha>)
+    cmds:
+      - task: smoke
+      - uv run --project apps/api python tools/slice_lifecycle.py done --slice {{.SL}} --sha {{.SHA}}
+      - task: status
 
   requirements:check:
     desc: Validate slices.yaml references against the requirements document
@@ -170,15 +189,15 @@ tasks:
       - uv run --directory apps/api --with pip-audit pip-audit --skip-editable
       - npm --prefix apps/web audit --omit=dev --audit-level=high
 
-  contract:diff:
-    desc: Detect breaking OpenAPI changes vs the base branch (BASE_REF, default origin/master)
-    cmds:
-      - uv run --project apps/api python tools/openapi_diff.py --base-ref {{.BASE_REF | default "origin/master"}}
-
   doctor:
-    desc: Preflight check of the Unity DEV workbench (tools, ports, hatchet-net, token)
+    desc: Preflight check of the Unity DEV workbench (tools, ports, hatchet-net, token, platform.lock)
     cmds:
       - uv run --project apps/api python tools/doctor.py
+
+  smoke:
+    desc: Run DEV/OCI HTTP + SSE + Caddy isolation smoke checks (G-02-SMOKE)
+    cmds:
+      - uv run --project apps/api python tools/smoke.py {{.CLI_ARGS}}
 
   platform:status:
     desc: Check local Unity DEV workbench and hatchet-bundle health (ports and hatchet-net)
@@ -212,6 +231,13 @@ tasks:
       - task: security:check
       - task: eval:llm:live
 
+  release:check:
+    desc: Pre-release gate (L-07) — full ci + nightly + read-only code/model diff
+    cmds:
+      - task: ci
+      - task: nightly
+      - uv run --directory apps/api python ../../tools/check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root ../.. --diff-openapi openapi.json
+
   ci:
     desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs, requirements, sensitive fields, status, security)
     cmds:
@@ -225,7 +251,6 @@ tasks:
       - task: requirements:check
       - task: sensitive:check
       - task: status:check
-      - task: status:project:check
       - task: screens:check
       - task: tokens:check
       - task: eval:llm

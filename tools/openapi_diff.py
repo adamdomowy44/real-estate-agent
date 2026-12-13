@@ -165,7 +165,7 @@ def main() -> int:
     parser.add_argument("--allow-missing-base", action="store_true")
     parser.add_argument(
         "--case-file",
-        default="docs/real-estate-agent/arch/real-estate-agent.case.json",
+        default="docs/arch/real-estate-agent.case.json",
     )
     parser.add_argument("--max-depth", type=int, default=2)
     parser.add_argument("--format", choices=("text", "json"), default="text")
