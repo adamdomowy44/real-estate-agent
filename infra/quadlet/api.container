@@ -1,0 +1,27 @@
+[Unit]
+Description=FastAPI OpenAPI 3.1 + SSE Backend (domain_api_facade)
+After=postgres.service redis.service
+Requires=postgres.service
+
+[Container]
+Image=<region>.ocir.io/<tenancy-namespace>/real-estate-agent/api:prod
+Network=app-net.network
+Network=hatchet-net.network
+EnvironmentFile=%h/.config/app/api.env
+AutoUpdate=registry
+HealthCmd=python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=15s
+Memory=1G
+CPUQuota=200%
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStartSec=120
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

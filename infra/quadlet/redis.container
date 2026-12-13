@@ -1,0 +1,22 @@
+[Unit]
+Description=Redis 7 Streams (SSE + Last-Event-ID replay)
+After=network-online.target
+
+[Container]
+Image=docker.io/library/redis:7-alpine
+ContainerName=redis
+Network=app-net.network
+Exec=redis-server --appendonly yes
+Volume=redis-data:/data:Z
+HealthCmd=redis-cli ping
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+Memory=256M
+
+[Service]
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

@@ -221,3 +221,25 @@ tasks:
     desc: Follow logs for api and worker services in local DEV stack
     cmds:
       - podman compose -f infra/compose.dev.yml logs -f api worker
+
+  vps:backup:
+    desc: Back up the domain and Hatchet PostgreSQL databases (zstd, optional age + OCI upload)
+    cmds:
+      - uvx --from pyinfra pyinfra infra/pyinfra/inventory.py infra/pyinfra/backup_all.py
+
+  vps:deploy:
+    desc: Deploy the stack on the OCI host (fails when no backup younger than 24h)
+    cmds:
+      - uvx --from pyinfra pyinfra infra/pyinfra/inventory.py infra/pyinfra/deploy_stack.py
+
+  vps:restore-drill:
+    desc: Restore the newest backup into an ephemeral container and compare table/row counts
+    cmds:
+      - uvx --from pyinfra pyinfra infra/pyinfra/inventory.py infra/pyinfra/restore_drill.py
+
+  vps:rollback:
+    desc: Pin the stack to a known-good image tag (ROLLBACK_TAG=<sha>)
+    requires:
+      vars: [ROLLBACK_TAG]
+    cmds:
+      - uvx --from pyinfra pyinfra infra/pyinfra/inventory.py infra/pyinfra/rollback.py --data rollback_tag={{.ROLLBACK_TAG}}

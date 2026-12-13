@@ -1,0 +1,21 @@
+[Unit]
+Description=PostgreSQL 16 Production Database
+After=network-online.target
+
+[Container]
+Image=docker.io/library/postgres:16-alpine
+Network=app-net.network
+EnvironmentFile=%h/.config/app/postgres.env
+Volume=postgres-data:/var/lib/postgresql/data:Z
+HealthCmd=pg_isready -U app
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+Memory=1G
+
+[Service]
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

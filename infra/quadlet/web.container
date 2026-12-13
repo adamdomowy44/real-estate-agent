@@ -1,0 +1,18 @@
+[Unit]
+Description=SvelteKit + Tabler 1.7.5 Frontend
+After=api.service
+
+[Container]
+Image=<region>.ocir.io/<tenancy-namespace>/real-estate-agent/web:prod
+Network=app-net.network
+EnvironmentFile=%h/.config/app/web.env
+AutoUpdate=registry
+Memory=512M
+CPUQuota=100%
+
+[Service]
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
