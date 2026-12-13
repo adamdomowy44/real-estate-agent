@@ -20,29 +20,39 @@ if str(TOOLS_DIR) not in sys.path:
 import project_status
 
 
+_CONSISTENT = {
+    # status -> (phase, (h1, h2, h3), deployed)
+    "h1_approved": ("F2", ("approved", "not_started", "not_started"), False),
+    "h2_approved": ("F3", ("approved", "approved", "not_started"), False),
+    "implemented": ("F5", ("approved", "approved", "not_started"), False),
+    "dev_ready": ("F6", ("approved", "approved", "pending"), False),
+    "done": ("F6", ("approved", "approved", "approved"), True),
+}
+
+
 def _slice(slice_id: str, status: str, tests: list[str] | None = None) -> dict:
+    # Keep phase/gates coherent with status: tools/status.py validates the state machine (G-08).
+    phase, gates, deployed = _CONSISTENT.get(status, ("F1", ("pending", "not_started", "not_started"), False))
+    gate = {
+        name: {"status": state, "approved_by": None, "approved_at": None,
+               "case_revision": None, "comment": None}
+        for name, state in zip(("h1", "h2", "h3"), gates)
+    }
     return {
         "id": slice_id,
         "title": f"Slice {slice_id}",
         "uc": ["UC-01"],
         "fn": ["FN-01"],
-        "phase": "F1",
+        "phase": phase,
         "status": status,
-        "gates": {
-            "h1": {"status": "pending", "approved_by": None, "approved_at": None,
-                   "case_revision": None, "comment": None},
-            "h2": {"status": "not_started", "approved_by": None, "approved_at": None,
-                   "case_revision": None, "comment": None},
-            "h3": {"status": "not_started", "approved_by": None, "approved_at": None,
-                   "case_revision": None, "comment": None},
-        },
+        "gates": gate,
         "budget": {"screens_max": 1, "endpoints_max": 1, "migrations_max": 1,
                    "screens": 0, "endpoints": 0, "migrations": 0},
         "tests": tests or ["N5"],
         "blockers": [],
-        "deployed_sha": None,
+        "deployed_sha": "abcdef1" if deployed else None,
         "started_at": None,
-        "done_at": None,
+        "done_at": "2026-12-10" if deployed else None,
     }
 
 
@@ -105,7 +115,7 @@ def test_status_change_in_yaml_is_detected_before_write(tmp_path: Path) -> None:
     assert _run(model_path, slices_path, "--check") == 0
 
     changed = yaml.safe_load(slices_path.read_text(encoding="utf-8"))
-    changed["slices"][0]["status"] = "done"
+    changed["slices"][0] = _slice("SL-01a", "done")
     slices_path.write_text(yaml.safe_dump(changed, allow_unicode=True), encoding="utf-8")
     assert _run(model_path, slices_path, "--check") == 1
 

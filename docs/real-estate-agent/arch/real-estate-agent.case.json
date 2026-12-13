@@ -3202,7 +3202,7 @@
             "artifact": "apps/api/src/real_estate_agent/main.py",
             "description": "Dlaczego: Stanowi jedyny punkt wejscia HTTP dla PWA i administracji /admin, separujac kontrakt REST/SSE od zadan asynchronicznych Hatchet. Co: Aplikacja FastAPI (main.py, CRUDRouter) wystawiajaca grupy tras /auth/*, /geo/*, /workspaces/{wsId}/*, /push/* i /admin/*.",
             "implementation_status": "in_progress",
-            "last_change": "day-0:c4-component",
+            "last_change": "2026-12-10:in_progress",
             "releases": "day-0, SL-01, SL-03, SL-05, SL-06",
             "slice_id": "SL-01, SL-03, SL-05, SL-06",
             "slice_progress": "h1=pending h2=not_started h3=not_started",
