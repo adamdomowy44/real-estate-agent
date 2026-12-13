@@ -19,7 +19,6 @@ if str(TOOLS_DIR) not in sys.path:
 
 import project_status
 
-
 _CONSISTENT = {
     # status -> (phase, (h1, h2, h3), deployed)
     "h1_approved": ("F2", ("approved", "not_started", "not_started"), False),
