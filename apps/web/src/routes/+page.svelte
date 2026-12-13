@@ -10,6 +10,7 @@
     type ItemStatus
   } from '$lib/api/items';
   import { ResourceStream } from '$lib/api/sse.svelte';
+  import { ActionConfirm, ConnectionBadge, DataView, FormView } from '$lib/components/ux';
   import { toastStore } from '$lib/stores/toasts.svelte';
 
   const queryClient = useQueryClient();
@@ -171,22 +172,7 @@
       </div>
       <div class="col-auto ms-auto d-print-none">
         <div class="btn-list align-items-center">
-          {#if itemsStream.status === 'connected'}
-            <span class="status status-green" title="Connected to /items/events SSE stream">
-              <span class="status-dot status-dot-animated"></span>
-              Live
-            </span>
-          {:else if itemsStream.status === 'connecting' || itemsStream.status === 'reconnecting'}
-            <span class="status status-yellow" title="Reconnecting to /items/events SSE stream">
-              <span class="status-dot status-dot-animated"></span>
-              Reconnecting
-            </span>
-          {:else}
-            <span class="status status-red" title="SSE stream offline">
-              <span class="status-dot"></span>
-              Offline
-            </span>
-          {/if}
+          <ConnectionBadge status={itemsStream.status} streamPath="/items/events" />
           <button type="button" class="btn btn-primary" onclick={openCreateModal}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -215,22 +201,18 @@
 
 <div class="page-body">
   <div class="container-xl">
-    {#if listError}
-      <div class="alert alert-danger alert-dismissible" role="alert">
-        <div class="d-flex align-items-center justify-content-between gap-3">
-          <div>
-            <strong>HTTP {listError.status || 'Network'}:</strong>
-            {listError.formError}
-          </div>
-          <button type="button" class="btn btn-sm btn-danger" onclick={() => itemsQuery.refetch()}>
-            Retry
-          </button>
-        </div>
-      </div>
-    {/if}
-
-    <div class="card">
-      <div class="card-header">
+    <DataView
+      loading={itemsQuery.isPending}
+      isEmpty={Boolean(itemsQuery.data && itemsQuery.data.items.length === 0)}
+      populated={Boolean(itemsQuery.data && itemsQuery.data.items.length > 0)}
+      error={listError}
+      emptyTitle="No items found"
+      emptySubtitle="Create your first item or adjust the active search and status filters."
+      emptyActionLabel="Create first item"
+      onRetry={() => itemsQuery.refetch()}
+      onEmptyAction={openCreateModal}
+    >
+      {#snippet header()}
         <div class="row g-2 w-100 align-items-center">
           <div class="col-md-5">
             <div class="input-icon">
@@ -289,55 +271,9 @@
             </select>
           </div>
         </div>
-      </div>
+      {/snippet}
 
-      {#if itemsQuery.isPending}
-        <!-- State 1: Loading skeleton -->
-        <div class="card-body placeholder-glow">
-          {#each [1, 2, 3, 4] as row}
-            <div class="row g-3 align-items-center py-2 border-bottom">
-              <div class="col-4"><div class="placeholder col-10"></div></div>
-              <div class="col-3"><div class="placeholder col-8"></div></div>
-              <div class="col-2"><div class="placeholder col-6"></div></div>
-              <div class="col-3 text-end"><div class="placeholder col-5"></div></div>
-            </div>
-          {/each}
-        </div>
-      {:else if itemsQuery.data && itemsQuery.data.items.length === 0}
-        <!-- State 3: Empty state -->
-        <div class="empty py-5">
-          <div class="empty-icon">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-              class="icon"
-            >
-              <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
-              <path d="M12 12l8 -4.5" />
-              <path d="M12 12l0 9" />
-              <path d="M12 12l-8 -4.5" />
-            </svg>
-          </div>
-          <p class="empty-title">No items found</p>
-          <p class="empty-subtitle text-secondary">
-            Create your first item or adjust the active search and status filters.
-          </p>
-          <div class="empty-action">
-            <button type="button" class="btn btn-primary" onclick={openCreateModal}>
-              Create first item
-            </button>
-          </div>
-        </div>
-      {:else if itemsQuery.data}
+      {#if itemsQuery.data}
         <!-- State 2a: Populated desktop table (>= 768px) -->
         <div class="table-responsive d-none d-md-block">
           <table class="table table-vcenter card-table">
@@ -441,7 +377,9 @@
             </div>
           {/each}
         </div>
+      {/if}
 
+      {#snippet footer()}
         <div class="card-footer d-flex align-items-center">
           <p class="m-0 text-secondary">
             Showing <span>{pageIndex * pageSize + 1}</span> to
@@ -474,203 +412,122 @@
             </li>
           </ul>
         </div>
-      {/if}
-    </div>
+      {/snippet}
+    </DataView>
   </div>
 </div>
 
-<!-- State 4: Create / Edit Modal with FastAPI 422 & 409 validation feedback -->
-{#if formModalOpen}
-  <div class="modal modal-blur fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
-    <div class="modal-dialog modal-lg modal-fullscreen-sm-down" role="document">
-      <form class="modal-content" onsubmit={handleFormSubmit} novalidate>
-        <div class="modal-header">
-          <h5 class="modal-title">{editingItem ? 'Edit item' : 'Create new item'}</h5>
-          <button
-            type="button"
-            class="btn-close"
-            aria-label="Close"
-            onclick={() => (formModalOpen = false)}
-          ></button>
-        </div>
-        <div class="modal-body">
-          {#if formBannerError}
-            <div class="alert alert-danger" role="alert">{formBannerError}</div>
-          {/if}
+<FormView
+  open={formModalOpen}
+  title={editingItem ? 'Edit item' : 'Create new item'}
+  submitLabel={editingItem ? 'Save changes' : 'Create item'}
+  submitting={saveMutation.isPending}
+  bannerError={formBannerError}
+  onClose={() => (formModalOpen = false)}
+  onSubmit={handleFormSubmit}
+>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label required" for="item-field-title">Title</label>
+      <input
+        id="item-field-title"
+        type="text"
+        class="form-control"
+        class:is-invalid={Boolean(fieldErrors.title)}
+        aria-invalid={Boolean(fieldErrors.title)}
+        aria-describedby={fieldErrors.title ? 'item-feedback-title' : undefined}
+        bind:value={formTitle}
+        placeholder="Tabler Starter Kit"
+        required
+      />
+      {#if fieldErrors.title}
+        <div class="invalid-feedback" id="item-feedback-title">{fieldErrors.title}</div>
+      {/if}
+    </div>
 
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label required" for="item-field-title">Title</label>
-              <input
-                id="item-field-title"
-                type="text"
-                class="form-control"
-                class:is-invalid={Boolean(fieldErrors.title)}
-                aria-invalid={Boolean(fieldErrors.title)}
-                aria-describedby={fieldErrors.title ? 'item-feedback-title' : undefined}
-                bind:value={formTitle}
-                placeholder="Tabler Starter Kit"
-                required
-              />
-              {#if fieldErrors.title}
-                <div class="invalid-feedback" id="item-feedback-title">{fieldErrors.title}</div>
-              {/if}
-            </div>
+    <div class="col-md-6">
+      <label class="form-label required" for="item-field-slug">Slug</label>
+      <input
+        id="item-field-slug"
+        type="text"
+        class="form-control"
+        class:is-invalid={Boolean(fieldErrors.slug)}
+        aria-invalid={Boolean(fieldErrors.slug)}
+        aria-describedby={fieldErrors.slug ? 'item-feedback-slug' : 'item-hint-slug'}
+        bind:value={formSlug}
+        placeholder="tabler-starter-kit"
+        required
+      />
+      {#if fieldErrors.slug}
+        <div class="invalid-feedback" id="item-feedback-slug">{fieldErrors.slug}</div>
+      {:else}
+        <small class="form-hint" id="item-hint-slug">
+          Lowercase letters, digits, and hyphens (3–40 chars).
+        </small>
+      {/if}
+    </div>
 
-            <div class="col-md-6">
-              <label class="form-label required" for="item-field-slug">Slug</label>
-              <input
-                id="item-field-slug"
-                type="text"
-                class="form-control"
-                class:is-invalid={Boolean(fieldErrors.slug)}
-                aria-invalid={Boolean(fieldErrors.slug)}
-                aria-describedby={fieldErrors.slug ? 'item-feedback-slug' : 'item-hint-slug'}
-                bind:value={formSlug}
-                placeholder="tabler-starter-kit"
-                required
-              />
-              {#if fieldErrors.slug}
-                <div class="invalid-feedback" id="item-feedback-slug">{fieldErrors.slug}</div>
-              {:else}
-                <small class="form-hint" id="item-hint-slug">
-                  Lowercase letters, digits, and hyphens (3–40 chars).
-                </small>
-              {/if}
-            </div>
+    <div class="col-12">
+      <label class="form-label" for="item-field-summary">Summary</label>
+      <textarea
+        id="item-field-summary"
+        rows="3"
+        class="form-control"
+        class:is-invalid={Boolean(fieldErrors.summary)}
+        aria-invalid={Boolean(fieldErrors.summary)}
+        aria-describedby={fieldErrors.summary ? 'item-feedback-summary' : undefined}
+        bind:value={formSummary}
+        placeholder="Optional short description"
+      ></textarea>
+      {#if fieldErrors.summary}
+        <div class="invalid-feedback" id="item-feedback-summary">{fieldErrors.summary}</div>
+      {/if}
+    </div>
 
-            <div class="col-12">
-              <label class="form-label" for="item-field-summary">Summary</label>
-              <textarea
-                id="item-field-summary"
-                rows="3"
-                class="form-control"
-                class:is-invalid={Boolean(fieldErrors.summary)}
-                aria-invalid={Boolean(fieldErrors.summary)}
-                aria-describedby={fieldErrors.summary ? 'item-feedback-summary' : undefined}
-                bind:value={formSummary}
-                placeholder="Optional short description"
-              ></textarea>
-              {#if fieldErrors.summary}
-                <div class="invalid-feedback" id="item-feedback-summary">{fieldErrors.summary}</div>
-              {/if}
-            </div>
+    <div class="col-md-4">
+      <label class="form-label required" for="item-field-price">Price</label>
+      <input
+        id="item-field-price"
+        type="text"
+        inputmode="decimal"
+        class="form-control"
+        class:is-invalid={Boolean(fieldErrors.price)}
+        aria-invalid={Boolean(fieldErrors.price)}
+        aria-describedby={fieldErrors.price ? 'item-feedback-price' : undefined}
+        bind:value={formPrice}
+        placeholder="99.00"
+        required
+      />
+      {#if fieldErrors.price}
+        <div class="invalid-feedback" id="item-feedback-price">{fieldErrors.price}</div>
+      {/if}
+    </div>
 
-            <div class="col-md-4">
-              <label class="form-label required" for="item-field-price">Price</label>
-              <input
-                id="item-field-price"
-                type="text"
-                inputmode="decimal"
-                class="form-control"
-                class:is-invalid={Boolean(fieldErrors.price)}
-                aria-invalid={Boolean(fieldErrors.price)}
-                aria-describedby={fieldErrors.price ? 'item-feedback-price' : undefined}
-                bind:value={formPrice}
-                placeholder="99.00"
-                required
-              />
-              {#if fieldErrors.price}
-                <div class="invalid-feedback" id="item-feedback-price">{fieldErrors.price}</div>
-              {/if}
-            </div>
+    <div class="col-md-4">
+      <label class="form-label" for="item-field-status">Status</label>
+      <select id="item-field-status" class="form-select" bind:value={formStatus}>
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+        <option value="archived">Archived</option>
+      </select>
+    </div>
 
-            <div class="col-md-4">
-              <label class="form-label" for="item-field-status">Status</label>
-              <select id="item-field-status" class="form-select" bind:value={formStatus}>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="archived">Archived</option>
-              </select>
-            </div>
-
-            <div class="col-md-4 d-flex align-items-end pb-1">
-              <label class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" bind:checked={formFeatured} />
-                <span class="form-check-label">Featured</span>
-              </label>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn me-auto" onclick={() => (formModalOpen = false)}>
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="btn btn-primary"
-            class:btn-loading={saveMutation.isPending}
-            disabled={saveMutation.isPending}
-          >
-            {editingItem ? 'Save changes' : 'Create item'}
-          </button>
-        </div>
-      </form>
+    <div class="col-md-4 d-flex align-items-end pb-1">
+      <label class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" bind:checked={formFeatured} />
+        <span class="form-check-label">Featured</span>
+      </label>
     </div>
   </div>
-  <div class="modal-backdrop fade show"></div>
-{/if}
+</FormView>
 
-<!-- State 5: Destructive Delete Confirmation Modal -->
-{#if deleteTarget}
-  <div class="modal modal-blur fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
-    <div class="modal-dialog modal-sm" role="document">
-      <div class="modal-content">
-        <button
-          type="button"
-          class="btn-close"
-          aria-label="Close"
-          onclick={() => (deleteTarget = null)}
-        ></button>
-        <div class="modal-status bg-danger"></div>
-        <div class="modal-body text-center py-4">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="icon mb-2 text-danger icon-lg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            stroke-width="2"
-            stroke="currentColor"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M12 9v4" />
-            <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" />
-            <path d="M12 16h.01" />
-          </svg>
-          <h3>Delete item?</h3>
-          <div class="text-secondary">
-            Remove <strong>{deleteTarget.title}</strong>? This action cannot be undone.
-          </div>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <div class="row">
-              <div class="col">
-                <button type="button" class="btn w-100" onclick={() => (deleteTarget = null)}>
-                  Cancel
-                </button>
-              </div>
-              <div class="col">
-                <button
-                  type="button"
-                  class="btn btn-danger w-100"
-                  class:btn-loading={deleteMutation.isPending}
-                  disabled={deleteMutation.isPending}
-                  onclick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="modal-backdrop fade show"></div>
-{/if}
+<ActionConfirm
+  open={Boolean(deleteTarget)}
+  title="Delete item?"
+  confirmLabel="Delete"
+  pending={deleteMutation.isPending}
+  onCancel={() => (deleteTarget = null)}
+  onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+>
+  Remove <strong>{deleteTarget?.title}</strong>? This action cannot be undone.
+</ActionConfirm>

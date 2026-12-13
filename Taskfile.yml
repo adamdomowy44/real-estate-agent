@@ -28,6 +28,15 @@ tasks:
       - uv run ruff check .
       - uv run pytest -v
 
+  test:api:quick:
+    desc: Fast inner-loop API lint and unit/security tests (L-05, without Schemathesis fuzzing or PG16 dependency)
+    dir: apps/api
+    env:
+      DB_BACKEND: tinydb
+    cmds:
+      - uv run ruff check .
+      - uv run pytest -q --ignore=tests/test_contract.py
+
   db:upgrade:
     desc: Apply Alembic migrations to DATABASE_URL (PostgreSQL 16)
     dir: apps/api
@@ -180,6 +189,28 @@ tasks:
     desc: Start shared local Unity DEV platform (Windows-only; use 'task doctor' for cross-platform status)
     cmds:
       - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1"
+
+  quick:
+    desc: Fast inner-loop gate (L-05) — contract drift, ruff + fast API tests, Svelte check/build, sensitive fields
+    cmds:
+      - task: contract:check
+      - task: test:api:quick
+      - task: test:web
+      - task: sensitive:check
+
+  nightly:
+    desc: Heavy / pre-release gate (L-05) — full Playwright E2E + visual, dependency audit, offline LLM golden set
+    cmds:
+      - task: test:web:e2e
+      - task: security:check
+      - task: eval:llm
+
+  nightly:live:
+    desc: Nightly gate with live LLM provider evaluation (L-05; requires LLM_MAIN_MODEL and LLM_MAIN_API_KEY)
+    cmds:
+      - task: test:web:e2e
+      - task: security:check
+      - task: eval:llm:live
 
   ci:
     desc: Run local/CI verification gates (contract, API + workflows, Web, CASE-LLM docs, requirements, sensitive fields, status, security)
