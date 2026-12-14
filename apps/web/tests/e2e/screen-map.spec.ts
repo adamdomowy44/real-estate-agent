@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 /**
- * Screen-map coverage: every SCR from OpenPencil/screen-map.json must be reachable.
+ * Screen-map coverage: every SCR from apps/web/screen-map.json must be reachable.
  *
  * Routes are resolved against src/routes/**\/+page.svelte; screens whose route is not
  * implemented yet are skipped with an explicit reason instead of silently disappearing
@@ -20,7 +20,7 @@ type Screen = {
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..', '..', '..', '..');
 const routesDir = join(here, '..', '..', 'src', 'routes');
-const screenMapPath = join(repoRoot, 'OpenPencil', 'screen-map.json');
+const screenMapPath = join(here, '..', '..', 'screen-map.json');
 
 function resolveSvelteKitRoute(route: string): string | null {
   const segments = route.split('/').filter(Boolean);

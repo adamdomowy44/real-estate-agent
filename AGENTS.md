@@ -1,6 +1,6 @@
 # AGENTS.md — Coding Agent Collaboration Guide (`real-estate-agent`)
 
-<!-- Last updated: 2026-12-13. Section 1 is authoritative human policy. -->
+<!-- Last updated: 2026-12-14. Section 1 is authoritative human policy. -->
 
 **Precedence (highest first):**
 1. Explicit instructions from the user in the current session.
@@ -17,7 +17,7 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
   1. `openapi.json` — jedyne źródło prawdy dla aktualnie wdrożonych ścieżek, metod, parametrów i schematów API (generowane deterministycznie z `apps/api` przez `tools/export_openapi.py`).
   2. `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` — jedyne skonsolidowane źródło prawdy dla wymagań funkcjonalnych MVP (`Owner` + `PlatformAdmin` `/admin`, `UC-01..09`, `FN-01..12`, `BR-01..12`), architektury docelowej v2 (ścieżki `/auth/*`, `/geo/*`, `/workspaces/{wsId}/*`, `/admin/*`, **PostgreSQL 16 `pg_trgm` + RLS + Redis 7 Streams SSE** + **Hatchet `hatchet-bundle` po `hatchet-net`, `<=15 RPM`, `Python Worker Pool`, `Instructor + LiteLLM Router`**), specyfikacji UX `real-estate-ui` (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) oraz planu wycinków `SL-01..SL-07`.
   3. `docs/real-estate-agent/arch/real-estate-agent.case.json` — 7-stronicowy model komponentów (`P0–P6`, standard `A + B + C1` + `Dlaczego / Co`) zarządzany wyłącznie przez serwer MCP `case-llm` (read-only dla CI, `ADR-Unity-011`) i weryfikowany przez `task docs:check`.
-  4. `OpenPencil/exports/real-estate-ui.op` — makieta UX (Szablon A + Admin App; dokumentacja i tokeny, nie bramka CI `ADR-Unity-009`). Nie edytować ręcznie; odczytywać przez OpenPencil MCP lub generator `OpenPencil/templates/generate_szablon_a.mjs`.
+  4. `apps/web/screen-map.json` + `apps/web/src/lib/theme/design-tokens.json` — code-first mapa ekranów (7 stanów UX, trasy `+page.svelte`, `operationId`, walidowana przez `task screens:check`) oraz tokeny motywu Szablonu A (`task tokens:check` / `task tokens:sync`, `ADR-Unity-009` `v0.4.0`).
 - **Stos docelowy:** `MyFramework` (FastAPI + Pydantic v2 + `CRUDRouter` + `AsyncSQLAlchemyRepository` + SSE; SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` + `@hey-api/openapi-ts` PWA) + **Hatchet** (`C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` po sieci `hatchet-net`, `Python Worker Pool`, `Instructor` + `LiteLLM Router`).
 [//]: # (USER_SECTION_END)
 
@@ -48,4 +48,4 @@ No instruction authorizes exposing secrets, disabling security controls, or bypa
 
 - ✅ **Always:** utrzymuj `workspace_id` scoping; 7 stanów UX implementuj przez `$lib/components/ux` (`DataView`, `FormView`, `ActionConfirm`, `ConnectionBadge`); trzymaj cele dotykowe `>=48×48 px` i bypass `/api/*` + SSE w `service-worker.ts`; po każdej zmianie uruchamiaj `task quick`, a przed zamknięciem wycinka `task ci`.
 - ⚠️ **Ask first:** łamiące zmiany w `openapi.json`, schematach migracji Alembic, lub w `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md`.
-- 🚫 **Never:** nie commituj `.env` ani sekretów; nie włączaj `ScenarioMiddleware` poza `APP_ENV=prototype` (wewnątrz `prototype` `X-Proto-Mock: 1` zwraca deterministyczne payloady z modeli Pydantic bez DB); nie zapisuj `*.case.json` ze skryptów CI (`ADR-Unity-011`); nie edytuj ręcznie `openapi.json`, `apps/web/src/client/`, `docs/STATUS.md` ani `.op`.
+- 🚫 **Never:** nie commituj `.env` ani sekretów; nie włączaj `ScenarioMiddleware` poza `APP_ENV=prototype` (wewnątrz `prototype` `X-Proto-Mock: 1` zwraca deterministyczne payloady z modeli Pydantic bez DB); nie zapisuj `*.case.json` ze skryptów CI (`ADR-Unity-011`); nie edytuj ręcznie `openapi.json`, `apps/web/src/client/`, `docs/STATUS.md` ani `apps/web/src/lib/theme/tokens.css` (używaj `task tokens:sync`).

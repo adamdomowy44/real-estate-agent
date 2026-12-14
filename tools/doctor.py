@@ -88,7 +88,6 @@ def main() -> int:
 
     for name, port, required in (
         ("CASE_LLM", 4173, False),
-        ("OpenPencil", 3100, False),
         ("Hatchet UI", 8888, True),
     ):
         listening = tcp("127.0.0.1", port)
@@ -125,9 +124,6 @@ def main() -> int:
     if quadlet.exists():
         text = quadlet.read_text(encoding="utf-8", errors="ignore")
         add("hatchet-lite pinned (quadlet)", ":latest" not in text, "digest pin")
-
-    op_mount = ROOT / "OpenPencil" / "exports"
-    add("OpenPencil exports mount", op_mount.exists(), str(op_mount), required=False)
 
     failures = [c for c in checks if c["required"] and not c["ok"]]
     if args.json:

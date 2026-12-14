@@ -61,7 +61,7 @@ task dev:up   # lokalny stos DEV (postgres, redis, api, worker, web, caddy na ha
 * **Dokumentacja `real-estate-agent` (`docs/real-estate-agent/`):**
   * `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` — jedyna skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` (`R0.1–R4.6`, `A1.1–A1.3`, `S1–S5`) i planu wycinków `SL-01..SL-07`.
   * `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` — 7-stronicowy model `CASE-LLM` (`P0–P6`, format `Dlaczego / Co`).
-  * `real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md` — podręcznik obsługi `CASE-LLM`, `OpenPencil`, `MyFramework`, `Hatchet` (`hatchet-bundle`), `Podman`/`OCI`.
+  * `real-estate-agent/docs/real-estate-agent/real-estate-agent_user_guide.md` — podręcznik obsługi `CASE-LLM`, `MyFramework`, `Hatchet` (`hatchet-bundle`), `Podman`/`OCI`.
 * **Dokumentacja ogólna Unity / MDAE (`../unity-platform/docs/unity/`):**
   * [README.md](../unity-platform/docs/unity/README.md) — spis dokumentów, hierarchia pierwszeństwa i reguły utrzymania.
   * [unity_adr_register.md](../unity-platform/docs/unity/unity_adr_register.md) — rejestr decyzji architektonicznych (`ADR-Unity-000..008`).
@@ -77,7 +77,6 @@ task dev:up   # lokalny stos DEV (postgres, redis, api, worker, web, caddy na ha
 * `real-estate-ssot-guard` — kontrola spójności artefaktów SSoT.
 * `myfastapi` — konwencje `CRUDRouter`, `ScenarioMiddleware`, `EventBroker` (SSE), `CRUDRepository` i PostgreSQL.
 * `myframework-hatchet-bridge` — kontrakt `apps/api` + `worker` ↔ `hatchet-bundle` po sieci `hatchet-net` oraz brama `Instructor + LiteLLM Router`.
-* `openpencil-svelte-tabler` — tłumaczenie makiet `.op` (Szablon A + `/admin`) na SvelteKit 2 + Tabler 1.7.5.
 * `tabler` — lokalna dokumentacja Tabler 1.7.5 i mapowanie OpenAPI 3.1 na komponenty SvelteKit.
 
 

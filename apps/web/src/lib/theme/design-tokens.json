@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "OpenPencil Szablon A (design-as-code)",
+  "source": "Szablon A (design-as-code)",
   "touchTargetPt": 48,
   "colors": {
     "primary": { "light": "#0F62FE", "dark": "#4589FF" },

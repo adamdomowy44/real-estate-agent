@@ -1,6 +1,6 @@
 # Przewodnik użytkownika i procesu wytwórczego — `real-estate-agent`
 
-> **Wersja:** `v0.6` (`2026-12-14`) · **Standard platformy:** `unity-platform v0.3.0` (`ADR-Unity-000..011`)
+> **Wersja:** `v0.6` (`2026-12-14`) · **Standard platformy:** `unity-platform v0.4.0` (`ADR-Unity-000..011`)
 
 Praktyczny podręcznik obsługi wszystkich narzędzi oraz **kroków decyzji człowieka** w procesie **Unity Lean / MDAE Vertical Slice** (`L0 → Pętla fali L1–L3 → Wydanie HP`) na stosie `CASE-LLM` → `MyFramework` (`FastAPI` + `SvelteKit 2` / `Tabler 1.7.5` / `$lib/components/ux`) → `Hatchet` (`hatchet-bundle`) → `Podman Compose` → `OCI ARM64`.
 
@@ -34,10 +34,10 @@ flowchart LR
 
 | Narzędzie | Adres / Ścieżka | Rola w procesie (SSoT) |
 |---|---|---|
-| **Agenty kodujące** | `.agents/skills/` + `AGENTS.md` | 7 skilli projektu + zasady SSoT i komendy `Taskfile.yml`. |
+| **Agenty kodujące** | `.agents/skills/` + `AGENTS.md` | 6 skilli projektu + zasady SSoT i komendy `Taskfile.yml`. |
 | **Postęp i bramki (`v2`)** | `delivery/slices.yaml` → `docs/STATUS.md` | Jedyny SSoT fal (`W1–W3`), klas ryzyka (`R1/R2/R3`), stanu (`state`) i bramek (`HD/HR/HP`). |
 | **CASE-LLM** | UI `http://127.0.0.1:4173/` · MCP `case-llm` | 7-stronicowy model HLD/przepływów `docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`, read-only dla CI wg `ADR-Unity-011`). |
-| **OpenPencil** | UI `http://localhost:3100/` · MCP `openpencil-live` | Makieta referencyjna `OpenPencil/exports/real-estate-ui.op` i tokeny `OpenPencil/templates/design-tokens.json` (dokumentacja i tokeny, nie bramka CI wg `ADR-Unity-009`). |
+| **UX i tokeny (`code-first`)** | `apps/web/screen-map.json` · `apps/web/src/lib/theme/design-tokens.json` | Mapa ekranów (`Q13`: `task screens:check`) i tokeny motywu Szablonu A (`Q14`: `task tokens:check` / `tokens:sync`, `ADR-Unity-009`). |
 | **MyFramework API** | `apps/api/` · `http://127.0.0.1:8000` (`/docs`) | FastAPI + Pydantic v2 `StrictModel` + `CRUDRouter` + `ScenarioMiddleware` (`X-Proto-Mock: 1`) + Alembic + Schemathesis. SSoT dla `openapi.json`. |
 | **MyFramework Web** | `apps/web/` · `http://127.0.0.1:5173` | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` PWA + komponenty 7 stanów UX (`$lib/components/ux`) + generowany SDK `apps/web/src/client/`. |
 | **Hatchet (`hatchet-bundle`)** | `$UNITY_PLATFORM_DIR/hatchet-bundle` · `:8888` (`:7077` gRPC) | Wspólna platforma orkiestracji (`hatchet-lite` + `hatchet-postgres` + opcjonalny `hatchet-tailscale` + sieć `hatchet-net`). |
@@ -52,7 +52,7 @@ flowchart LR
 | **Postęp, fale i bramki człowieka** | `delivery/slices.yaml` (`version: 2`, `slices.schema.json`) | `task gate:approve`, `task slice:start`, `task slice:done`, `task status` | `docs/STATUS.md` (brak projekcji do `*.case.json`, `ADR-Unity-011`) |
 | **HLD: Zakres, Aktorzy, Przepływy** | `docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`) | MCP `case-llm` (`apply_patch`, `analyze_blast_radius`, `run_diagnostics`) | `export_view(format="llm_context")`, `markdown`, read-only `--diff-openapi` |
 | **Kontrakt API i modele danych** | `apps/api/src/real_estate_agent/schemas/*.py` + routery FastAPI | Pydantic v2 `StrictModel`, Alembic | `openapi.json`, `apps/web/src/client/`, `Schemathesis`, mocki `X-Proto-Mock: 1` |
-| **UX i 7 stanów ekranu (`ADR-Unity-007`)** | Kod `apps/web/src/routes/**/+page.svelte` + `$lib/components/ux` + `OpenPencil/templates/design-tokens.json` | Svelte 5 + Tabler 1.7.5 + `OpenPencil/screen-map.json` (code-first `Q13`) | `apps/web/src/lib/theme/tokens.css`, testy Playwright (`states`, `axe`, `48×48`) |
+| **UX i 7 stanów ekranu (`ADR-Unity-007`)** | Kod `apps/web/src/routes/**/+page.svelte` + `$lib/components/ux` + `apps/web/src/lib/theme/design-tokens.json` | Svelte 5 + Tabler 1.7.5 + `apps/web/screen-map.json` (code-first `Q13`) | `apps/web/src/lib/theme/tokens.css`, testy Playwright (`states`, `axe`, `48×48`) |
 | **Orkiestracja i Brama LLM** | `apps/api/src/real_estate_agent/workflows/*.py` + `llm/*.py` | `hatchet-sdk`, `instructor`, `litellm`, `pytest` | Rejestracja workflowów i `RateLimit` w `hatchet-bundle` (`rea-python-pool`) |
 | **Topologia DEV / OCI** | `$UNITY_PLATFORM_DIR/hatchet-bundle/compose.yaml`, `infra/*` | Podman Compose / Quadlet / `pyinfra` | Obrazy OCI (`linux/amd64` / `linux/arm64`) na sieci `hatchet-net` |
 
@@ -127,7 +127,7 @@ Poniższa sekwencja prowadzi od startu dnia roboczego aż po wdrożenie produkcy
    1. Zdefiniuj schematy Pydantic v2 (StrictModel) i routery dla fali W1 w apps/api/src/real_estate_agent/schemas/ oraz zarejestruj trasy mocków w ScenarioMiddleware (mock_routes, X-Proto-Mock: 1) w main.py.
    2. Wyeksportuj kontrakt (task contract:export) i wygeneruj SDK TS (task contract:sync).
    3. Zbuduj klikalne ekrany fali W1 w apps/web/src/routes/ z użyciem wyłącznie $lib/components/ux (DataView, FormView, ActionConfirm, ConnectionBadge) i wygenerowanego SDK src/client/, pokrywając 7 stanów UX i cele >=48x48 px.
-   4. Zaktualizuj OpenPencil/screen-map.json o nowe wdrożone trasy i operationIds.
+   4. Zaktualizuj apps/web/screen-map.json o nowe wdrożone trasy i operationIds.
    5. Zaktualizuj P0/P1 w docs/real-estate-agent/arch/real-estate-agent.case.json przez MCP case-llm (Dlaczego / Co, 0 cykli).
    6. Uruchom task quick, task docs:check i task screens:check.
    ```
@@ -304,13 +304,11 @@ Poniższa sekwencja prowadzi od startu dnia roboczego aż po wdrożenie produkcy
 
 ---
 
-### 5.2 `OpenPencil` — Tokeny motywu i makieta referencyjna (`ADR-Unity-009`)
+### 5.2 Tokeny motywu i mapa ekranów — UX code-first (`ADR-Unity-009` `v0.4.0`)
 
-**Kanoniczny plik:** `OpenPencil/exports/real-estate-ui.op` (montowany w kontenerze OpenPencil jako `/workspace/exports/real-estate-ui.op`).
-
-1. **Rola w `v0.6`:** źródło tokenów motywu (`OpenPencil/templates/design-tokens.json` → `task tokens:sync` → `apps/web/src/lib/theme/tokens.css`) oraz opcjonalna makieta koncepcyjna dla nowych ekranów. Nie jest bramką CI i nie blokuje wdrożenia.
-2. **Podgląd przez MCP `openpencil-live` (`http://localhost:3100/`):** `open_document` → `/workspace/exports/real-estate-ui.op`, `find_node_by_name` (`TabBar/<Ekran>/<Komponent>`, `Admin/<Ekran>/<Komponent>`), `get_variables`, `get_screenshot`. Nigdy nie czytaj surowego pliku `.op` narzędziami tekstowymi.
-3. **Mapa ekranów (`OpenPencil/screen-map.json`):** w `v0.6` działa w trybie **code-first** (`task screens:check` wymaga, aby każdy zadeklarowany ekran miał realną trasę `+page.svelte`, istniejące `operationId` w `openapi.json` oraz 7 stanów z `apps/web/src/lib/components/ux/index.ts`; pole `openpencilNode` jest opcjonalne, brak stanu `[PENDING]`).
+1. **Tokeny motywu (`Q14`):** jedynym źródłem prawdy dla kolorów Light/Dark, typografii i minimalnego celu dotykowego (`48 px`) jest `apps/web/src/lib/theme/design-tokens.json`. Po zmianie tokenów uruchom `task tokens:sync` (regeneruje `apps/web/src/lib/theme/tokens.css`); bramka `task tokens:check` pilnuje zerowego dryfu.
+2. **Mapa ekranów (`Q13`):** `apps/web/screen-map.json` działa w trybie **code-first** — `task screens:check` wymaga, aby każdy zadeklarowany ekran miał realną trasę `+page.svelte`, istniejące `operationId` w `openapi.json` oraz 7 stanów z `apps/web/src/lib/components/ux/index.ts` (brak stanu `[PENDING]`).
+3. **Prototypowanie ekranów fali (`L1`):** odbywa się bezpośrednio w kodzie `apps/web/` z użyciem `$lib/components/ux` i deterministycznych mocków `X-Proto-Mock: 1` (`ScenarioMiddleware`) — bez zewnętrznego edytora makiet ani kontenera graficznego.
 
 ---
 
@@ -435,7 +433,7 @@ Poniższa sekwencja prowadzi od startu dnia roboczego aż po wdrożenie produkcy
 | `slice: DoR failed: W1.hd is pending` przy `task slice:start` | Fala nie ma jeszcze zatwierdzonej bramki `HD`. | Zatwierdź falę: `task gate:approve GATE=hd WAVE=W1 STATUS=approved BY=...` i uruchom `task status`. |
 | `slice: cannot start SL-01a: current state is 'done'` | Ochrona przed cichym cofnięciem zamkniętego wycinka (`D2`). | Nie uruchamiaj `slice:start` na wycinku poza `not_started`; nowe prace dodaj jako kolejny wycinek. |
 | `slice: cannot close SL-01a: current state is 'not_started'` | Ochrona DoR w `slice:done` (`D3`). | Wycinek musi przejść przez `task slice:start` (stan `in_progress`/`implemented`/`dev_ready`). |
-| `screens:check FAIL` po dodaniu nowej trasy | W `v0.6` nie ma stanu `[PENDING]` — brakuje `+page.svelte` lub `operationId` w `openapi.json`. | Zsynchronizuj `OpenPencil/screen-map.json` ze stanem wdrożonych tras i `task contract:export`. |
+| `screens:check FAIL` po dodaniu nowej trasy | W `v0.6` nie ma stanu `[PENDING]` — brakuje `+page.svelte` lub `operationId` w `openapi.json`. | Zsynchronizuj `apps/web/screen-map.json` ze stanem wdrożonych tras i `task contract:export`. |
 | `network hatchet-net not found` przy `compose.dev.yml` | Wspólna platforma `hatchet-bundle` nie została uruchomiona. | Uruchom `task platform:up` (lub `podman network create hatchet-net`). |
 | Konflikt `expectedRevision` w `CASE-LLM` | Plik `.case.json` zmienił się od ostatniego odczytu. | Wywołaj ponownie `get_context`, pobierz nowy `revision` i ponów `apply_patch`. |
 | `git diff` wykrywa zmiany w `openapi.json` lub `src/client/` | Zmieniono schemat Pydantic bez eksportu/synchronizacji. | Uruchom `task contract:freeze` (lub `contract:export` + `contract:sync`) i zacommituj wynik. |
@@ -450,4 +448,4 @@ Poniższa sekwencja prowadzi od startu dnia roboczego aż po wdrożenie produkcy
 * [AGENTS.md](../../AGENTS.md) — hierarchia SSoT i szybka referencja komend `Unity v0.6`.
 * [Taskfile.yml](../../Taskfile.yml) i [ci.yml](../../.github/workflows/ci.yml) — definicje bramek `quick` / `ci` / `nightly` / `release:check`.
 * [slices.yaml](../../delivery/slices.yaml) i [STATUS.md](../STATUS.md) — SSoT postępu fal `W1–W3` i bramek `HD/HR/HP`.
-* [unity_process_standard.md](../../../unity-platform/docs/unity/unity_process_standard.md), [unity_adr_register.md](../../../unity-platform/docs/unity/unity_adr_register.md) (`ADR-Unity-000..011`) oraz [unity_platform_reference.md](../../../unity-platform/docs/unity/unity_platform_reference.md) — standard procesu `v0.6` i dokumentacja platformy Unity `v0.3.0`.
+* [unity_process_standard.md](../../../unity-platform/docs/unity/unity_process_standard.md), [unity_adr_register.md](../../../unity-platform/docs/unity/unity_adr_register.md) (`ADR-Unity-000..011`) oraz [unity_platform_reference.md](../../../unity-platform/docs/unity/unity_platform_reference.md) — standard procesu `v0.6` i dokumentacja platformy Unity `v0.4.0`.

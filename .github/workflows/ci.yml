@@ -130,11 +130,11 @@ jobs:
           uv run --project apps/api python tools/check_requirements.py
           uv run --project apps/api python tools/status.py --check --strict
           uv run --project apps/api python tools/trace_check.py
-      - name: Gate 6c — Screen map & design tokens (U-11, L-02)
+      - name: Gate 6c - Screen map & design tokens (U-11, L-02)
         run: |
           uv run --project apps/api python tools/check_screen_map.py
           uv run --project apps/api python tools/generate_tokens.py --check
-      - name: Gate 6d — Offline LLM golden set (U-14)
+      - name: Gate 6d - Offline LLM golden set (U-14)
         run: uv run --project apps/api python tools/eval_llm.py --check
       - name: Gate 7 — Sensitive fields must not leak into OpenAPI
         run: uv run --project apps/api python tools/check_sensitive_fields.py

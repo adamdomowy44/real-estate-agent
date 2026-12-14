@@ -131,17 +131,17 @@ tasks:
       - uv run --project apps/api python tools/trace_check.py --slice {{.SLICE}}
 
   screens:check:
-    desc: Validate OpenPencil/screen-map.json routes, operationIds and the seven UX states (U-11, L-02)
+    desc: Validate apps/web/screen-map.json routes, operationIds and the seven UX states (U-11, L-02)
     cmds:
       - uv run --project apps/api python tools/check_screen_map.py
 
   tokens:check:
-    desc: Fail when apps/web/src/lib/theme/tokens.css drifts from design-tokens.json
+    desc: Fail when apps/web/src/lib/theme/tokens.css drifts from apps/web/src/lib/theme/design-tokens.json
     cmds:
       - uv run --project apps/api python tools/generate_tokens.py --check
 
   tokens:sync:
-    desc: Regenerate tokens.css from OpenPencil/templates/design-tokens.json
+    desc: Regenerate tokens.css from apps/web/src/lib/theme/design-tokens.json
     cmds:
       - uv run --project apps/api python tools/generate_tokens.py --write
 
@@ -205,7 +205,7 @@ tasks:
       - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1" -StatusOnly
 
   platform:up:
-    desc: Start shared local Unity DEV platform (Windows-only; use 'task doctor' for cross-platform status)
+    desc: Start shared local Unity DEV platform (CASE_LLM and hatchet-bundle; Windows-only, use 'task doctor' for cross-platform status)
     cmds:
       - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.UNITY_PLATFORM_DIR}}\hatchet-bundle\scripts\platform-up.ps1"
 

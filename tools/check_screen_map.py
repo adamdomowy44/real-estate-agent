@@ -1,4 +1,4 @@
-"""Validate ``OpenPencil/screen-map.json`` against the app, the contract and the UX barrel (U-11, L-02).
+"""Validate ``apps/web/screen-map.json`` against the app, the contract and the UX barrel (U-11, L-02).
 
 Checks (code-first, fully deterministic — there is no ``[PENDING]`` state):
 
@@ -7,8 +7,7 @@ Checks (code-first, fully deterministic — there is no ``[PENDING]`` state):
 3. Operations: every ``operationId`` exists in ``openapi.json``.
 4. UX barrel: ``apps/web/src/lib/components/ux/index.ts`` declares all seven ``UX_STATES``.
 
-``openpencilNode`` is optional (L-02): the mockup reference is documentation, not a gate.
-Any mismatch is a hard FAIL (exit ``1``) — no partial/transitional states.
+Any mismatch is a hard FAIL (exit ``1``) - no partial/transitional states.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-DEFAULT_MAP = "OpenPencil/screen-map.json"
+DEFAULT_MAP = "apps/web/screen-map.json"
 DEFAULT_OPENAPI = "openapi.json"
 DEFAULT_ROUTES = "apps/web/src/routes"
 DEFAULT_UX_BARREL = "apps/web/src/lib/components/ux/index.ts"
@@ -121,7 +120,7 @@ def validate(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate OpenPencil/screen-map.json (U-11).")
+    parser = argparse.ArgumentParser(description="Validate apps/web/screen-map.json (U-11).")
     parser.add_argument("--map", default=DEFAULT_MAP)
     parser.add_argument("--openapi", default=DEFAULT_OPENAPI)
     parser.add_argument("--routes", default=DEFAULT_ROUTES)

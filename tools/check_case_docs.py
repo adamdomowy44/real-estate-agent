@@ -11,7 +11,7 @@ Verifies:
 6. Graph hygiene on all pages: 0 Tarjan SCC dependency cycles, 0 empty groups,
    0 unlabeled flow edges, and explicit multiplicity on non-inheritance edges
    in `class_diagram` / `pydantic` pages.
-7. Markdown Mermaid hygiene (`docs/**/*.md`, `OpenPencil/**/*.md`): closed fences,
+7. Markdown Mermaid hygiene (`docs/**/*.md`): closed fences,
    zero HTML tags (`<br>`, `<b>`, ...), alphanumeric CamelCase IDs, quoted
    labels, and no invalid `flowchart` `--|>` operators.
 
@@ -375,10 +375,10 @@ def _strip_quoted(line: str) -> str:
 
 
 def check_markdown_mermaid(repo_root: Path) -> tuple[list[str], int]:
-    """Validate all fenced ```mermaid blocks under docs/ and OpenPencil/."""
+    """Validate all fenced ```mermaid blocks under docs/."""
     errors: list[str] = []
     block_count = 0
-    scan_dirs = [repo_root / "docs", repo_root / "OpenPencil"]
+    scan_dirs = [repo_root / "docs"]
 
     for scan_dir in scan_dirs:
         if not scan_dir.exists():

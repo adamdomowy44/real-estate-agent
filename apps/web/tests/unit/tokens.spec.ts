@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 /**
- * Design-token contract: every value in `OpenPencil/templates/design-tokens.json` must appear
+ * Design-token contract: every value in `apps/web/src/lib/theme/design-tokens.json` must appear
  * in the generated `src/lib/theme/tokens.css`. The CSS is produced by
  * `task tokens:sync` (tools/generate_tokens.py), so a mismatch means the UI silently drifted
  * from Szablon A.
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..', '..', '..', '..');
-const tokensPath = join(repoRoot, 'OpenPencil', 'templates', 'design-tokens.json');
+const tokensPath = join(here, '..', '..', 'src', 'lib', 'theme', 'design-tokens.json');
 const cssPath = join(here, '..', '..', 'src', 'lib', 'theme', 'tokens.css');
 
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();

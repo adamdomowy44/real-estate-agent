@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: v0.3.0
+_commit: v0.4.0
 _src_path: https://github.com/adamdomowy44/unity-platform.git
 api_port: 8000
 app_prefix: rea
@@ -9,7 +9,6 @@ include_docker: true
 include_github_ci: true
 include_hatchet_orchestration: true
 include_oci_quadlet: true
-include_openpencil_ux: true
 include_taskfile: true
 node_package_manager: npm
 project_description: Mobile-First PWA for Polish real-estate monitoring on MyFramework

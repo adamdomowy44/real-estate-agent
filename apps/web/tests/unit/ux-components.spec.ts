@@ -6,13 +6,13 @@ import { expect, test } from '@playwright/test';
 /**
  * Shared 7-UX-state components contract (L-06 / ADR-Unity-007).
  *
- * Ensures every mandatory state declared in `OpenPencil/screen-map.json` is provided by
+ * Ensures every mandatory state declared in `apps/web/screen-map.json` is provided by
  * reusable components under `src/lib/components/ux/` with required ARIA semantics.
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..', '..', '..', '..');
 const uxDir = join(here, '..', '..', 'src', 'lib', 'components', 'ux');
-const screenMapPath = join(repoRoot, 'OpenPencil', 'screen-map.json');
+const screenMapPath = join(here, '..', '..', 'screen-map.json');
 
 test.describe('shared 7-state UX components (L-06)', () => {
   test.beforeEach(({}, testInfo) => {

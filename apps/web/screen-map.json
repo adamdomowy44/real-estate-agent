@@ -5,7 +5,6 @@
     {
       "code": "SCR-00",
       "route": "/",
-      "openpencilNode": "R0.1",
       "operationIds": ["system_health"],
       "states": ["loading", "populated", "empty", "error", "destructive", "degraded", "offline"]
     }

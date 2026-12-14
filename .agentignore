@@ -1,8 +1,5 @@
 # Pliki wykluczone z automatycznego skanowania kontekstu agentów
-# Makiety OpenPencil czytaj wyłącznie przez serwer MCP OpenPencil (--mcp / HTTP /mcp)
-OpenPencil/exports/*.op
-
-# Archiwalne i wtórne specyfikacje (SSoT to openapi.json + docs/frd_real-estate-agent_v2.md + docs/arch/*)
+# Archiwalne i wtórne specyfikacje (SSoT to openapi.json + docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md + docs/real-estate-agent/arch/*)
 docs/archive/
 
 # Zależności, buildy i dane lokalne
