@@ -1,397 +1,453 @@
 # Przewodnik użytkownika i procesu wytwórczego — `real-estate-agent`
 
-Praktyczny podręcznik obsługi wszystkich narzędzi w iteracyjnym procesie **MDAE Vertical Slice** (`CASE-LLM` → `OpenPencil` → `MyFramework` → `Hatchet` / `hatchet-bundle` → `Podman Compose` → `OCI`).
+> **Wersja:** `v0.6` (`2026-12-14`) · **Standard platformy:** `unity-platform v0.3.0` (`ADR-Unity-000..011`)
+
+Praktyczny podręcznik obsługi wszystkich narzędzi oraz **kroków decyzji człowieka** w procesie **Unity Lean / MDAE Vertical Slice** (`L0 → Pętla fali L1–L3 → Wydanie HP`) na stosie `CASE-LLM` → `MyFramework` (`FastAPI` + `SvelteKit 2` / `Tabler 1.7.5` / `$lib/components/ux`) → `Hatchet` (`hatchet-bundle`) → `Podman Compose` → `OCI ARM64`.
 
 ---
 
-## 1. Mapa procesu i narzędzi E2E
+## 1. Mapa procesu (`L0 → L1–L3 → HP`) i narzędzi E2E
 
-Każdą funkcjonalność (1 `UC` lub mała grupa wymagań = 1 *Vertical Slice*) przeprowadzasz przez **6 faz** z **3 bramkami decyzji człowieka (`H1–H3`)** i **6 automatycznymi bramkami jakości**.
+Aplikację budujesz **falami (`W1–W3`, po 2–3 powiązane wycinki `SL-*`)**, z **bramkami człowieka opartymi o ryzyko (`HD` na falę, `HR` dla wycinków `R2/R3`, `HP` na wydanie)** oraz **3 poziomami bramek automatycznych (`task quick`, `task ci`, `task nightly` / `task release:check`)**.
 
 ```mermaid
 flowchart LR
-    P1["1. CASE-LLM: HLD i Blast Radius"] --> H1{"Bramka H1"}
-    H1 --> P2["2. OpenPencil: Makieta slice"]
-    P2 --> H2{"Bramka H2"}
-    H2 --> P3["3. MyFramework: Pydantic -> OpenAPI -> TS SDK"]
-    P3 --> P4["4. Implementacja: API DB Web Hatchet Worker"]
-    P4 --> P5["5. Taskfile CI + Reverse-Sync CASE-LLM"]
-    P5 --> H3{"Bramka H3"}
-    H3 --> P6["6. Podman DEV i OCI ARM64"]
+    L0["L0: Fundament i platforma DEV"] --> L1["L1: Discovery fali - prototyp UX na X-Proto-Mock i P0-P1"]
+    L1 --> HD{"Bramka HD fali"}
+    HD -->|"ZMIANY"| L1
+    HD -->|"APPROVE"| L2["L2: contract:freeze - openapi.json i SDK TS"]
+    L2 --> Start["slice:start - DoR i klasa R1 R2 R3"]
+    Start -->|"R1"| Impl["L3: Backend DB RLS API Web Worker + task quick"]
+    Start -->|"R2 lub R3"| HR{"Bramka HR - blast radius i przeplyw"}
+    HR -->|"APPROVE"| Impl
+    Impl --> CI["task ci + task dev:up + task smoke"]
+    CI --> Done["slice:done - state done i deployed_sha"]
+    Done -->|"kolejny wycinek"| Start
+    Done -->|"koniec fali"| NextWave{"Kolejna fala MVP"}
+    NextWave -->|"TAK"| L1
+    NextWave -->|"NIE"| Rel["task release:check"]
+    Rel --> HP{"Bramka HP wydania"}
+    HP -->|"APPROVE"| OCI["OCI ARM64 Quadlet + pyinfra + smoke"]
 ```
 
 ### Szybki indeks narzędzi i adresów lokalnych
 
 | Narzędzie | Adres / Ścieżka | Rola w procesie (SSoT) |
 |---|---|---|
-| **Antigravity / OpenCode** | `.agents/skills/` + `real-estate-agent/AGENTS.md` | Agenty kodujące współdzielące 7 skilli projektu + globalne `mdae-vertical-slice-devops` i `case-llm`. |
-| **CASE-LLM** | UI `http://127.0.0.1:4173/` · MCP `case-llm` | Wielostronicowy model HLD/przepływów `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`: strona startowa `P0` + `P1–P6`). |
-| **OpenPencil** | UI `http://localhost:3100/` · MCP `openpencil-live` | Kanoniczna makieta UX `real-estate-agent/OpenPencil/exports/real-estate-ui.op` (Szablon A + `/admin`). |
-| **MyFramework API** | `apps/api/` · `http://127.0.0.1:8000` (`/docs`) | FastAPI + Pydantic v2 `StrictModel` + `CRUDRouter` + Alembic + Schemathesis 4.x. Źródło prawdy dla `real-estate-agent/openapi.json`. |
-| **MyFramework Web** | `apps/web/` · `http://127.0.0.1:5173` | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` PWA + generowany SDK `apps/web/src/client/`. |
-| **Hatchet (`hatchet-bundle`)** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` · `:8888` (`:7077` gRPC) | Wspólna platforma orkiestracji (`hatchet-lite` + `hatchet-postgres` + `hatchet-tailscale` + sieć `hatchet-net`). |
-| **Taskfile & CI** | `real-estate-agent/Taskfile.yml` · `real-estate-agent/.github/workflows/ci.yml` | Jednolite bramki kontraktu, lintu, testów (`pytest` API + workflowy), builda i startu DEV. |
-| **Podman Compose / OCI** | `real-estate-agent/infra/compose.dev.yml` · `http://127.0.0.1:8080` | Lokalny DEV (`postgres`, `redis`, `api`, `worker`, `web`, `caddy` na `hatchet-net`) + zdalny OCI ARM64 (`Quadlet` + `pyinfra` + `Tailscale`). |
+| **Agenty kodujące** | `.agents/skills/` + `AGENTS.md` | 7 skilli projektu + zasady SSoT i komendy `Taskfile.yml`. |
+| **Postęp i bramki (`v2`)** | `delivery/slices.yaml` → `docs/STATUS.md` | Jedyny SSoT fal (`W1–W3`), klas ryzyka (`R1/R2/R3`), stanu (`state`) i bramek (`HD/HR/HP`). |
+| **CASE-LLM** | UI `http://127.0.0.1:4173/` · MCP `case-llm` | 7-stronicowy model HLD/przepływów `docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`, read-only dla CI wg `ADR-Unity-011`). |
+| **OpenPencil** | UI `http://localhost:3100/` · MCP `openpencil-live` | Makieta referencyjna `OpenPencil/exports/real-estate-ui.op` i tokeny `OpenPencil/templates/design-tokens.json` (dokumentacja i tokeny, nie bramka CI wg `ADR-Unity-009`). |
+| **MyFramework API** | `apps/api/` · `http://127.0.0.1:8000` (`/docs`) | FastAPI + Pydantic v2 `StrictModel` + `CRUDRouter` + `ScenarioMiddleware` (`X-Proto-Mock: 1`) + Alembic + Schemathesis. SSoT dla `openapi.json`. |
+| **MyFramework Web** | `apps/web/` · `http://127.0.0.1:5173` | SvelteKit 2 + Svelte 5 + `@tabler/core@1.7.5` PWA + komponenty 7 stanów UX (`$lib/components/ux`) + generowany SDK `apps/web/src/client/`. |
+| **Hatchet (`hatchet-bundle`)** | `$UNITY_PLATFORM_DIR/hatchet-bundle` · `:8888` (`:7077` gRPC) | Wspólna platforma orkiestracji (`hatchet-lite` + `hatchet-postgres` + opcjonalny `hatchet-tailscale` + sieć `hatchet-net`). |
+| **Taskfile & CI** | `Taskfile.yml` · `.github/workflows/ci.yml` | Poziomy bramek `quick` / `ci` / `nightly` / `release:check`, cykl wycinka (`slice:start`, `slice:done`, `gate:approve`) i `smoke` (`G-02-SMOKE`). |
+| **Podman Compose / OCI** | `infra/compose.dev.yml` · `http://127.0.0.1:8080` | Lokalny DEV (`postgres`, `redis`, `api`, `worker`, `web`, `caddy` na `hatchet-net`) + zdalny OCI ARM64 (`Quadlet` + `pyinfra`). |
 
 ### Macierz Warstwowego SSoT (jeden właściciel każdego faktu)
 
 | Warstwa systemu | Jedyny SSoT | Narzędzie / Artefakt | Projekcje pochodne (nigdy nie edytuj ręcznie) |
 |---|---|---|---|
-| **HLD: Zakres, Aktorzy, UC, Moduły, Przepływy** | `docs/real-estate-agent/arch/real-estate-agent.case.json` (`P1`, `P2`, `P5`, `P6+`) | MCP `case-llm` (`apply_patch`, `analyze_blast_radius`, `run_diagnostics`) | `export_view(format="llm_context")`, `mermaid`, `markdown`, `bpmn_xml` |
-| **Model Danych, Encje, Metody API (Kontrakt)** | `apps/api/src/real_estate_agent/schemas/*.py` (Pydantic v2 `StrictModel`) + routery FastAPI | Python / FastAPI / Alembic | `openapi.json` (`tools/export_openapi.py`), `apps/web/src/client/` (`openapi-ts`), `Schemathesis`, strony `P3` i `P4` (**Reverse-Sync**) |
-| **Makieta UX i 5 stanów UI (`S1–S5`)** | `OpenPencil/exports/real-estate-ui.op` | MCP `openpencil-live` (`insert_node`, `lint_document`, `get_screenshot`) | Widoki `apps/web/src/routes/*` (Svelte 5 + Tabler 1.7.5) |
-| **Orkiestracja Workflowów i Brama LLM** | `apps/api/src/real_estate_agent/workflows/*.py` + `llm/*.py` | `hatchet-sdk`, `instructor`, `litellm`, `pytest` | Rejestracja workflowów i `RateLimit` w `hatchet-bundle` (`:8888`) przez pulę `rea-python-pool` |
-| **Topologia DEV / OCI** | `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle/compose.yaml`, `infra/compose.dev.yml`, `infra/Containerfile.*`, `infra/quadlet/`, `infra/pyinfra/` | Podman Compose / Quadlet / `pyinfra` | Obrazy OCI (`linux/amd64` / `linux/arm64`) na sieci `hatchet-net` + Tailscale |
+| **Wymagania MVP i plan wycinków** | `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` | Sekcje `0–9` (`UC-01..09`, `FN-01..12`, `BR-01..12`, `N5–N9`, `OPEN-*`) | Walidacja `task requirements:check` |
+| **Postęp, fale i bramki człowieka** | `delivery/slices.yaml` (`version: 2`, `slices.schema.json`) | `task gate:approve`, `task slice:start`, `task slice:done`, `task status` | `docs/STATUS.md` (brak projekcji do `*.case.json`, `ADR-Unity-011`) |
+| **HLD: Zakres, Aktorzy, Przepływy** | `docs/real-estate-agent/arch/real-estate-agent.case.json` (`P0–P6`) | MCP `case-llm` (`apply_patch`, `analyze_blast_radius`, `run_diagnostics`) | `export_view(format="llm_context")`, `markdown`, read-only `--diff-openapi` |
+| **Kontrakt API i modele danych** | `apps/api/src/real_estate_agent/schemas/*.py` + routery FastAPI | Pydantic v2 `StrictModel`, Alembic | `openapi.json`, `apps/web/src/client/`, `Schemathesis`, mocki `X-Proto-Mock: 1` |
+| **UX i 7 stanów ekranu (`ADR-Unity-007`)** | Kod `apps/web/src/routes/**/+page.svelte` + `$lib/components/ux` + `OpenPencil/templates/design-tokens.json` | Svelte 5 + Tabler 1.7.5 + `OpenPencil/screen-map.json` (code-first `Q13`) | `apps/web/src/lib/theme/tokens.css`, testy Playwright (`states`, `axe`, `48×48`) |
+| **Orkiestracja i Brama LLM** | `apps/api/src/real_estate_agent/workflows/*.py` + `llm/*.py` | `hatchet-sdk`, `instructor`, `litellm`, `pytest` | Rejestracja workflowów i `RateLimit` w `hatchet-bundle` (`rea-python-pool`) |
+| **Topologia DEV / OCI** | `$UNITY_PLATFORM_DIR/hatchet-bundle/compose.yaml`, `infra/*` | Podman Compose / Quadlet / `pyinfra` | Obrazy OCI (`linux/amd64` / `linux/arm64`) na sieci `hatchet-net` |
 
 ---
 
-## 2. Konfiguracja środowiska roboczego (jednorazowo)
+## 2. Kroki człowieka — kiedy zatrzymujesz się i co dokładnie robisz
+
+W standardzie `Unity v0.6` człowiek nie zatwierdza każdego kroku technicznego osobno. Twoja uwaga jest skupiona wyłącznie w **5 konkretnych punktach decyzyjnych**:
+
+| Moment | Co robisz jako człowiek | Dokładna komenda kończąca krok |
+|---|---|---|
+| **0. Start dnia / preflight** | Uruchamiasz wspólną platformę DEV i sprawdzasz, czy stacja robocza ma zielony preflight. | `task platform:up` → `task doctor` |
+| **1. Bramka `HD` (raz na falę `W1/W2/W3`)** | Klikasz prototyp fali w przeglądarce/telefonie (`UxScenarioBar` + `X-Proto-Mock: 1`), sprawdzasz zrzuty Light/Dark, przegląd `openapi.json` i zakres `P0+P1` w `CASE-LLM`, zamykasz lub świadomie odraczasz `OPEN-*` fali. | `task gate:approve GATE=hd WAVE=W1 STATUS=approved BY="<imię>" COMMENT="OK"` następnie `task status` |
+| **2. Start wycinka (DoR)** | Uruchamiasz automatyczną kontrolę DoR (brak otwartych `OPEN-*`, budżet, `HD=approved`, `WIP < 2`, podpowiedź klasy `R1/R2/R3`). | `task slice:start SL=SL-01a` *(z odroczonym blokerem: `uv run --project apps/api python tools/slice_lifecycle.py start --slice SL-01a --allow-deferred` + `task status`)* |
+| **3. Bramka `HR` (tylko wycinki `R2` i `R3`)** | Dla `R1` **pomijasz**. Dla `R2/R3` (auth, RLS, Hatchet, LLM, TERYT, migracje destrukcyjne) sprawdzasz `analyze_blast_radius`, przepływ `CASE-LLM` (ok. 15 min), a dla `R3` również diff Alembic przed migracją. | `task gate:approve GATE=hr SLICE=SL-01a STATUS=approved BY="<imię>" REVISION=<sha256> ADVANCE=1 COMMENT="OK"` następnie `task status` |
+| **4. Zamknięcie wycinka na DEV** | Po zielonym `task ci` i uruchomieniu lokalnego stosu (`task dev:up`) sprawdzasz działanie na `http://127.0.0.1:8080` i zamykasz wycinek z SHA commita. | `task slice:done SL=SL-01a SHA=<git-sha>` *(automatycznie uruchamia `task smoke` i `task status`)* |
+| **5. Bramka `HP` (raz na wydanie MVP / OCI)** | Przeglądasz wynik `task release:check` (`ci` + `nightly` + read-only diff model ↔ OpenAPI), potwierdzasz świeży backup obu baz PG (`< 24 h`), `task vps:restore-drill` oraz plan rollbacku. | `task gate:approve GATE=hp STATUS=approved BY="<imię>" COMMENT="Gotowe do OCI"` → `task vps:deploy` → `task smoke` |
+
+### Jak czytać klasy ryzyka wycinków w `real-estate-agent` (`delivery/slices.yaml`)
+
+| Fala | Wycinki | Klasy ryzyka | Co wymaga Twojej bramki `HR` |
+|---|---|---|---|
+| **`W1`** | `SL-01a`, `SL-01b` (Auth invite-only, sesja, `AdminShell`) | `R3`, `R3` | Oba (uwierzytelnianie, uprawnienia, rewokacja `N7`) + decyzja `OPEN-01` (SMTP) |
+| **`W2`** | `SL-02` (TERYT/SearchProfile), `SL-03` (Ingest/Matcher/SSE), `SL-04` (Detail/Compare) | `R2`, `R2`, `R1` | `SL-02` i `SL-03` (`pg_trgm`, Hatchet, SSE, `OPEN-03`); **`SL-04` bez `HR`** |
+| **`W3`** | `SL-05` (Live SSE/VAPID), `SL-06` (Asystent/Raporty), `SL-07` (`/admin` + OCI) | `R2`, `R2`, `R3` | Wszystkie trzy (VAPID, LLM/SMTP, `/admin` + OCI) |
+
+> **Zasada dla agenta i człowieka:** nigdy nie edytuj ręcznie pól `state`, `deployed_sha`, `done_at` ani `gates.*` w `delivery/slices.yaml` — używaj wyłącznie `task gate:approve`, `task slice:start` i `task slice:done`. Wszelkie próby cofnięcia `done` lub zamknięcia `not_started` są automatycznie blokowane kodem wyjścia `1`.
+
+---
+
+## 3. Kompletny scenariusz E2E (prompty, komendy, akcje krok po kroku)
+
+Poniższa sekwencja prowadzi od startu dnia roboczego aż po wdrożenie produkcyjne na OCI ARM64. Każdy krok zawiera: **kto wykonuje**, **gotowy prompt dla agenta** (`LP1–LP6`, spójny z [unity_new_app_guide.md](../../../unity-platform/docs/unity/unity_new_app_guide.md)), **dokładną komendę terminala** oraz **akcję człowieka i warunek `PASS`**.
+
+### Krok 0 — Start dnia i preflight środowiska (`⚙️ Terminal` + `👤 Człowiek`)
+
+1. **Komenda** (w katalogu `real-estate-agent`):
+   ```powershell
+   task platform:up
+   task doctor
+   ```
+2. **Akcja człowieka:** sprawdź, że `hatchet-net` i `:8888` są `UP`, a `task doctor` zwraca `0` błędów wymaganych (`MCP bundle SHA-256: match`).
+3. **Warunek `PASS`:** `task doctor` = `exit 0`.
+
+---
+
+### Krok 1 (`LP1`) — Przygotowanie fali: wymagania, decyzje `OPEN-*` i `slices.yaml` (`👤 Człowiek` + `🧠 Agent`)
+
+1. **Akcja człowieka:** rozstrzygnij (lub świadomie odrocz) otwarte decyzje `OPEN-*` dla bieżącej fali (np. `OPEN-01` dla `W1` w `docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` §9.4).
+2. **Prompt dla agenta (`LP1`):**
+   ```text
+   Pracujemy nad falą W1 (SL-01a, SL-01b) w real-estate-agent.
+   Przeczytaj docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md (§2, §4, §5, §7, §8, §9) oraz delivery/slices.yaml.
+   1. Zapisz moją decyzję dla OPEN-01: <wpisz dostawcę SMTP lub "ODROCZONE na DEV — logowanie linków do konsoli">.
+   2. Zweryfikuj kompletność wymagań dla fali W1 (encje, RLS, błędy HTTP, 7 stanów UX) oraz przypisanie wave/risk/budget w delivery/slices.yaml.
+   3. Uruchom task requirements:check i task status:check.
+   ```
+3. **Komenda weryfikująca:**
+   ```powershell
+   task requirements:check
+   task status:check
+   ```
+4. **Warunek `PASS`:** `requirements:check PASS`, `status:check PASS`.
+
+---
+
+### Krok 2 (`LP2`) — Prototyp ekranów fali w `apps/web/` + kontrakt Pydantic + `CASE-LLM P0/P1` (`🧠 Agent`)
+
+1. **Prompt dla agenta (`LP2`):**
+   ```text
+   Wykonaj Discovery fali W1 (SL-01a, SL-01b) w real-estate-agent zgodnie z AGENTS.md:
+   1. Zdefiniuj schematy Pydantic v2 (StrictModel) i routery dla fali W1 w apps/api/src/real_estate_agent/schemas/ oraz zarejestruj trasy mocków w ScenarioMiddleware (mock_routes, X-Proto-Mock: 1) w main.py.
+   2. Wyeksportuj kontrakt (task contract:export) i wygeneruj SDK TS (task contract:sync).
+   3. Zbuduj klikalne ekrany fali W1 w apps/web/src/routes/ z użyciem wyłącznie $lib/components/ux (DataView, FormView, ActionConfirm, ConnectionBadge) i wygenerowanego SDK src/client/, pokrywając 7 stanów UX i cele >=48x48 px.
+   4. Zaktualizuj OpenPencil/screen-map.json o nowe wdrożone trasy i operationIds.
+   5. Zaktualizuj P0/P1 w docs/real-estate-agent/arch/real-estate-agent.case.json przez MCP case-llm (Dlaczego / Co, 0 cykli).
+   6. Uruchom task quick, task docs:check i task screens:check.
+   ```
+2. **Komenda weryfikująca:**
+   ```powershell
+   task quick
+   task docs:check
+   task screens:check
+   ```
+3. **Warunek `PASS`:** `task quick`, `task docs:check` i `task screens:check` = `PASS`.
+
+---
+
+### Krok 3 (`LP3`) — Przegląd prototypu przez człowieka, Bramka `HD` i zamrożenie kontraktu (`👤 Człowiek` + `⚙️ Terminal`)
+
+1. **Uruchomienie podglądu lokalnego** (2 terminale w `real-estate-agent`):
+   ```powershell
+   # Terminal 1 — API w trybie prototypu (mocki z Pydantic bez bazy danych)
+   $env:APP_ENV="prototype"; $env:DB_BACKEND="tinydb"
+   uv run --directory apps/api uvicorn real_estate_agent.main:app --reload --port 8000
+
+   # Terminal 2 — Frontend PWA
+   npm --prefix apps/web run dev
+   ```
+2. **Akcja człowieka (przeglądarka `http://127.0.0.1:5173` i widok mobilny `390×844`):**
+   * Przeklikaj wszystkie ekrany fali `W1`.
+   * W pasku `UxScenarioBar` (lewy dolny róg) sprawdź stany: `normal`, `slow`, `empty`, `422`, `409`, `401`, `500` oraz motyw `Light` i `Dark`.
+   * Jeśli chcesz zmian w UI — opisz je agentowi po polsku i wróć do ponownego podglądu (bez ruszania bazy danych).
+3. **Akceptacja Bramki `HD` i zamrożenie kontraktu (`L2`):**
+   ```powershell
+   task gate:approve GATE=hd WAVE=W1 STATUS=approved BY="<twoje-imie>" COMMENT="UX i kontrakt W1 OK"
+   task status
+   task contract:freeze
+   ```
+4. **Warunek `PASS`:** `docs/STATUS.md` pokazuje `W1 | approved`, `task contract:freeze` kończy się bez dryfu (`exit 0`).
+
+---
+
+### Krok 4 (`LP4`) — Start wycinka (`DoR`), analiza `R2/R3` (`HR`) i implementacja backendu (`👤 Człowiek` + `🧠 Agent`)
+
+1. **Start wycinka (automatyczna kontrola DoR):**
+   ```powershell
+   task slice:start SL=SL-01a
+   ```
+   *(Jeśli `OPEN-01` został jawnie odroczony na DEV: `uv run --project apps/api python tools/slice_lifecycle.py start --slice SL-01a --allow-deferred` oraz `task status`.)*
+2. **Przegląd `HR` *(wyłącznie dla wycinków `R2` i `R3`; dla `R1` przejdź od razu do pkt 3)*:**
+   * **Prompt dla agenta (przepływ i wpływ `HR`):**
+     ```text
+     Wycinek SL-01a ma klasę ryzyka R3.
+     Wywołaj get_context i analyze_blast_radius na docs/real-estate-agent/arch/real-estate-agent.case.json dla wszystkich węzłów dotykanych przez SL-01a, sprawdź przepływ na P6 (run_diagnostics = 0 błędów) i podaj mi:
+     1. Tabelę wpływu direct/indirect,
+     2. Plan migracji Alembic (expand -> deploy -> contract) oraz polityki RLS,
+     3. Aktualną rewizję SHA-256 modelu CASE-LLM do wpisania w bramce HR.
+     ```
+   * **Akcja człowieka:** przejrzyj raport wpływu i plan migracji (oraz wizualnie stronę przepływu na `http://127.0.0.1:4173/`).
+   * **Komenda akceptacji `HR`:**
+     ```powershell
+     task gate:approve GATE=hr SLICE=SL-01a STATUS=approved BY="<twoje-imie>" REVISION=<sha256-z-get_context> ADVANCE=1 COMMENT="Blast radius i migracje OK"
+     task status
+     ```
+3. **Prompt dla agenta (`LP4` — implementacja wycinka):**
+   ```text
+   Zaimplementuj backend wycinka SL-01a i przepnij ekrany fali W1 z mocków na realne API:
+   1. Dodaj modele SQLAlchemy 2.0, migrację Alembic (PostgreSQL 16 + RLS workspace_id) oraz repozytoria/serwisy w apps/api/src/real_estate_agent/.
+   2. Przepnij widoki apps/web/src/routes/ dla SL-01a na realne endpointy SDK (z zachowaniem 7 stanów UX z $lib/components/ux).
+   3. Dodaj deterministyczne testy pytest z markerami @pytest.mark.uc / @pytest.mark.nfr dla wszystkich tests[] z delivery/slices.yaml (N5, N7) oraz testy Playwright E2E dla nowych ekranów.
+   4. Po każdej zmianie uruchamiaj task quick i nie łam zamrożonego kontraktu (sprawdź task contract:diff).
+   ```
+4. **Komenda weryfikująca w pętli:**
+   ```powershell
+   task quick
+   ```
+5. **Warunek `PASS`:** `task quick` = `exit 0` (`ruff`, `pytest`, `svelte-check`, `vite build`, `contract:check`, `sensitive:check`).
+
+---
+
+### Krok 5 (`LP5`) — Pełne bramki CI, wdrożenie na lokalny DEV, smoke i zamknięcie wycinka (`⚙️ Terminal` + `👤 Człowiek`)
+
+1. **Pełny zestaw 15 bramek CI + migracje:**
+   ```powershell
+   task db:upgrade
+   task ci
+   ```
+2. **Start pełnego stosu DEV w kontenerach Podman (`hatchet-net`) i smoke:**
+   ```powershell
+   task dev:up
+   task smoke
+   ```
+3. **Akcja człowieka:** otwórz `http://127.0.0.1:8080`, wykonaj ręcznie ścieżkę główną wycinka na prawdziwym PostgreSQL 16 / Redis / Hatchet, zacommituj kod i odczytaj krótki hash commita (`git rev-parse --short HEAD`).
+4. **Zamknięcie wycinka w SSoT (`delivery/slices.yaml` → `docs/STATUS.md`):**
+   ```powershell
+   $sha = git rev-parse --short HEAD
+   task slice:done SL=SL-01a SHA=$sha
+   ```
+5. **Commit i push zmian (lub prompt do agenta):**
+   ```powershell
+   git status -sb
+   git add -A
+   git commit -m "feat(sl-01a): <krótki opis wycinka>"
+   git push origin master
+   ```
+6. **Warunek `PASS`:** `task ci` = `PASS`, `task smoke` = `PASS`, `docs/STATUS.md` pokazuje `SL-01a | done`. Następnie powtórz **Krok 4–5** dla kolejnego wycinka fali (`SL-01b`), a po zakończeniu fali przejdź do **Kroku 1** dla kolejnej fali (`W2`, `W3`).
+
+---
+
+### Krok 6 (`LP6`) — Zamknięcie MVP, Bramka wydania `HP` i wdrożenie OCI ARM64 (`🧠 Agent` + `👤 Człowiek` + `⚙️ Terminal`)
+
+1. **Bramka przedwydaniowa (pełne CI + nightly + read-only diff model ↔ OpenAPI):**
+   ```powershell
+   task release:check
+   ```
+2. **Prompt dla agenta (`LP6` — plan wydania i rollbacku):**
+   ```text
+   Przygotuj krótki plan wydania MVP na OCI ARM64:
+   1. Podsumuj wynik task release:check (w tym ewentualne różnice z --diff-openapi).
+   2. Wypisz listę migracji Alembic od ostatniego wydania i potwierdź brak migracji destrukcyjnych bez expand->deploy->contract.
+   3. Podaj dokładną komendę rollbacku (task vps:rollback ROLLBACK_TAG=<poprzedni-sha> i ewentualny db:rollback).
+   ```
+3. **Backup obu baz PostgreSQL i ćwiczebne odtworzenie na hoście OCI:**
+   ```powershell
+   task vps:backup
+   task vps:restore-drill
+   ```
+4. **Akcja człowieka — zatwierdzenie Bramki `HP`:**
+   ```powershell
+   task gate:approve GATE=hp STATUS=approved BY="<twoje-imie>" COMMENT="release:check + backup + restore-drill PASS"
+   task status
+   ```
+5. **Wdrożenie produkcyjne OCI ARM64 i końcowy smoke:**
+   ```powershell
+   task vps:deploy
+   task smoke -- --base-url https://<twoja-domena>
+   ```
+6. **Procedura awaryjna (gdy `smoke` na OCI zwróci `FAIL`):**
+   ```powershell
+   task vps:rollback ROLLBACK_TAG=<poprzedni-dobry-sha>
+   # jeśli migracja wymaga cofnięcia (najpierw dry-run, potem --yes):
+   task db:rollback -- --steps 1
+   ```
+7. **Warunek `PASS`:** `task smoke -- --base-url https://<twoja-domena>` = `exit 0`, `HP = approved` w `docs/STATUS.md`.
+
+---
+
+## 4. Konfiguracja środowiska roboczego (jednorazowo)
 
 ### Wymagane narzędzia na hoście (Windows 11)
-* Python `3.11+` i `uv` (`apps/api/.venv` — już utworzone przez `uv pip install -e ".[prototype,dev]"`).
-* Node.js `22+` i `npm` (`apps/web/node_modules` — już zainstalowane).
-* Podman + Podman Machine (WSL2) dla lokalnych kontenerów (`C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` + `infra/compose.dev.yml`).
-* Opcjonalnie `task` (go-task) dla krótkich komend `task ci` / `task dev:up` (poniżej podano także bezpośrednie odpowiedniki PowerShell).
-
-### Konfiguracja Antigravity i OpenCode
-Oba środowiska korzystają z identycznego zestawu skilli i serwerów MCP:
-* **Skille projektowe (`.agents/skills/`):** `mdae-vertical-slice-devops`, `case-llm-mdae-sync`, `real-estate-ssot-guard`, `myfastapi`, `myframework-hatchet-bridge`, `openpencil-svelte-tabler`, `tabler`.
-* **Skille globalne:** `mdae-vertical-slice-devops` i `case-llm` (w `~/.gemini/config/skills/` dla Antigravity oraz `~/.config/opencode/skills/` dla OpenCode).
-* **Serwery MCP w OpenCode (`~/.config/opencode/opencode.json`):** `case-llm` (local) i `openpencil-live` (`http://localhost:3100/mcp`).
+* Python `3.11+` i `uv` (`apps/api/.venv` utworzone przez `uv pip install -e ".[prototype,postgres,workflows,dev]"`).
+* Node.js `22+` i `npm` (`apps/web/node_modules` + przeglądarka Chromium dla Playwrighta: `npx playwright install chromium`).
+* Podman + Podman Machine (WSL2) dla lokalnych kontenerów (`$UNITY_PLATFORM_DIR/hatchet-bundle` + `infra/compose.dev.yml`).
+* `task` (go-task) dla jednolitych komend z `Taskfile.yml`.
+* Weryfikacja gotowości jednym poleceniem: `task doctor` (sprawdza narzędzia, porty, `hatchet-net`, token i SHA-256 bundla MCP z `platform.lock`).
 
 ---
 
-## 3. Przewodnik po każdym narzędziu w procesie
+## 5. Przewodnik po narzędziach w procesie
 
-### 3.1 `CASE-LLM` — Analiza, HLD, Blast Radius, Bramka H1 i Reverse-Sync
+### 5.1 `CASE-LLM` — Model HLD, Blast Radius i raport różnic (`ADR-Unity-011`)
 
-**Plik modelu:** `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` · **Serwer MCP:** `case-llm` (`case-llm_case-llm`) · **Podgląd GUI:** `http://127.0.0.1:4173/`.
-
-#### Podział odpowiedzialności: Manualnie vs Modelem (MCP) vs GUI
+**Plik modelu:** `docs/real-estate-agent/arch/real-estate-agent.case.json` · **Serwer MCP:** `case-llm` (`case-llm_case-llm`) · **Podgląd GUI:** `http://127.0.0.1:4173/`.
 
 | Strefa | Kto wykonuje | Narzędzie | Zasada |
 |---|---|---|---|
-| **Odczyt, analiza grafu, mutacje, diagnostyka, eksport, Reverse-Sync** | **Wyłącznie model (agent)** | MCP `case-llm` (`get_context`, `analyze_blast_radius`, `apply_patch`, `apply_auto_layout`, `run_diagnostics`, `export_view`, `import_artifact`) | Gwarantuje walidację Zod, atomowy zapis, optymistyczne blokowanie SHA-256 (`expectedRevision`) i układ ELK.js. |
-| **Przegląd wizualny i zrozumienie diagramu** | **Człowiek** | SPA `http://127.0.0.1:4173/` (`Plik ▾`, `Zapisz`, `Odczytaj`, `FilterPanel`, `Analiza → Heatmap`) lub raporty `.md` | Model otwiera się na `P0: Przewodnik po modelu` (6 kart spisu `P1–P6` z nawigacją `crossReferences`); w GUI przeglądasz strony, filtrujesz i zapisujesz kopie `*.snapshot.json` (`Ctrl+Alt+S`). |
-| **Ocena ryzyka i decyzje bramek (`H1`, `APPROVE`/`MODIFY`/`ROLLBACK`)** | **Wyłącznie człowiek (manualnie)** | Komunikat w czacie + rekord akceptacji w przewodniku bramki | Żaden kod nie powstaje przed jawnym `APPROVE` na Bramce H1. |
-| **Ręczna edycja `.case.json` w edytorze tekstu** | **ZABRONIONE** | — | Grozi uszkodzeniem schematu Zod i pominięciem `expectedRevision`. |
+| **Odczyt, analiza wpływu, mutacje, diagnostyka, eksport** | **Wyłącznie agent przez MCP** | `get_context`, `analyze_blast_radius`, `apply_patch`, `run_diagnostics`, `export_view`, `import_artifact` | Walidacja Zod, atomowy zapis, `expectedRevision` (SHA-256). |
+| **Przegląd wizualny i decyzje (`HD`/`HR`)** | **Człowiek** | SPA `http://127.0.0.1:4173/` (`Plik ▾`, `Odczytaj`, `FilterPanel`, `Analiza → Heatmap`) | Model otwiera się na `P0: Przewodnik po modelu` (`activePageId: "page-0"`). |
+| **Kontrola w CI i przed wydaniem** | **Automat (read-only)** | `task docs:check` oraz `--diff-openapi openapi.json` w `task release:check` | CI **nigdy nie zapisuje** `*.case.json` (`tools/project_status.py` wycofane). |
+| **Ręczna edycja `.case.json` w edytorze tekstu** | **ZABRONIONE** | — | Grozi uszkodzeniem schematu Zod i konfliktem `expectedRevision`. |
 
-#### Układ 7 stron modelu i standard samo-dokumentowania (`A + B + C1`)
-0. `P0: Przewodnik po modelu` (`page-0`, profil `component`, **strona otwierająca `activePageId`**) — samodzielny punkt wejścia dla osoby nietechnicznej: nagłówek `note-guide-p0` + 6 kart spisu treści `p0-card-p1..p6` (`type: "note"`, `role: "page-toc-card"`) z bezpośrednimi `crossReferences` do `P1–P6`.
-1. `P1: Use Cases & Modules (FRD)` (`page-1`, profil `component`) — macierz śledzenia wymagań (RTM): aktorzy `ROL-01..05`, `SYS-01..04`, krawędzie RBAC (`access`, `actor_role`, `abac_guard`), przypadki użycia `UC-01..09`, moduły `FN-01..12` z atrybutami `slice_id`, `slice_progress`, `test_ids`, `nfr_flags`, `releases`, `last_change` oraz referencjami między-stronicowymi (`crossReferences`) dla aktywnego slice'a.
-2. `P2: C4 Container` (`page-2`, profil `c4`) — kontenery runtime (`Caddy`, `Web`, `API`, `Python Worker Pool`, `PostgreSQL 16`, `Redis 7`, `Hatchet Engine` + `hatchet-postgres` w `hatchet-bundle`, portale, LLM, Push/SMTP).
-3. `P3: Domain Pydantic` (`page-4`, profil `class_diagram`) — encje, atrybuty i relacje z `apps/api/src/real_estate_agent/schemas/` oraz szkic encji IAM dla `SL-01`.
-4. `P4: API OpenAPI` (`page-5`, profil `openapi`) — endpointy, metody i schematy z `real-estate-agent/openapi.json`.
-5. `P5: C4 Component - System & Orchestration` (`page-3`, profil `component`) — pełny widok C4 Component w 4 grupach (`Web PWA`, `Backend API` + `budget-gate`, `Hatchet Orchestration`, `LLM Gateway` `MOD-01/02`, sekrety `.env`).
-6. `P6: flow-sl01-auth` (`page-6`, profil `activity`) — przepływ aktywacji `invite-only`, sesji `PyJWT`, logowania, resetu hasła i wylogowania dla `SL-01` (kolejne strony `P7+` w profilu `activity` dodawane przyrostowo w `SL-03`/`SL-05`).
-
-**Standard samo-dokumentowania (`A + B + C1` + eksport `Markdown (ADR/Wiki)` — obowiązkowy na `P0..Pn`):**
-* **A (`pages[].description` w formacie `Markdown (ADR/Wiki)` + opisy węzłów `Dlaczego / Co`):** ustrukturyzowany opis Markdown strony ustawiany przez `set_project_meta` / `create_page` (`>` nagłówek meta, `### Cel i zakres strony`, tabela `### Po co jest każdy element (Dlaczego / Co)`, `### Jak czytać diagram i sekcję Diagram (Mermaid)`, `### Powiązane dokumenty SSoT`). Dodatkowo każdy węzeł w `attributes.description` ma jawny format **`Dlaczego: <po co istnieje / jaki problem lub niezmiennik rozwiązuje>. Co: <co robi / przechowuje / udostępnia>.`**. Przy eksporcie `Plik ▾ → Eksport → Markdown (ADR/Wiki)` (lub MCP `export_view(format="markdown")`) opis strony trafia do `## Purpose & Context`, a opisy węzłów do `## Objects Inventory` i `## Notes & Annotations`, po czym `CASE-LLM` automatycznie dołącza `## Relations & Flows` oraz `## Diagram (Mermaid)`. **Zasada integralności Mermaid:** wewnątrz `pages[].description` nie umieszczaj potrójnych backticków (w komentarzu `%% @description` przedwcześnie zamknęłyby blok `## Diagram (Mermaid)`).
-* **B (`note-guide-p<n>`, `type: "note"`, `role: "page-guide"`):** jedna karta przewodnika na kanwie (`page_code`, `description`, `how_to_read`, `doc_ref` do plików `.md`), widoczna w UI `http://127.0.0.1:4173/` bez wpływu na `orphanNodeCount` ani SPOF,
-* **C1 (`P0: Przewodnik po modelu`, `page-0`):** strona otwierająca ze spisem wszystkich stron `P1..Pn` jako kart `note` (`p0-card-p<n>`) z `crossReferences` oraz tabelą spisu treści w `pages[].description`; każda nowa strona slice'a (`P7+`) dostaje swoją kartę i wiersz w tabeli na `P0`. Nie tworzymy osobnych stron Markdown w `.case.json` (`CASE-LLM` obsługuje wyłącznie 12 profili grafowych).
-
-**Analiza zakresu, RBAC i filtrowanie wielowartościowe (`P1` i `CASE-LLM` SPA):**
-* **Operator `~ zawiera` (listy i zakresy):** rozbija pola wielowartościowe po `,`/`;` oraz rozwija zakresy typu `F-01..F-03` i podpowiada atomowe wartości w liście rozwijanej. Przykłady:
-  * Zakres slice'a: `slice_id ~ SL-01` (albo `releases ~ SL-01` / `slice_progress ~ SL-01:h1_pending`).
-  * Kontrola dostępu RBAC (na krawędziach `Aktor → UC`): `access ~ D` (wszystkie role z prawem usuwania; silnik automatycznie wyświetla oba końce dopasowanej krawędzi), `actor_role = primary`, `abac_guard ~ admin_only`.
-  * Śledzenie testów i NFR: `test_ids ~ N7`, `nfr_flags ~ pii_gdpr`, `functions ~ F-02`, `business_rules ~ BR-02`.
-* **Rozszerzanie sąsiadów (`+ Sąsiedzi`: `1-hop` / `2-hop`):** filtr `code = ROL-02` + `1-hop` pokazuje wszystkie `UC` tego aktora; przełączenie na **`2-hop`** przechodzi pełną ścieżkę **`Aktor → UC → Moduł (FN)`** (bez ręcznego klikania).
-* **Heatmap (`Analiza → Heatmap`):** widokowe kolorowanie węzłów wg `implementation_status`, `phase` lub `rpm` (kliknięcie wartości w legendzie od razu nakłada filtr).
-* **Przegląd wizualny, zapis i kopie w GUI `CASE-LLM` (`http://127.0.0.1:4173/`):**
-  * Górny pasek ma jedno menu **`Plik ▾`** (`Nowy`, `Wczytaj`, `Ostatnio otwierane`, `Zapisz`, `Zapisz jako…`, `Zapisz kopię z datą (.snapshot.json)`, `Odczytaj`, `Mermaid / CSV`, `Eksport`) oraz **2 przyciski szybkiej synchronizacji dyskowej**: **`Zapisz`** (`Ctrl+S`, z ochroną przed cichym nadpisaniem zmian MCP) i **`Odczytaj`** (po `F5` jednym kliknięciem wznawia zapisany w `IndexedDB` uchwyt ostatniego pliku na dysku; żółta kropka oznacza wykrytą zmianę z MCP).
-  * Doraźne kopie `*.snapshot.json` (skrót `Ctrl+Alt+S`, domyślnie otwierane w katalogu pliku źródłowego przez `startIn`) są wykluczone w `real-estate-agent/.gitignore`, dzięki czemu nie zaśmiecają historii Git.
-* **Referencje między-stronicowe (`add_cross_reference`):** dodawane przyrostowo w F1 wyłącznie dla aktywnego slice'a (np. `SL-01`: `UC-01`/`FN-01` na `P1` → kontenery `P2`, encje `P3`, przepływ `P6`).
-
-#### 7 kroków operacyjnych w każdej iteracji (F1 · F3 · F5)
-
-##### 3.1.1 Krok 1 (F1.1) — Odczyt modelu i token wersji (`get_context`)
-* **Cel:** pobranie aktualnego stanu stron `P1–Pn` i 64-znakowego tokenu `revision` (SHA-256) wymaganego do każdej późniejszej mutacji.
-* **Tryb:** modelem przez MCP (`get_context`) + zalecany backup `.bak` przed startem slice'a (zwłaszcza bez historii commitów `git`).
-* **Komendy / MCP:**
-  ```powershell
-  Copy-Item docs/real-estate-agent/arch/real-estate-agent.case.json docs/real-estate-agent/arch/real-estate-agent.case.json.bak
-  ```
-  ```json
-  { "filePath": "c:\\GitHub\\_space_Antigravity\\real-estate-agent\\docs\\arch\\real-estate-agent.case.json" }
-  ```
-* **GUI:** na `http://127.0.0.1:4173/` sprawdź nazwę projektu `real-estate-agent` i listę stron (`P0: Przewodnik po modelu` jako strona otwierająca, `P1` jako RTM `Use Cases & Modules`, `P2` jako C4).
-* **Prompt dla nowego człowieka:** *„Zrób kopię `docs/real-estate-agent/arch/real-estate-agent.case.json.bak`, wywołaj `get_context` i podaj aktualną rewizję SHA-256 oraz listę stron.”*
-* **Weryfikacja (`PASS`):** `ok: true`, `schemaVersion: "1.0"`, `projectName: "real-estate-agent"`, przechwycony `revision`.
-
-##### 3.1.2 Krok 2 (F1.1) — Analiza wpływu przed zmianą (`analyze_blast_radius`)
-* **Cel:** obliczenie bezpośredniego (`direct`) i pośredniego (`indirect`) wpływu planowanej zmiany na pozostałe moduły, role i kontenery przed dotknięciem diagramu lub kodu.
-* **Tryb:** obliczenie wyłącznie modelem przez MCP (**read-only**); **ocena ryzyka i rozmiaru slice'a przez człowieka** (*Slice Budget*: maks. 1–3 ekrany, 3–6 endpointów, 1–2 migracje Alembic).
-* **Wywołanie MCP** *(dla każdego dotkniętego węzła `FN-*` na `page-1` i `c4-*` na `page-2`)*:
-  ```json
-  {
-    "filePath": "c:\\GitHub\\_space_Antigravity\\real-estate-agent\\docs\\arch\\real-estate-agent.case.json",
-    "nodeId": "row-20",
-    "pageId": "page-1",
-    "direction": "both",
-    "maxDepth": 0
-  }
-  ```
-* **GUI:** wzrokowe prześledzenie połączeń na `P1` i `P2` + karty `note-guide-p1`/`p2`.
-* **Prompt:** *„Uruchom `analyze_blast_radius` (`direction="both"`, `maxDepth=0`) dla wszystkich węzłów dotykanych przez `SL-0X` na `P1` i `P2` i wypisz tabelę `direct`/`indirect` z wnioskiem o ryzyku.”*
-* **Weryfikacja (`PASS`):** wszystkie dotykane moduły i kontenery (w tym `c4-hatchet` i `c4-worker` przy zmianach workflowów lub bramy LLM) mają policzony wpływ wpisany do dokumentu Bramki H1.
-
-##### 3.1.3 Krok 3 (F1.2) — Projektowanie przyrostu HLD (`apply_patch` + `apply_auto_layout`)
-* **Cel (4 zmiany w F1):** (1) tagi `slice_id` + `implementation_status="in_progress"` na `P1`/`P2`, (2) szkic encji `uml_class`, atrybutów i relacji na `P3`, (3) nowa strona przepływu `P<N>: flow-<slice>` (`activity` lub `state`, czysty DAG), (4) standard `A + B` (`pages[].description` + karta `note-guide-p<n>`).
-* **Tryb:** **wyłącznie modelem przez MCP `apply_patch` z `expectedRevision`** (nigdy ręcznie w JSON). **Pułapka techniczna:** opisy węzłów zapisuj w `update_node` wyłącznie przez `attributesPatch: { "description": "..." }` (nie top-level `description`).
-* **Wzorzec wywołania MCP:**
-  ```json
-  {
-    "filePath": "c:\\GitHub\\_space_Antigravity\\real-estate-agent\\docs\\arch\\real-estate-agent.case.json",
-    "expectedRevision": "<SHA-256 z get_context>",
-    "autoLayout": false,
-    "operations": [
-      { "op": "update_node", "pageId": "page-1", "nodeId": "row-20", "attributesPatch": { "slice_id": "SL-02", "implementation_status": "in_progress" } },
-      { "op": "create_page", "id": "page-7", "name": "P7: flow-sl02-searches", "diagramProfile": "activity", "direction": "TD", "description": "Przeplyw SL-02..." },
-      { "op": "add_node", "pageId": "page-7", "id": "note-guide-p7", "type": "note", "label": "Przewodnik P7...", "attributes": { "role": "page-guide", "page_code": "P7", "description": "...", "how_to_read": "...", "doc_ref": "docs/delivery_tasks.md" } }
-    ]
-  }
-  ```
-  Po dodaniu węzłów przelayoutuj zmienione strony (`switch_page` + `autoLayout: true`), dodaj kartę `p0-card-p<n>` + `add_cross_reference` na `P0` (`page-0`) i na końcu przywróć aktywną stronę otwierającą `page-0` (`P0`).
-* **GUI:** po auto-reload SPA na `http://127.0.0.1:4173/` sprawdź czytelność układu ELK na `P3` i `P<N>`, położenie karty `note-guide-p<n>` oraz nową kartę na `P0`.
-* **Prompt:** *„Zaprojektuj HLD Fazy 1 dla `SL-0X` przez `apply_patch` (tagi `slice_id`/`slice_progress`/`releases`/`last_change`, `add_cross_reference` z `P1`, encje na `P3`, nowa strona przepływu `P<N>` ze standardem `A + B + C1` + karta na `P0`), przelayoutuj zmienione strony i przywróć aktywną `P0`.”*
-* **Weryfikacja (`PASS`):** `ok: true`, nowa rewizja wpisana w Revision Ledger + test read-only kompletności `A + B`:
-  ```powershell
-  python -c "import json; d=json.load(open('docs/real-estate-agent/arch/real-estate-agent.case.json', encoding='utf-8')); [print(p['id'], p['name'], 'has_desc:', bool(p.get('description')), 'guide_note:', any(n['id'].startswith('note-guide-') for n in p['nodes'])) for p in d['pages']]"
-  ```
-
-##### 3.1.4 Krok 4 (F1.3) — Bramka diagnostyczna (`run_diagnostics`)
-* **Cel:** deterministyczny audyt grafu na **wszystkich stronach (`page-0`..`page-N`)** — wykrywa cykle Tarjana SCC, brakujące opisy, sieroty, puste grupy i krawędzie bez etykiet.
-* **Tryb:** uruchomienie i naprawa wyłącznie przez MCP; człowiek weryfikuje tabelę wyników przed H1.
-* **Wywołanie MCP** *(równolegle dla każdej strony `page-0`..`page-N`)*:
-  ```json
-  { "filePath": "c:\\GitHub\\_space_Antigravity\\real-estate-agent\\docs\\arch\\real-estate-agent.case.json", "pageId": "page-1" }
-  ```
-* **Weryfikacja (`PASS`):** `dependencyCycles: []`, `emptyGroupCount: 0`, `undescribedNodeCount: 0`, `unlabeledFlowEdgeCount: 0`, `orphanNodeCount: 0` (poza ewentualnym udokumentowanym wyjątkiem startera `ep-2` `GET /health` na `P4`). Wskaźnik `spofNodes` ma charakter informacyjny (nie blokuje H1).
-
-##### 3.1.5 Krok 5 (F1.4) — Przegląd wizualny i Bramka Człowieka H1
-* **Cel:** świadomy punkt stopu przed `OpenPencil` (F2) i kodowaniem (F3/F4) — weryfikacja sensu biznesowego na planie.
-* **Tryb:** **decyzja w 100% manualna (człowiek)**; agent dokumentuje wynik i realizuje poprawki.
-* **GUI / dokument:** otwórz `http://127.0.0.1:4173/`, przejrzyj zmienione strony i karty `note-guide-p*` oraz skonfrontuj z wymaganiami wycinka w `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§9).
-* **Decyzje:** `APPROVE` (wpis do rekordu akceptacji → start F2), `MODIFY` (poprawki w F1 + ponowny `run_diagnostics`), lub `ROLLBACK` (odwrotny `apply_patch` / przywrócenie `.bak`).
-
-##### 3.1.6 Krok 6 (F3.1) — Eksport kontekstu dla kodu i workflowów Hatchet (`export_view`)
-* **Cel:** dostarczenie bezgeometrycznego JSON semantycznego (`LlmContextProjection`) jako czystego wejścia dla implementacji Pydantic/FastAPI, modułów `workflows/` + `llm/` (lub raportu `markdown`/`mermaid` do review).
-* **Tryb:** modelem przez MCP (`export_view` — operacja **read-only**, nie zmienia pliku).
-* **Wywołanie MCP:**
-  ```json
-  { "filePath": "c:\\GitHub\\_space_Antigravity\\real-estate-agent\\docs\\arch\\real-estate-agent.case.json", "format": "llm_context" }
-  ```
-* **Weryfikacja (`PASS`):** `ok: true`, zgodny `revision` z zatwierdzoną Bramką H1, brak pól `position`/`size`.
-
-##### 3.1.7 Krok 7 (F5.6) — Reverse-Sync po implementacji (`import_artifact` + `apply_patch`)
-* **Cel:** odświeżenie stron `P3` (z `apps/api/src/real_estate_agent/schemas/*.py`) i `P4` (z wyeksportowanego `openapi.json`) na podstawie **żywego, przetestowanego kodu**, aby model `CASE-LLM` pokrywał się z działającym systemem.
-* **Tryb:** wyłącznie modelem przez skrypty `Taskfile` + MCP `case-llm`; człowiek weryfikuje efekt przed Bramką H3.
-* **Kolejność obowiązkowa:**
-  1. Potwierdź zielone bramki CI: `npm run export:api`, `npm run sync:api`, `task ci`.
-  2. Pobierz `revision` (`get_context`) i wywołaj `import_artifact` dla `format="pydantic"` oraz `format="openapi"` **zawsze z `"mode": "merge_page"`** — **NIGDY `"mode": "replace"`** (skasowałoby pozostałe strony!).
-  3. Zastąp stare strony `P3`/`P4` (`delete_page` + `rename_page`), uzupełnij ewentualne brakujące opisy węzłów (`attributesPatch: { "description": "..." }`), odtwórz standard **`A + B + C1`** (`pages[].description`, `note-guide-p3`/`p4`, `crossReferences` z `P0` oraz `releases`/`last_change`) i ustaw `implementation_status` na `"dev_ready"` (po F5) oraz `"done"` (po F6 na DEV).
-  4. Przywróć aktywną stronę otwierającą `page-0` (`P0`) i potwierdź `0` błędów w `run_diagnostics` na wszystkich stronach.
-* **GUI:** porównaj odświeżone `P3`/`P4` w `http://127.0.0.1:4173/` z działającym Swagger UI `http://127.0.0.1:8000/docs`.
+#### Operacje MCP używane w pętli fali (`L1`, `HR`, wydanie)
+1. **Odczyt i rewizja (`get_context`):** ścieżka względna repozytorium `docs/real-estate-agent/arch/real-estate-agent.case.json` (zawsze pobieraj świeży `revision` przed zapisem).
+2. **Analiza wpływu dla `R2/R3` (`analyze_blast_radius`):** `direction="both"`, `maxDepth=0` dla dotykanych węzłów na `page-1` (`P1`) i `page-2` (`P2`) — wyniki trafiają do przeglądu bramki `HR`.
+3. **Aktualizacja `P0+P1` i przepływów `R2/R3` (`apply_patch`):** opisy węzłów zapisuj zawsze w `attributesPatch: { "description": "Dlaczego: ... Co: ..." }`; opis strony (`pages[].description`) wymaga tabeli `### Po co jest każdy element (Dlaczego / Co)` i **zera potrójnych backticków** (ochrona bloku Mermaid); każda strona ma 1 węzeł `note-guide-p<n>` (`role: "page-guide"`).
+4. **Diagnostyka (`run_diagnostics`):** wymagane `0` cykli Tarjana SCC, `0` pustych grup, `0` nieopisanych węzłów na `page-0..page-N`.
+5. **Kontrola przed wydaniem (`task release:check`):** uruchamia `check_case_docs.py docs/real-estate-agent/arch/real-estate-agent.case.json --repo-root . --diff-openapi openapi.json` (raport nieodwołanych endpointów bez modyfikacji modelu).
 
 ---
 
-### 3.2 `OpenPencil` — Prototypowanie UX wycinka
+### 5.2 `OpenPencil` — Tokeny motywu i makieta referencyjna (`ADR-Unity-009`)
 
-**Kanoniczny plik:** `real-estate-agent/OpenPencil/exports/real-estate-ui.op` (montowany w kontenerze OpenPencil jako `/workspace/exports/real-estate-ui.op`). Nigdy nie edytuj surowego JSON-a ręcznie.
+**Kanoniczny plik:** `OpenPencil/exports/real-estate-ui.op` (montowany w kontenerze OpenPencil jako `/workspace/exports/real-estate-ui.op`).
 
-**Jak używać (F2):**
-1. Otwórz edytor wizualny: `http://localhost:3100/`.
-2. Przez MCP `openpencil-live`:
-   * `open_document` → `/workspace/exports/real-estate-ui.op`.
-   * `get_variables` → używaj wyłącznie tokenów `$primary`, `$surface`, `$text`, `$outline`, `$danger`, `$warning`, `$success` (zachowuje Light/Dark Mode).
-   * `find_node_by_name` → konwencja warstw `TabBar/<Ekran>/<Komponent>` (`R0.1–R4.6`) oraz `Admin/<Ekran>/<Komponent>` (`A1.1–A1.3`).
-   * `insert_node` / `update_node` / `duplicate_node` → buduj tylko ekrany bieżącego slice'a, pilnując celów dotykowych `>=48×48 pt`, `hide_tabbar_on_edit: true` na ekranach edycji oraz 5 stanów UX (`Loading`, `Populated`, `Empty`, `Error`, `Destructive`).
-3. **Bramka UX (H2):** uruchom `lint_document` (`0` błędów, `brokenNav: 0`) oraz `get_screenshot` w trybach Light i Dark (`set_active_axis_value`).
-4. **Uwaga o generatorze:** skrypt `real-estate-agent/OpenPencil/templates/generate_szablon_a.mjs` służy do generowania nowego czystego szkieletu Szablonu A z JSON-a; istniejącą makietę `real-estate-ui.op` modyfikuj przez `openpencil-live` MCP lub UI, aby nie nadpisać ręcznych ekranów.
+1. **Rola w `v0.6`:** źródło tokenów motywu (`OpenPencil/templates/design-tokens.json` → `task tokens:sync` → `apps/web/src/lib/theme/tokens.css`) oraz opcjonalna makieta koncepcyjna dla nowych ekranów. Nie jest bramką CI i nie blokuje wdrożenia.
+2. **Podgląd przez MCP `openpencil-live` (`http://localhost:3100/`):** `open_document` → `/workspace/exports/real-estate-ui.op`, `find_node_by_name` (`TabBar/<Ekran>/<Komponent>`, `Admin/<Ekran>/<Komponent>`), `get_variables`, `get_screenshot`. Nigdy nie czytaj surowego pliku `.op` narzędziami tekstowymi.
+3. **Mapa ekranów (`OpenPencil/screen-map.json`):** w `v0.6` działa w trybie **code-first** (`task screens:check` wymaga, aby każdy zadeklarowany ekran miał realną trasę `+page.svelte`, istniejące `operationId` w `openapi.json` oraz 7 stanów z `apps/web/src/lib/components/ux/index.ts`; pole `openpencilNode` jest opcjonalne, brak stanu `[PENDING]`).
 
 ---
 
-### 3.3 `MyFramework` Backend (`FastAPI` + `Pydantic v2` + `Schemathesis`)
+### 5.3 `MyFramework` Backend (`FastAPI` + `Pydantic v2` + `X-Proto-Mock` + `Schemathesis`)
 
-**Katalog:** `apps/api/` (kod źródłowy w `apps/api/src/real_estate_agent/`).
+**Katalog:** `apps/api/` (kod w `apps/api/src/real_estate_agent/`).
 
-**Jak używać (F3–F5):**
-1. **Definicja kontraktu (SSoT):** dodaj/zmień modele Pydantic v2 w `apps/api/src/real_estate_agent/schemas/<zasob>.py` dziedziczące po `StrictModel` i `AuditFields` (z `StrEnum`, `Decimal`, `Field(description=..., examples=[...])`).
-2. **Routing:** montuj standardowe zasoby przez `CRUDRouter` (`apps/api/src/real_estate_agent/core/crud_router.py`), a operacje domenowe jako jawnie otypowane routery z `workspace_id` scoping i `ErrorResponse`.
-3. **Tryb szybkiego prototypu UX (`TinyDB` + `ScenarioMiddleware`):**
+1. **Kontrakt (SSoT):** definiuj modele Pydantic v2 (`StrictModel`, `AuditFields`, `StrEnum`, `Decimal`, `Field(examples=[...])`) w `apps/api/src/real_estate_agent/schemas/`.
+2. **Prototyp fali bez bazy danych (`L-01`, `X-Proto-Mock: 1`):**
+   * Przy `APP_ENV=prototype` `ScenarioMiddleware` (`core/proto_middleware.py` + `core/proto_factory.py`) obsługuje trasy z `mock_routes` i generuje deterministyczne, zwalidowane przez `model_validate(...).model_dump(mode="json")` payloady wprost z modeli Pydantic — bez ręcznych plików JSON i bez bazy danych.
+   * Scenariusze `slow`, `empty`, `401`, `403`, `404`, `409`, `422`, `500` mają wyższy priorytet niż `mock` (możesz symulować np. `slow` + `mock`).
+   * `ScenarioMiddleware` działa **wyłącznie** przy `APP_ENV=prototype` (nigdy na `staging`/`production`).
+3. **Zamrożenie kontraktu fali (`L2`):**
    ```powershell
-   cd apps/api
-   .\.venv\Scripts\uvicorn.exe real_estate_agent.main:app --reload --port 8000
+   task contract:freeze
    ```
-   * Swagger UI: `http://127.0.0.1:8000/docs`, SSE: `http://127.0.0.1:8000/items/events`.
-   * `ScenarioMiddleware` działa wyłącznie przy `APP_ENV=prototype` (nigdy w `staging`/`production`).
-4. **Migracja na PostgreSQL 16 (F4):** zdefiniuj modele SQLAlchemy 2.0 + migrację Alembic (`pg_trgm`, polityki RLS `workspace_id`), podmień zależność na `AsyncSQLAlchemyRepository` i `RedisStreamsEventBroker` bez zmian w routerach ani UI.
-5. **Eksport kontraktu OpenAPI 3.1 (po każdej zmianie schematu/routera):**
-   ```powershell
-   npm run export:api
-   # albo: task contract:export
-   ```
-   Generuje deterministyczny `real-estate-agent/openapi.json` bez uruchamiania serwera.
-6. **Lint, testy jednostkowe i fuzzing kontraktowy OpenAPI 3.1:**
-   ```powershell
-   cd apps/api
-   .\.venv\Scripts\ruff.exe check .
-   .\.venv\Scripts\pytest.exe -v
-   ```
-   Test `real-estate-agent/apps/api/tests/test_contract.py` uruchamia **Schemathesis 4.x** dla wszystkich ścieżek OpenAPI (w tym SSE z `_max_events=1`).
+   Eksportuje `openapi.json`, regeneruje klienta TS (`apps/web/src/client/`) i weryfikuje brak dryfu (`git diff --exit-code`).
+4. **Szybkie testy vs pełne testy:**
+   * W pętli kodowania: `task quick` (uruchamia `ruff`, `pytest` bez fuzzingu na `tinydb`, `svelte-check`, `vite build`, `sensitive:check` — ok. 30 s, działa też bez uruchomionego PG16).
+   * Przed zamknięciem wycinka: `task ci` (pełny `pytest` ze `Schemathesis`, Playwright E2E, `docs:check`, `status:check`, `screens:check`, `tokens:check`, `eval:llm`, `trace:check`, `security:check`).
 
 ---
 
-### 3.4 `MyFramework` Frontend (`SvelteKit 2` + `Svelte 5` + `Tabler 1.7.5`)
+### 5.4 `MyFramework` Frontend (`SvelteKit 2` + `Svelte 5` + `Tabler 1.7.5` + `$lib/components/ux`)
 
 **Katalog:** `apps/web/`.
 
-**Jak używać (F3–F5):**
-1. **Regeneracja typowanego klienta TS z lokalnego `openapi.json`:**
-   ```powershell
-   npm run sync:api
-   # albo: task contract:sync
-   ```
-   Zapisuje klienta w `apps/web/src/client/` (konfiguracja: `real-estate-agent/apps/web/openapi-ts.config.ts`). Nie edytuj plików w `src/client/` ręcznie i nie pisz surowego `fetch()` w komponentach.
-2. **Praca deweloperska z testem 5 stanów UX:**
+1. **Współdzielone komponenty 7 stanów UX (`L-06`, `ADR-Unity-007`):**
+   * Wszystkie 7 obowiązkowych stanów (`loading`, `populated`, `empty`, `error`, `destructive`, `degraded`, `offline`) implementuj przez komponenty z `apps/web/src/lib/components/ux/` (`DataView`, `FormView`, `ActionConfirm`, `ConnectionBadge`, `UX_STATES`) zamiast pisać powtarzalny markup per ekran.
+   * Na ekranach mobilnych (`<768px`) zachowuj cele dotykowe `>=48×48 px` (`app.css`), przełączanie tabel na `.list-group`, `.modal-fullscreen-sm-down` oraz bypass `/api/*` + SSE w `src/service-worker.ts`.
+2. **Klient API i SSE:** korzystaj wyłącznie z wygenerowanego SDK (`apps/web/src/client/`) oraz `ResourceStream` (`src/lib/api/sse.svelte.ts`) z obsługą `Last-Event-ID`.
+3. **Podgląd prototypu fali (dla bramki `HD`):**
    ```powershell
    cd apps/web
    npm run dev
    ```
-   * Aplikacja: `http://127.0.0.1:5173`.
-   * Pasek `UxScenarioBar` w lewym dolnym rogu (widoczny tylko w `DEV`, usuwany automatycznie w `vite build`) pozwala symulować `normal`, `slow`, `empty`, `422`, `409`, `401`, `500` oraz przełączać motyw Light/Dark.
-   * Strumienie SSE obsługuje `ResourceStream` (`src/lib/api/sse.svelte.ts`) z `Last-Event-ID`; `real-estate-agent/apps/web/src/service-worker.ts` twardo omija `/api/*` i `text/event-stream`.
-3. **Bramka typów i build produkcyjny SSR:**
+   Otwórz `http://127.0.0.1:5173` i użyj paska `UxScenarioBar` w lewym dolnym rogu (usuwanego automatycznie w `vite build`), aby przeklikać `normal`, `slow`, `empty`, `422`, `409`, `401`, `500` oraz motyw Light/Dark.
+4. **Testy E2E i regresja wizualna:** `task test:web:e2e` (mobile `390×844` + desktop `1440×900`, WCAG AA `axe`, cele `48×48`, snapshoty wizualne i kontrakt komponentów `ux/`).
+
+---
+
+### 5.5 `hatchet-bundle` (`Hatchet Engine`), `Python Worker Pool` i `LiteLLM + Instructor`
+
+**Katalog wspólnej platformy:** `$UNITY_PLATFORM_DIR/hatchet-bundle` · **Kod workflowów i bramy LLM:** `apps/api/src/real_estate_agent/workflows/` i `llm/`.
+
+1. **Start platformy DEV (tworzy sieć `hatchet-net` i uruchamia `:8888`):**
    ```powershell
-   cd apps/web
-   npm run check
-   npm run build
+   task platform:up
+   task platform:status
    ```
+2. **Lokalny worker (`rea-python-pool`, limit `<=15 RPM`):**
+   ```powershell
+   task worker:dev
+   ```
+3. **Weryfikacja bramy LLM:** `task eval:llm` (offline golden set `11/11 = 1.000`) oraz `task eval:llm:live` (z kluczami dostawcy w harmonogramie nocnym).
+4. **Backup `hatchet-postgres` (przed aktualizacją / OCI):** w `$UNITY_PLATFORM_DIR/hatchet-bundle` uruchom `.\scripts\backup-hatchet.ps1` (online + `.sha256`).
 
 ---
 
-### 3.5 `hatchet-bundle` (`Hatchet Engine`), `Python Worker Pool` i `LiteLLM + Instructor`
+### 5.6 `Taskfile.yml` — Kompletna mapa komend (`v0.6`)
 
-**Katalog wspólnej platformy:** `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle`.
-**Kod workflowów i bramy LLM (SSoT):** `apps/api/src/real_estate_agent/workflows/` oraz `apps/api/src/real_estate_agent/llm/`.
-
-**Uruchomienie lokalnej platformy Hatchet (tworzy zewnętrzną sieć `hatchet-net`):**
-```powershell
-cd C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle
-podman machine start
-.\scripts\start-hatchet.ps1
-podman ps
-curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8888/
-```
-* Dashboard lokalny: `http://127.0.0.1:8888/` (w prywatnym Tailnecie: `https://hatchet.<tailnet>.ts.net/` przez sidecar `hatchet-tailscale`).
-* Silnik korzysta z odseparowanej instancji `hatchet-postgres` (tabele kolejkowe `SKIP LOCKED` izolowane od bazy domenowej `real_estate_agent`).
-* Po pierwszym starcie wygeneruj token klienta `HATCHET_CLIENT_TOKEN` w Dashboardzie (`Settings → API Tokens`) i wpisz go w lokalnym pliku `.env` (nigdy nie commituj `.env`).
-
-**Lokalne uruchomienie i weryfikacja `Python Worker Pool` (`rea-python-pool`):**
-```powershell
-# Uruchomienie workera z rejestracją limitu portal-global-rpm (15/min) i workflowów
-task worker:dev
-# lub bez task:
-uv run --directory apps/api python -m real_estate_agent.workflows.worker_main
-
-# Testy kontraktowe Pydantic StrictModel, workflowów i mocków LiteLLM failover (MOD-01 -> MOD-02)
-cd apps/api
-.\.venv\Scripts\pytest.exe -v
-```
-
-**Backup bazy `hatchet-postgres` (przed aktualizacją lub migracją na OCI):**
-```powershell
-cd C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle
-.\scripts\backup-hatchet.ps1          # online (pg_dump + .sha256)
-.\scripts\backup-hatchet.ps1 -Final   # offline (zatrzymuje kontenery, pełny eksport)
-```
-
----
-
-### 3.6 `Taskfile.yml` i GitHub Actions — Automatyzacja Bramek CI
-
-Wszystkie lokalne bramki zdefiniowano w `real-estate-agent/Taskfile.yml` i zsynchronizowano z `real-estate-agent/.github/workflows/ci.yml`:
-
-| Cel | Z `task` | Bez `task` (PowerShell) |
+| Cel | Komenda `task` | Kiedy używać |
 |---|---|---|
-| Eksport `openapi.json` | `task contract:export` | `npm run export:api` |
-| Regeneracja SDK TS | `task contract:sync` | `npm run sync:api` |
-| Bramka braku dryftu kontraktu | `task contract:check` | `npm run export:api; npm run sync:api; git diff --exit-code openapi.json apps/web/src/client` |
-| Lint + testy API/workflowów + Schemathesis | `task test:api` | `cd apps/api; .\.venv\Scripts\ruff.exe check .; .\.venv\Scripts\pytest.exe -v` |
-| Type-check + build PWA | `task test:web` | `cd apps/web; npm run check; npm run build` |
-| Lokalny worker Hatchet (DEV) | `task worker:dev` | `uv run --directory apps/api python -m real_estate_agent.workflows.worker_main` |
-| Pełne bramki CI | `task ci` | Kolejno: `contract:check` → `test:api` → `test:web` |
-| Start / Stop lokalnego DEV | `task dev:up` / `task dev:down` | `podman compose -f infra/compose.dev.yml up -d --build` |
+| Preflight stacji roboczej | `task doctor` | Start dnia / problemy środowiskowe |
+| Start / status platformy DEV | `task platform:up` · `task platform:status` | Raz dziennie przed DEV |
+| Szybka pętla wewnętrzna (`L-05`) | `task quick` | Po każdym kroku agenta (~30 s) |
+| Pełne bramki CI (15 bramek) | `task ci` | Raz przed zamknięciem wycinka |
+| Ciężkie bramki nocne (`L-05`) | `task nightly` · `task nightly:live` | Nocny CI / przed `HP` |
+| Bramka przed wydaniem (`L-07`) | `task release:check` | Przed zatwierdzeniem bramki `HP` |
+| Zamrożenie kontraktu fali | `task contract:freeze` | Koniec `L1` / wejście do `L2` |
+| Eksport OpenAPI / sync SDK TS | `task contract:export` · `task contract:sync` | Po zmianie schematów Pydantic |
+| Wykrywanie łamiących zmian API | `task contract:diff` | Przed zmianami w zamrożonej fali |
+| Zatwierdzenie bramek `HD`/`HR`/`HP` | `task gate:approve GATE=hd WAVE=W1 STATUS=approved BY=...` | Decyzje człowieka (`HD`/`HR`/`HP`) |
+| Start wycinka (DoR) | `task slice:start SL=SL-01a` | Rozpoczęcie wycinka w fali |
+| Zamknięcie wycinka (smoke + `done`) | `task slice:done SL=SL-01a SHA=<git-sha>` | Po wdrożeniu na DEV i smoke |
+| Status i walidacja `slices.yaml` | `task status` · `task status:check` | Po zmianach wycinków |
+| Smoke HTTP + SSE + Caddy (`G-02`) | `task smoke` · `task smoke -- --dry-run` | Po `task dev:up` i `vps:deploy` |
+| Migracje Alembic | `task db:upgrade` · `task db:rollback` | Zmiany schematu PostgreSQL 16 |
+| Start / stop / logi DEV (`Podman`) | `task dev:up` · `task dev:down` · `task dev:logs` | Weryfikacja kontenerów lokalnie |
+| Operacje OCI ARM64 (`pyinfra`) | `task vps:backup` · `task vps:restore-drill` · `task vps:deploy` · `task vps:rollback ROLLBACK_TAG=<sha>` | Wydanie MVP po bramce `HP` |
 
 ---
 
-### 3.7 `Podman Compose` (DEV lokalny) i `OCI ARM64` (Quadlet + `pyinfra`)
+### 5.7 `Podman Compose` (DEV lokalny) i `OCI ARM64` (Quadlet + `pyinfra`)
 
-#### Lokalny stos DEV (Windows 11 + Podman Machine WSL2)
-Pliki: `real-estate-agent/infra/compose.dev.yml`, `real-estate-agent/infra/Containerfile.api` *(wspólny obraz dla `api` i `worker`)*, `real-estate-agent/infra/Containerfile.web`, `real-estate-agent/infra/Caddyfile`.
-
-1. **Upewnij się, że sieć `hatchet-net` istnieje** (uruchom `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\compose.yaml` albo utwórz sieć raz: `podman network create hatchet-net`).
-2. **Zbuduj obrazy OCI i uruchom stos DEV:**
+#### Lokalny stos DEV (`http://127.0.0.1:8080`)
+1. Upewnij się, że `hatchet-net` działa (`task platform:status`).
+2. Zbuduj obrazy, uruchom kontenery i migracje: `task dev:up`.
+3. Uruchom deterministyczny smoke-test (`G-02-SMOKE`):
    ```powershell
-   podman compose -f infra/compose.dev.yml up -d --build
-   podman ps
+   task smoke
    ```
-3. **Szybkie smoke-testy po starcie:**
-   ```powershell
-   # Publiczne proxy Caddy (:8080) -> API /health (200)
-   curl.exe -s http://127.0.0.1:8080/api/health
+   Sprawdza kolejno `/api/health` (`200`, `status=ok`), bezbuforowe SSE (`X-Accel-Buffering: no`) oraz brak portów `:8888`/`:7077` w `infra/Caddyfile`.
+4. Zamknij wycinek w SSoT: `task slice:done SL=SL-01a SHA=<git-sha>`.
 
-   # Strumień SSE bez buforowania przez Caddy (1 zdarzenie heartbeat)
-   curl.exe -N "http://127.0.0.1:8080/api/items/events?_max_events=1"
-
-   # Weryfikacja Dashboardu Hatchet (tylko loopback/Tailscale, nigdy przez Caddy)
-   curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8888/
-   ```
-
-#### Wdrożenie na zdalny DEV / Staging (OCI VPS ARM64)
-Zgodnie z `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` (§3 i §6):
-1. **Pre-deploy backup:** kopia obu instancji PostgreSQL (`rea-postgres` i `hatchet-postgres`: `pg_dump | zstd + age`).
-2. **Obrazy `linux/arm64`:** lokalny Windows Podman buduje domyślnie `linux/amd64`; pod OCI Ampere A1 buduj z `--platform linux/arm64` (lub w CI ARM64) i taguj `vX.Y.Z-<gitsha>`.
-3. **Warstwa platformowa (`hatchet-bundle`):** wdrożenie Rootless Podman Quadlet (`hatchet-postgres`, `hatchet`, `hatchet-tailscale` wystawiający `:8888` wyłącznie przez Tailscale Serve, sieć `hatchet-net.network`).
-4. **Warstwa aplikacyjna (`real-estate-agent`):** wdrożenie Rootless Podman Quadlet (`caddy`, `web`, `api`, `worker` `1..N`, `postgres`, `redis` podpiętych do `hatchet-net.network`) przez `pyinfra` + migracja `alembic upgrade head`.
-5. **Weryfikacja post-deploy:** sprawdzenie rejestracji puli `rea-python-pool`, limitu `portal-global-rpm = 15/min` w Hatchet UI oraz smoke-test HTTPS/SSE przez Caddy → po `PASS` zaktualizuj `implementation_status="done"` w `CASE-LLM`.
+#### Wydanie MVP na zdalny OCI ARM64 (dopiero po bramce `HP`)
+1. Uruchom `task release:check` (pełne `ci` + `nightly` + read-only `--diff-openapi`).
+2. Wykonaj backup obu baz PostgreSQL (`task vps:backup`) oraz ćwiczebne odtworzenie (`task vps:restore-drill`).
+3. Zatwierdź bramkę wydania: `task gate:approve GATE=hp STATUS=approved BY="<imię>" COMMENT="..."`.
+4. Wdróż przez Quadlet/`pyinfra`: `task vps:deploy`, a następnie zweryfikuj `task smoke -- --base-url https://<domena>`.
+5. W razie regresji cofnij tag obrazu: `task vps:rollback ROLLBACK_TAG=<poprzedni-sha>` (oraz w razie potrzeby `task db:rollback`).
 
 ---
 
-## 4. Checklista jednej iteracji (Vertical Slice)
+## 6. Checklista jednej fali i wycinka (`v0.6`)
 
-* [ ] **F1 (`CASE-LLM`):** `get_context` → `analyze_blast_radius` → `apply_patch` (`slice_id`, encje, przepływ `activity`) → `run_diagnostics` (`0` cykli/sierot) → **Bramka H1**.
-* [ ] **F2 (`OpenPencil`):** tylko ekrany slice'a → 5 stanów UX + cele `>=48×48 pt` → `lint_document` (`0` błędów) + `get_screenshot` → **Bramka H2**.
-* [ ] **F3 (Kontrakt):** Pydantic v2 (`StrictModel`) + `CRUDRouter` + modele wejść/wyjść workflowów Hatchet → `npm run export:api` → `npm run sync:api`.
-* [ ] **F4 (Kod):** migracja Alembic + PostgreSQL 16 (RLS/`pg_trgm`) + widoki Svelte 5 / Tabler (`src/client/`) + workflowy `workflows/` i brama `llm/` (`Instructor + LiteLLM Router`).
-* [ ] **F5 (Bramki + Reverse-Sync):** `task ci` (`contract:check`, `ruff`, `pytest` API + workflowy + `Schemathesis`, `svelte-check`, `vite build`) + `import_artifact(pydantic + openapi)` do `CASE-LLM` + `run_diagnostics`.
-* [ ] **F6 (DEV / OCI):** **Bramka H3** (diff Alembic + backupy PG) → `hatchet-bundle` + `podman compose -f infra/compose.dev.yml up -d --build` / OCI Quadlet → status `done` w `CASE-LLM`.
+* [ ] **L0 / Preflight:** `task platform:up` + `task doctor` = `0` błędów wymaganych.
+* [ ] **L1 (Discovery fali):** kompletne wymagania fali, prototyp ekranów fali w `apps/web/` (`$lib/components/ux` + `X-Proto-Mock: 1`), `P0+P1` aktualne w `CASE-LLM`, `task quick` PASS.
+* [ ] **👤 Bramka `HD` fali:** przegląd prototypu + `openapi.json` → `task gate:approve GATE=hd WAVE=W<n> STATUS=approved BY=...` → `task status` → `task contract:freeze`.
+* [ ] **L3 Start wycinka:** `task slice:start SL=SL-0X` (DoR PASS).
+* [ ] **👤 Bramka `HR` *(tylko `R2/R3`)*:** przegląd `analyze_blast_radius` i przepływu `CASE-LLM` → `task gate:approve GATE=hr SLICE=SL-0X STATUS=approved BY=... REVISION=<sha256> ADVANCE=1`.
+* [ ] **L3 Implementacja:** Alembic + PG 16 (RLS) + API + przełączenie ekranów z mocka na SDK + Worker/LLM + testy (`@pytest.mark.uc`/`nfr`) → `task quick` po każdym kroku.
+* [ ] **L3 Zamknięcie wycinka:** `task ci` (15/15 bramek PASS) → `task dev:up` → `task slice:done SL=SL-0X SHA=<sha>` (uruchamia `task smoke` i aktualizuje `docs/STATUS.md`).
+* [ ] **👤 Bramka `HP` (wydanie MVP):** `task release:check` + `task vps:backup` + `task vps:restore-drill` → `task gate:approve GATE=hp STATUS=approved BY=...` → `task vps:deploy` + `task smoke`.
 
 ---
 
-## 5. Rozwiązywanie typowych problemów (Troubleshooting)
+## 7. Rozwiązywanie typowych problemów (Troubleshooting)
 
 | Objaw | Przyczyna | Rozwiązanie |
 |---|---|---|
-| `network hatchet-net not found` przy `compose.dev.yml` | Sieć zewnętrzna `hatchet-net` nie została jeszcze utworzona przez `hatchet-bundle`. | Uruchom `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle\compose.yaml` albo wykonaj `podman network create hatchet-net`. |
-| Worker nie łączy się z `Hatchet Engine` (`UNAUTHENTICATED` / TLS) | Brak lub błędny `HATCHET_CLIENT_TOKEN` albo brak `HATCHET_CLIENT_TLS_STRATEGY=none` w lokalnym DEV. | Wygeneruj token w Hatchet UI (`:8888 → Settings → API Tokens`), wpisz do `.env` i sprawdź `HATCHET_CLIENT_HOST_PORT=hatchet:7077`. |
+| `slice: DoR failed: W1.hd is pending` przy `task slice:start` | Fala nie ma jeszcze zatwierdzonej bramki `HD`. | Zatwierdź falę: `task gate:approve GATE=hd WAVE=W1 STATUS=approved BY=...` i uruchom `task status`. |
+| `slice: cannot start SL-01a: current state is 'done'` | Ochrona przed cichym cofnięciem zamkniętego wycinka (`D2`). | Nie uruchamiaj `slice:start` na wycinku poza `not_started`; nowe prace dodaj jako kolejny wycinek. |
+| `slice: cannot close SL-01a: current state is 'not_started'` | Ochrona DoR w `slice:done` (`D3`). | Wycinek musi przejść przez `task slice:start` (stan `in_progress`/`implemented`/`dev_ready`). |
+| `screens:check FAIL` po dodaniu nowej trasy | W `v0.6` nie ma stanu `[PENDING]` — brakuje `+page.svelte` lub `operationId` w `openapi.json`. | Zsynchronizuj `OpenPencil/screen-map.json` ze stanem wdrożonych tras i `task contract:export`. |
+| `network hatchet-net not found` przy `compose.dev.yml` | Wspólna platforma `hatchet-bundle` nie została uruchomiona. | Uruchom `task platform:up` (lub `podman network create hatchet-net`). |
 | Konflikt `expectedRevision` w `CASE-LLM` | Plik `.case.json` zmienił się od ostatniego odczytu. | Wywołaj ponownie `get_context`, pobierz nowy `revision` i ponów `apply_patch`. |
-| `update_node` nie zapisało opisu (`undescribedNodeCount` bez zmian) | Przekazano top-level `description` zamiast w `attributesPatch`. | Użyj `attributesPatch: { "description": "..." }` i powtórz `run_diagnostics`. |
-| Po `import_artifact` wzrosło `undescribedNodeCount` lub zniknęły karty `note-guide-*` | Kodeki OpenAPI/Pydantic generują surową stronę bez opisów tagów/przewodników. | Używaj wyłącznie `mode="merge_page"` (nigdy `replace`), uzupełnij opisy przez `attributesPatch` i odtwórz standard `A + B`. |
-| `orphanNodeCount: 1` na `P4` (`ep-2` `GET /health`) | Starter `/health` zwraca inline dict bez nazwanego modelu Pydantic. | Zdefiniuj `HealthResponse(StrictModel)` w F3, wyeksportuj `openapi.json` i zrób Reverse-Sync `P4`. |
-| `podman cp` zwraca błąd `container "C" does not exist` | Klient Podman na Windows odrzuca ścieżki `C:\...`. | Przesyłaj pliki przez strumień stdin/tar (`Get-Content -Raw plik \| podman exec -i kontener sh -c "cat > /tmp/plik"`). |
-| `git diff` wykrywa zmiany w `openapi.json` lub `src/client/` w CI | Zaktualizowano schemat Pydantic bez uruchomienia eksportu/synchronizacji. | Uruchom `npm run export:api` i `npm run sync:api`, a następnie zacommituj wygenerowane pliki. |
+| `git diff` wykrywa zmiany w `openapi.json` lub `src/client/` | Zmieniono schemat Pydantic bez eksportu/synchronizacji. | Uruchom `task contract:freeze` (lub `contract:export` + `contract:sync`) i zacommituj wynik. |
 | `EPERM: operation not permitted, mkdir` w `vite build` na Windows | Przejściowa blokada systemu plików podczas zapisu `.svelte-kit/output`. | Ponów `npm run build` (lub usuń `.svelte-kit/output` przed buildem). |
-| Błąd `429` lub timeout od głównego dostawcy LLM | Przeciążenie `provider:main` (`MOD-01`). | Zweryfikuj konfigurację `LiteLLM Router` (`fallbacks` do `provider:fb1` `MOD-02`) oraz klucze `LLM_MAIN_API_KEY` / `LLM_FB1_API_KEY` w `.env`. |
+| Błąd `429` lub timeout od głównego dostawcy LLM | Przeciążenie `provider:main` (`MOD-01`). | Zweryfikuj konfigurację `LiteLLM Router` (`fallbacks` do `MOD-02`) oraz klucze `LLM_MAIN_API_KEY` / `LLM_FB1_API_KEY` w `.env`. |
 
 ---
 
 ## Źródła
 
-* `real-estate-agent/docs/real-estate-agent/requrements_real-estate-agent_for_unity_app.md` — skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` i planu wycinków `SL-01..SL-07`.
-* `real-estate-agent/AGENTS.md` — zasady SSoT i szybka referencja komend.
-* `real-estate-agent/Taskfile.yml` i `real-estate-agent/.github/workflows/ci.yml` — definicje bramek automatyzacji.
-* `real-estate-agent/.agents/skills/mdae-vertical-slice-devops/SKILL.md`, `real-estate-agent/.agents/skills/case-llm-mdae-sync/SKILL.md` i `real-estate-agent/.agents/skills/myframework-hatchet-bridge/SKILL.md` — skille operacyjne pętli F1–F6, `CASE-LLM` i mostka Hatchet.
-* `real-estate-agent/docs/real-estate-agent/arch/real-estate-agent.case.json` — wielostronicowy model `CASE-LLM` (`P0–P6`).
-* [unity_process_standard.md](../../../unity-platform/docs/unity/unity_process_standard.md) oraz [unity_platform_reference.md](../../../unity-platform/docs/unity/unity_platform_reference.md) — aktualny standard procesu DevOps / MDAE (`v0.3`) i opis platformy Unity (uwaga: `real-estate-agent` zachowuje historyczną ścieżkę modelu `docs/real-estate-agent/arch/real-estate-agent.case.json`).
-* Platforma `C:\GitHub\_space_Antigravity\unity-platform\hatchet-bundle` (`compose.yaml`, `tailscale/serve.json`, `scripts/start-hatchet.ps1`, `scripts/backup-hatchet.ps1`) — operacje silnika Hatchet i sieci `hatchet-net`.
+* [requrements_real-estate-agent_for_unity_app.md](requrements_real-estate-agent_for_unity_app.md) — skonsolidowana specyfikacja wymagań MVP, architektury v2, `Hatchet`, `real-estate-ui` i planu wycinków `SL-01..SL-07`.
+* [AGENTS.md](../../AGENTS.md) — hierarchia SSoT i szybka referencja komend `Unity v0.6`.
+* [Taskfile.yml](../../Taskfile.yml) i [ci.yml](../../.github/workflows/ci.yml) — definicje bramek `quick` / `ci` / `nightly` / `release:check`.
+* [slices.yaml](../../delivery/slices.yaml) i [STATUS.md](../STATUS.md) — SSoT postępu fal `W1–W3` i bramek `HD/HR/HP`.
+* [unity_process_standard.md](../../../unity-platform/docs/unity/unity_process_standard.md), [unity_adr_register.md](../../../unity-platform/docs/unity/unity_adr_register.md) (`ADR-Unity-000..011`) oraz [unity_platform_reference.md](../../../unity-platform/docs/unity/unity_platform_reference.md) — standard procesu `v0.6` i dokumentacja platformy Unity `v0.3.0`.
